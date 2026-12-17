@@ -480,12 +480,21 @@ async function verifyCode(){
   try{
     const contentUrl = data.content_url;
     if(!contentUrl) throw new Error('服务端未返回展厅内容地址');
-    const ctrl2 = new AbortController();
-    const t2 = setTimeout(()=> ctrl2.abort(), 15000);
-    const cres = await fetch(contentUrl, {cache:'no-store', signal: ctrl2.signal});
-    clearTimeout(t2);
-    if(!cres.ok) throw new Error('展厅内容读取失败 · HTTP ' + cres.status);
-    const html = await cres.text();
+    let html = null;
+    let lastErr = '';
+    for(let attempt = 0; attempt < 2 && html === null; attempt++){
+      const ctrl2 = new AbortController();
+      const t2 = setTimeout(()=> ctrl2.abort(), 25000);
+      try{
+        const cres = await fetch(contentUrl, {cache:'no-store', signal: ctrl2.signal});
+        if(cres.ok){ html = await cres.text(); }
+        else { lastErr = 'HTTP ' + cres.status; }
+      }catch(e){
+        lastErr = (e && e.name === 'AbortError') ? '读取超时' : String(e && e.message ? e.message : e);
+      } finally { clearTimeout(t2); }
+      if(html === null && attempt === 0) await new Promise(r=> setTimeout(r, 800));
+    }
+    if(html === null) throw new Error('展厅内容读取失败（' + (lastErr || '网络错误') + '）；请刷新页面后重新验证');
     const baseHref = new URL('./', location.href).href;
     const withBase = html.replace(/<head>/i, `<head><base href="${baseHref}">`);
     const blobUrl = URL.createObjectURL(new Blob([withBase], {type:'text/html;charset=utf-8'}));
