@@ -1,0 +1,2262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>一根线，一整天</title>
+  <meta name="description" content="一根连续的墨线画出一个普通人的一天：镜头跟着线头，上一幕的线自然延伸成下一幕的轮廓。">
+  <meta name="theme-color" content="#f4e7d0">
+  <style>
+:root {
+  --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
+  --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --latin: "Baskerville", "Cormorant Garamond", "Didot", "Hoefler Text", "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; height: 100%; overflow: hidden;
+  background: #0a1220;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.stage { position: fixed; inset: 0; overflow: hidden; }
+#canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+
+.texture { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.grain {
+  opacity: .15;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 260px 260px;
+}
+.vignette {
+  background: radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 48%, rgba(12,8,5,.09) 80%, rgba(10,6,4,.19) 100%);
+}
+
+.ui {
+  --ink: #2b2520;
+  --muted: rgba(43,37,32,.63);
+  --accent: #bf8957;
+  --rule: rgba(43,37,32,.24);
+  --rule-strong: rgba(43,37,32,.40);
+  --btn-bg: rgba(252,244,231,.62);
+  --text-glow: rgba(250,238,218,.45);
+  --caption-bg: rgba(250,240,223,.62);
+  --focus: #c47c4c;
+  position: absolute; inset: 0; z-index: 2;
+  pointer-events: none;
+  color: var(--ink);
+  font-family: var(--serif);
+  transition: color .9s ease;
+}
+.ui.night {
+  --ink: #f2e5cb;
+  --muted: rgba(242,229,205,.66);
+  --accent: #e9b980;
+  --rule: rgba(242,229,205,.26);
+  --rule-strong: rgba(242,229,205,.42);
+  --btn-bg: rgba(17,25,40,.62);
+  --text-glow: rgba(4,9,16,.7);
+  --caption-bg: rgba(10,17,29,.55);
+  --focus: #f0cf9d;
+}
+
+/* --- top bar --- */
+.brand {
+  position: absolute;
+  left: clamp(22px, 3.8vw, 62px);
+  top: clamp(18px, 3.2vh, 34px);
+  pointer-events: none;
+}
+.brand-kicker {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--sans);
+  font-size: clamp(8px, .72vw, 10px);
+  font-weight: 500;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: color .9s ease;
+}
+.brand-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 9px var(--accent);
+  display: inline-block;
+  transition: background .9s ease, box-shadow .9s ease;
+}
+.brand-name {
+  margin-top: 7px;
+  font-size: clamp(20px, 1.75vw, 27px);
+  font-weight: 400;
+  letter-spacing: .12em;
+  line-height: 1.15;
+  color: var(--ink);
+  transition: color .9s ease;
+}
+
+.clock-block {
+  position: absolute;
+  right: clamp(22px, 3.8vw, 62px);
+  top: clamp(17px, 2.9vh, 31px);
+  text-align: right;
+  opacity: 0;
+  transform: translateY(-7px);
+  transition: opacity .6s ease, transform .6s ease;
+  pointer-events: none;
+}
+.clock-block.is-on { opacity: 1; transform: translateY(0); }
+.clock {
+  font-family: var(--latin);
+  font-size: clamp(34px, 4.4vw, 64px);
+  line-height: .95;
+  font-weight: 400;
+  letter-spacing: .02em;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ink);
+  transition: color .9s ease;
+}
+.clock-sub {
+  margin-top: 9px;
+  font-family: var(--sans);
+  font-size: clamp(8px, .78vw, 10px);
+  font-weight: 500;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: color .9s ease;
+}
+.clock-sub .sep {
+  display: inline-block; width: 16px; height: 1px;
+  background: var(--rule-strong); vertical-align: middle; margin: 0 6px;
+  transition: background .9s ease;
+}
+
+.closing {
+  position: absolute;
+  right: clamp(22px, 3.8vw, 62px);
+  top: clamp(20px, 3vh, 34px);
+  text-align: right;
+  max-width: min(38vw, 380px);
+  opacity: 0;
+  transform: translateY(-7px);
+  transition: opacity 1.1s ease, transform 1.1s ease;
+  pointer-events: none;
+}
+.closing.is-on { opacity: 1; transform: translateY(0); }
+.closing-kicker {
+  font-family: var(--sans);
+  font-size: clamp(8px, .7vw, 10px);
+  font-weight: 500;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.closing-main {
+  margin-top: 8px;
+  font-size: clamp(22px, 2.2vw, 31px);
+  font-weight: 400;
+  letter-spacing: .05em;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.closing-sub {
+  margin-top: 8px;
+  font-size: clamp(11px, .98vw, 14px);
+  font-weight: 400;
+  letter-spacing: .04em;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+/* --- intro overlay --- */
+.intro {
+  position: absolute;
+  left: 50%; top: 36%;
+  width: min(980px, 88vw);
+  text-align: center;
+  transform: translate(-50%, -50%) translateY(10px);
+  opacity: 0;
+  transition: opacity .85s cubic-bezier(.22,.6,.3,1), transform .85s cubic-bezier(.22,.6,.3,1);
+  pointer-events: none;
+}
+.intro.is-on { opacity: 1; transform: translate(-50%, -50%) translateY(0); }
+.intro-kicker {
+  display: flex; justify-content: center; align-items: center; gap: 12px;
+  font-family: var(--sans);
+  font-size: clamp(9px, .8vw, 11px);
+  font-weight: 500;
+  letter-spacing: .26em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: clamp(14px, 2vw, 24px);
+}
+.intro-kicker::before, .intro-kicker::after {
+  content: ""; display: inline-block; width: 34px; height: 1px;
+  background: var(--rule-strong);
+}
+.intro-title {
+  margin: 0;
+  font-size: clamp(52px, 7.7vw, 108px);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: .04em;
+  color: var(--ink);
+  text-shadow: 0 2px 29px var(--text-glow);
+  white-space: nowrap;
+}
+.intro-accent { color: var(--accent); }
+.intro-sub {
+  margin: clamp(14px, 2vw, 22px) 0 0;
+  font-size: clamp(15px, 1.35vw, 20px);
+  font-weight: 400;
+  letter-spacing: .05em;
+  line-height: 1.75;
+  color: var(--muted);
+}
+.intro-foot {
+  display: flex; justify-content: center; align-items: center; gap: 9px;
+  margin-top: clamp(18px, 2.8vw, 30px);
+  font-family: var(--sans);
+  font-size: clamp(9px, .8vw, 11px);
+  font-weight: 500;
+  letter-spacing: .18em;
+  color: var(--muted);
+}
+.intro-foot-dot {
+  width: 5px; height: 5px; border-radius: 50%; background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+
+/* --- scene caption --- */
+.caption {
+  position: absolute;
+  left: clamp(22px, 3.8vw, 62px);
+  bottom: clamp(88px, 11.5vh, 118px);
+  max-width: min(520px, 48vw);
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity .7s cubic-bezier(.2,.7,.3,1), transform .7s cubic-bezier(.2,.7,.3,1);
+  pointer-events: none;
+  isolation: isolate;
+}
+.caption.is-on { opacity: 1; transform: translateY(0); }
+.caption::before {
+  content: "";
+  position: absolute;
+  inset: -22px -34px -18px -28px;
+  z-index: -1;
+  border-radius: 30px;
+  background: var(--caption-bg);
+  filter: blur(24px);
+  transition: background .9s ease;
+}
+.cap-kicker {
+  display: flex; align-items: center; gap: 9px;
+  font-family: var(--sans);
+  font-size: clamp(9px, .8vw, 11px);
+  font-weight: 500;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: color .9s ease;
+}
+.cap-kicker .slash { opacity: .7; }
+.cap-kicker .sep {
+  display: inline-block; width: 20px; height: 1px;
+  background: var(--rule-strong);
+  margin: 0 2px;
+  transition: background .9s ease;
+}
+.cap-title {
+  margin: 11px 0 0;
+  font-size: clamp(42px, 4.9vw, 78px);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: .04em;
+  color: var(--ink);
+  text-shadow: 0 2px 20px var(--text-glow);
+  transition: color .9s ease;
+}
+.cap-poem {
+  margin: clamp(9px, 1.2vw, 14px) 0 0;
+  max-width: 470px;
+  font-size: clamp(13px, 1.22vw, 18px);
+  font-weight: 400;
+  line-height: 1.8;
+  letter-spacing: .035em;
+  color: var(--muted);
+  text-shadow: 0 1px 14px var(--text-glow);
+  transition: color .9s ease;
+}
+
+/* --- transport / timeline --- */
+.transport {
+  position: absolute;
+  left: clamp(22px, 3.8vw, 62px);
+  right: clamp(22px, 3.8vw, 62px);
+  bottom: clamp(14px, 2.4vh, 26px);
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.5vw, 20px);
+}
+.play {
+  pointer-events: auto;
+  flex: 0 0 auto;
+  width: clamp(38px, 3.1vw, 44px);
+  height: clamp(38px, 3.1vw, 44px);
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--rule-strong);
+  background: var(--btn-bg);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform .25s ease, background .9s ease, border-color .9s ease, color .9s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.play:hover { transform: scale(1.06); }
+.play:active { transform: scale(.97); }
+.play svg { width: 17px; height: 17px; display: block; }
+.play.has-end svg { width: 19px; height: 19px; }
+
+.replay {
+  pointer-events: auto;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: clamp(7px, .7vw, 9px) clamp(10px, 1.2vw, 15px);
+  border-radius: 999px;
+  border: 1px solid var(--rule-strong);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: clamp(9px, .8vw, 11px);
+  font-weight: 500;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color .5s ease, border-color .9s ease, background .5s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.replay:hover { color: var(--ink); background: var(--btn-bg); }
+.replay svg { width: 13px; height: 13px; }
+
+.rail-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+.rail {
+  position: relative;
+  height: 22px;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: none;
+  outline: none;
+}
+.rail-track {
+  position: absolute; left: 0; right: 0; top: 50%;
+  height: 1px; transform: translateY(-50%);
+  background: var(--rule);
+  transition: background .9s ease;
+}
+.rail-fill {
+  position: absolute; left: 0; top: 50%;
+  height: 1.5px; width: 0;
+  transform: translateY(-50%);
+  background: var(--accent);
+  transition: background .9s ease;
+}
+.rail-thumb {
+  position: absolute; top: 50%; left: 0;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 4px var(--btn-bg), 0 0 14px var(--accent);
+  transform: translate(-50%, -50%);
+  transition: background .9s ease, box-shadow .9s ease;
+  pointer-events: none;
+}
+.rail:focus-visible .rail-thumb { box-shadow: 0 0 0 4px var(--btn-bg), 0 0 0 3px var(--focus); }
+.rail-marks { position: absolute; inset: 0; pointer-events: none; }
+.mark {
+  position: absolute; top: 50%;
+  width: 16px; height: 16px; margin: 0; padding: 0;
+  border: 0; background: transparent;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.mark::before {
+  content: "";
+  display: block;
+  width: 4px; height: 4px; margin: 6px auto;
+  border-radius: 50%;
+  background: var(--rule-strong);
+  box-shadow: 0 0 0 2px transparent;
+  transition: background .4s ease, transform .3s ease, opacity .4s ease;
+  opacity: .85;
+}
+.mark:hover::before { background: var(--accent); transform: scale(1.35); opacity: 1; }
+.mark.is-active::before {
+  background: var(--accent);
+  transform: scale(1.25);
+  opacity: 1;
+  box-shadow: 0 0 9px var(--accent);
+}
+.rail-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  font-family: var(--sans);
+  font-size: clamp(8px, .76vw, 10px);
+  font-weight: 500;
+  letter-spacing: .12em;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: color .9s ease;
+}
+.rail-meta .rail-scene {
+  font-family: var(--serif);
+  font-size: clamp(11px, 1vw, 13px);
+  letter-spacing: .06em;
+  color: var(--ink);
+  transition: color .9s ease;
+  min-width: 2.2em;
+}
+.rail-meta .rail-dot { opacity: .6; }
+.rail-meta .rail-time { font-family: var(--latin); font-variant-numeric: lining-nums tabular-nums; letter-spacing: .04em; }
+.rail-hint { margin-left: auto; opacity: .6; text-transform: none; letter-spacing: .1em; }
+
+/* --- screen-size tuning --- */
+@media (orientation: portrait) {
+  .brand { left: 20px; top: 20px; }
+  .brand-kicker { font-size: 8px; letter-spacing: .2em; }
+  .brand-name { font-size: 18px; margin-top: 6px; }
+  .clock-block { right: 20px; top: 18px; }
+  .clock { font-size: clamp(30px, 9vw, 42px); }
+  .clock-sub { font-size: 7.5px; letter-spacing: .17em; margin-top: 7px; }
+  .closing {
+    right: auto; left: 50%; top: 82px;
+    width: 86vw; max-width: none;
+    text-align: center;
+    transform: translate(-50%, -7px);
+  }
+  .closing.is-on { transform: translate(-50%, 0); }
+  .closing-main { font-size: clamp(22px, 6.6vw, 30px); }
+  .closing-sub { font-size: clamp(11px, 3.3vw, 13px); }
+  .intro {
+    top: 25%; width: 92vw;
+  }
+  .intro-kicker { font-size: 8px; letter-spacing: .2em; margin-bottom: 14px; }
+  .intro-kicker::before, .intro-kicker::after { width: 20px; }
+  .intro-title { font-size: clamp(40px, 9.4vw, 64px); letter-spacing: .02em; }
+  .intro-sub { font-size: 14px; margin-top: 13px; line-height: 1.7; padding: 0 8px; }
+  .intro-foot { font-size: 8px; letter-spacing: .11em; margin-top: 18px; gap: 6px; }
+  .caption {
+    left: 20px; bottom: 108px;
+    max-width: calc(100vw - 40px);
+  }
+  .caption::before { inset: -16px -20px -12px -18px; filter: blur(18px); }
+  .cap-kicker { font-size: 8px; letter-spacing: .16em; gap: 7px; }
+  .cap-title { font-size: clamp(42px, 11vw, 58px); margin-top: 9px; }
+  .cap-poem { font-size: 14px; line-height: 1.85; max-width: calc(100vw - 48px); margin-top: 10px; }
+  .transport { left: 20px; right: 20px; bottom: 13px; gap: 10px; }
+  .play { width: 38px; height: 38px; }
+  .replay { font-size: 8px; letter-spacing: .1em; padding: 7px 9px; gap: 5px; }
+  .replay svg { width: 11px; height: 11px; }
+  .rail-wrap { gap: 7px; }
+  .rail-meta { font-size: 7.5px; letter-spacing: .07em; gap: 6px; }
+  .rail-meta .rail-scene { font-size: 11px; }
+  .rail-hint { display: none; }
+}
+
+@media (orientation: landscape) and (max-height: 670px) {
+  .brand-name { font-size: clamp(18px, 1.6vw, 22px); }
+  .clock { font-size: clamp(30px, 4vw, 46px); }
+  .intro { top: 34%; }
+  .intro-title { font-size: clamp(44px, 6.7vw, 80px); }
+  .intro-sub { font-size: clamp(13px, 1.2vw, 16px); margin-top: 12px; }
+  .intro-foot { margin-top: 16px; font-size: 9px; }
+  .caption { bottom: 78px; max-width: 460px; }
+  .cap-title { font-size: clamp(36px, 4.2vw, 50px); margin-top: 8px; }
+  .cap-poem { font-size: clamp(12px, 1.1vw, 14px); line-height: 1.7; margin-top: 8px; }
+  .transport { bottom: 11px; }
+  .rail-wrap { gap: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro, .caption, .clock-block, .closing { transition-duration: .01s; }
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* QA / direct-seek mode: no CSS fades, so stills land on the exact state */
+.qa .ui, .qa .ui * { transition: none !important; animation: none !important; }
+.qa .caption::before { transition: none !important; }
+
+  </style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <canvas id="canvas" role="img" aria-label="一根连续的墨线动画：从 06:40 醒来，一路画到 23:00 入睡的九个日常片段，镜头始终跟着线头。"></canvas>
+  <div class="texture grain" aria-hidden="true"></div>
+  <div class="texture vignette" aria-hidden="true"></div>
+
+  <div class="ui" id="ui">
+    <div class="brand">
+      <div class="brand-kicker"><span class="brand-dot"></span>ONE LINE <span>·</span> ONE DAY</div>
+      <div class="brand-name">一根线，一整天</div>
+    </div>
+
+    <div class="clock-block" id="clockBlock" aria-live="off">
+      <div class="clock"><span id="clockTime">06:40</span></div>
+      <div class="clock-sub"><span id="clockNo">01</span> / 09 <span class="sep"></span> <span id="clockPhase">清晨</span></div>
+    </div>
+
+    <div class="closing" id="closing" aria-hidden="true">
+      <div class="closing-kicker">THE DAY, DRAWN</div>
+      <div class="closing-main">一天画完了。</div>
+      <div class="closing-sub">线停在这里，日子还在继续。</div>
+    </div>
+
+    <section class="intro is-on" id="intro" aria-label="片头">
+      <div class="intro-kicker">ONE LINE · ONE ORDINARY DAY</div>
+      <h1 class="intro-title">一根线，<span class="intro-accent">一整天</span></h1>
+      <p class="intro-sub">镜头跟着线头，画出一个普通人的一天。</p>
+      <div class="intro-foot"><span class="intro-foot-dot"></span>06:40 起笔 · 一笔到底</div>
+    </section>
+
+    <section class="caption" id="caption" aria-live="polite" aria-atomic="true">
+      <div class="cap-kicker"><span id="capNo">01</span><span class="slash">/</span><span>09</span><span class="sep"></span><span id="capPhase">清晨</span></div>
+      <h2 class="cap-title" id="capTitle">醒来</h2>
+      <p class="cap-poem" id="capPoem">闹钟先响，窗帘先亮；人慢慢醒过来。</p>
+    </section>
+
+    <footer class="transport" aria-label="播放控制与时间轴">
+      <button class="play" id="playBtn" type="button" aria-label="暂停" title="播放 / 暂停（空格）">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.2" height="14" rx="1.2" fill="currentColor"/><rect x="13.8" y="5" width="3.2" height="14" rx="1.2" fill="currentColor"/></svg>
+      </button>
+
+      <div class="rail-wrap">
+        <div class="rail" id="rail" role="slider" tabindex="0" aria-label="时间轴：拖动或使用方向键回看任意时刻" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="rail-track"></div>
+          <div class="rail-fill" id="railFill"></div>
+          <div class="rail-thumb" id="railThumb"></div>
+          <div class="rail-marks" id="railMarks"></div>
+        </div>
+        <div class="rail-meta">
+          <span class="rail-scene" id="railScene">晨光</span>
+          <span class="rail-dot">·</span>
+          <span class="rail-time" id="railElapsed">00:00 / 01:40</span>
+          <span class="rail-hint">空格 暂停 / 播放 · 拖动回看</span>
+        </div>
+      </div>
+
+      <button class="replay" id="replayBtn" type="button" aria-label="从头再看一遍">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M20.2 4.2v5h-5"/></svg>
+        再看一遍
+      </button>
+    </footer>
+
+    <div class="sr-only" id="srDesc">
+      一根线，一整天：镜头跟着一根连续墨线的线头，画出一个普通人的一天。画面依次为：06:40 醒来，闹钟、枕头与毯子；07:15 一杯咖啡，杯子、蒸汽与吐司；08:10 路上，路灯、公交车与车窗里的乘客；09:20 工位，椅子上的人、键盘与显示屏；12:30 午饭，一碗热食、筷子和一杯水；15:40 午后，窗边的人、盆栽与窗里的太阳；18:40 回家，夕阳、路灯、走路的人、通往家门的影子和屋檐下的门；21:10 灯下，台灯、读书的人、摊开的书与茶；23:00 入睡，月亮、枕头、睡着的人与熄掉的灯。上一幕的线头没有抬起，而是继续延伸成下一幕的轮廓。
+    </div>
+    <div class="sr-only" id="srStatus" role="status" aria-live="polite" aria-atomic="true">片头：一根线，一整天。镜头跟着线头，画出一个普通人的一天。</div>
+  </div>
+</div>
+
+  <noscript>
+    <div style="position:fixed;inset:0;display:grid;place-items:center;background:#f4e7d0;color:#2a2520;font-family:'Songti SC',serif;padding:24px;text-align:center;z-index:10">
+      一根线，一整天<br><span style="font-size:14px;opacity:.7">这个页面需要 JavaScript 才能播放线稿动画。</span>
+    </div>
+  </noscript>
+
+  <script>
+// Scene geometry for "一根线，一整天" -- one continuous pen path per scene.
+// Coordinates are local to each scene; world x = sceneCentreX + local x.
+
+const SEG = 4.0;
+const ASTEP = 3.5;
+
+function createBuilder() {
+  const pts = [];
+  let cur = null;
+  const push = (x, y) => {
+    if (cur && Math.abs(x - cur[0]) < 0.05 && Math.abs(y - cur[1]) < 0.05) return;
+    pts.push([x, y]);
+    cur = [x, y];
+  };
+  const dist = (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1);
+
+  const b = {
+    get points() { return pts; },
+    start(x, y) { if (cur) throw new Error('builder already started'); push(x, y); },
+    ensure(x, y) {
+      if (cur === null) { push(x, y); return; }
+      const x0 = cur[0], y0 = cur[1], d = dist(x0, y0, x, y);
+      if (d > 0.75) {
+        const n = Math.max(1, Math.ceil(d / 6));
+        for (let i = 1; i <= n; i++) push(x0 + (x - x0) * i / n, y0 + (y - y0) * i / n);
+      }
+    },
+    lineTo(x, y) {
+      if (cur === null) { push(x, y); return; }
+      const x0 = cur[0], y0 = cur[1], d = dist(x0, y0, x, y);
+      const n = Math.max(1, Math.ceil(d / 6));
+      for (let i = 1; i <= n; i++) push(x0 + (x - x0) * i / n, y0 + (y - y0) * i / n);
+    },
+    quad(cx, cy, x, y) {
+      const x0 = cur[0], y0 = cur[1];
+      const n = Math.max(5, Math.ceil((dist(x0, y0, cx, cy) + dist(cx, cy, x, y)) / SEG));
+      for (let i = 1; i <= n; i++) {
+        const t = i / n, u = 1 - t;
+        push(u*u*x0 + 2*u*t*cx + t*t*x, u*u*y0 + 2*u*t*cy + t*t*y);
+      }
+    },
+    // two forms: cubic(c1x,c1y,c2x,c2y,x,y) or cubic(x0,y0,c1x,c1y,c2x,c2y,x,y)
+    cubic(...a) {
+      let x0, y0, c1x, c1y, c2x, c2y, x, y, n;
+      if (a.length >= 8) {
+        [x0, y0, c1x, c1y, c2x, c2y, x, y] = a;
+        n = a[8];
+        b.ensure(x0, y0);
+      } else {
+        x0 = cur[0]; y0 = cur[1];
+        [c1x, c1y, c2x, c2y, x, y] = a;
+        n = a[6];
+      }
+      const est = dist(x0, y0, c1x, c1y) + dist(c1x, c1y, c2x, c2y) + dist(c2x, c2y, x, y);
+      const m = n || Math.max(7, Math.ceil(est / SEG));
+      for (let i = 1; i <= m; i++) {
+        const t = i / m, u = 1 - t;
+        push(u*u*u*x0 + 3*u*u*t*c1x + 3*u*t*t*c2x + t*t*t*x,
+             u*u*u*y0 + 3*u*u*t*c1y + 3*u*t*t*c2y + t*t*t*y);
+      }
+    },
+    smooth(points) {
+      if (!points || points.length < 2) return;
+      const q = points.slice();
+      b.ensure(q[0][0], q[0][1]);
+      for (let i = 0; i < q.length - 1; i++) {
+        const p0 = q[i], p1 = q[i + 1], pPrev = q[i - 1] || p0, pNext = q[i + 2] || p1;
+        b.cubic(p0[0] + (p1[0] - pPrev[0]) / 6, p0[1] + (p1[1] - pPrev[1]) / 6,
+                p1[0] - (pNext[0] - p0[0]) / 6, p1[1] - (pNext[1] - p0[1]) / 6,
+                p1[0], p1[1]);
+      }
+    },
+    arc(cx, cy, rx, ry, a0, a1) {
+      const rad = Math.PI / 180;
+      const sx = cx + rx * Math.cos(a0 * rad), sy = cy + ry * Math.sin(a0 * rad);
+      b.ensure(sx, sy);
+      const span = Math.abs(a1 - a0) * rad;
+      const avgR = Math.sqrt((rx*rx + ry*ry) / 2);
+      const m = Math.max(3, Math.ceil((span * avgR) / ASTEP));
+      for (let i = 1; i <= m; i++) {
+        const a = a0 + (a1 - a0) * i / m;
+        push(cx + rx * Math.cos(a * rad), cy + ry * Math.sin(a * rad));
+      }
+    },
+    ellipse(cx, cy, rx, ry, a0) { b.arc(cx, cy, rx, ry, a0, a0 + 360); },
+    // rounded rect, clockwise, starting at left edge point (x0, y0+r)
+    rrLoop(x0, y0, x1, y1, r) {
+      b.ensure(x0, y0 + r);
+      b.arc(x0 + r, y0 + r, r, r, 180, 270);
+      b.lineTo(x1 - r, y0);
+      b.arc(x1 - r, y0 + r, r, r, 270, 360);
+      b.lineTo(x1, y1 - r);
+      b.arc(x1 - r, y1 - r, r, r, 0, 90);
+      b.lineTo(x0 + r, y1);
+      b.arc(x0 + r, y1 - r, r, r, 90, 180);
+      b.lineTo(x0, y0 + r);
+    },
+    // rounded rect, clockwise, starting at bottom-centre, closing there
+    rrLoopFromBottom(x0, y0, x1, y1, r) {
+      const xc = (x0 + x1) / 2;
+      b.ensure(xc, y1);
+      b.lineTo(x1 - r, y1);
+      b.arc(x1 - r, y1 - r, r, r, 90, 0);
+      b.lineTo(x1, y0 + r);
+      b.arc(x1 - r, y0 + r, r, r, 0, -90);
+      b.lineTo(x0 + r, y0);
+      b.arc(x0 + r, y0 + r, r, r, -90, -180);
+      b.lineTo(x0, y1 - r);
+      b.arc(x0 + r, y1 - r, r, r, 180, 90);
+      b.lineTo(xc, y1);
+    }
+  };
+  return b;
+}
+
+// ---------------------------------------------------------------------------
+// 01 · 06:40 醒来 — window, curtain, pillow, sleeper, blanket, clock, table
+// ---------------------------------------------------------------------------
+function scene0() {
+  const b = createBuilder();
+  // window frame: x -440..-260, y -178..-56
+  b.start(-440, -164);
+  b.rrLoop(-440, -178, -260, -56, 14);
+  // curtain rail, drape, and ledge
+  b.cubic(-440, -164, -400, -169, -330, -170, -286, -170);
+  b.cubic(-286, -170, -278, -138, -292, -108, -278, -76);
+  b.cubic(-278, -76, -282, -66, -274, -60, -266, -60);
+  b.lineTo(-230, -59);
+  // to pillow
+  b.cubic(-230, -59, -222, -52, -214, -40, -205, -26);
+  b.rrLoop(-205, -48, 5, 22, 22);
+  // sleeper head
+  b.cubic(-205, -26, -175, -36, -145, -26, -113.5, -15.8);
+  b.ellipse(-78, -22, 36, 36, 170);
+  // sleeping face: eyelids + nose bridge
+  b.cubic(-113.5, -15.8, -108, -22, -104, -27, -100, -30);
+  b.cubic(-100, -30, -94, -35, -86, -35, -80, -30);
+  b.cubic(-80, -30, -76, -24, -70, -24, -68, -30);
+  b.cubic(-68, -30, -62, -35, -54, -35, -48, -30);
+  // to shoulder and blanket ridge
+  b.cubic(-48, -30, -36, -8, -28, 2, -25, 8);
+  b.smooth([[-25,8],[10,-6],[66,-15],[125,0],[180,27],[212,63],[236,90],[246,97]]);
+  // alarm clock resting on the tabletop at (310,61), rim r 48; hands at 6:40
+  const hx = 310 + 24 * Math.cos(110 * Math.PI / 180);
+  const hy = 61 + 24 * Math.sin(110 * Math.PI / 180);
+  const mx = 310 + 48 * Math.cos(150 * Math.PI / 180);
+  const my = 61 + 48 * Math.sin(150 * Math.PI / 180);
+  b.cubic(246, 97, 260, 90, 282, 86, hx, hy);
+  b.lineTo(310, 61);
+  b.lineTo(mx, my);
+  b.ellipse(310, 61, 48, 48, 150);
+  b.cubic(mx, my, 252, 98, 264, 109, 290, 109);
+  b.lineTo(455, 109);
+  return b.points;
+}
+
+// ---------------------------------------------------------------------------
+// 02 · 07:15 一杯咖啡 — table, saucer, cup, steam, toast on a plate
+// ---------------------------------------------------------------------------
+function scene1() {
+  const b = createBuilder();
+  b.start(-470, 132);
+  b.cubic(-470, 132, -410, 130, -260, 123, -150, 117);
+  b.cubic(-150, 117, -132, 112, -116, 108, -105, 104);
+  b.ellipse(0, 104, 105, 16, 180);
+  b.cubic(-105, 104, -100, 80, -84, 45, -58, 15);
+  b.ellipse(0, 15, 58, 13, 180);
+  b.cubic(-58, 15, -64, 38, -50, 62, -36, 77);
+  b.cubic(-36, 77, -25, 86, 12, 86, 25, 77);
+  b.cubic(25, 77, 36, 62, 52, 38, 58, 15);
+  b.cubic(58, 15, 80, 13, 92, 23, 90, 40);
+  b.cubic(90, 40, 88, 55, 70, 59, 54, 48);
+  b.cubic(54, 48, 50, 45, 48, 38, 50, 29);
+  b.cubic(50, 29, 46, 20, 30, 9, 18, 0);
+  b.cubic(18, 0, 10, -12, 2, -26, -8, -38);
+  b.cubic(-8, -38, -22, -52, -18, -66, 4, -80);
+  b.cubic(4, -80, 24, -96, 32, -110, 18, -128);
+  b.cubic(18, -128, 2, -144, -10, -160, -6, -178);
+  // sweep to the toast plate
+  b.cubic(-6, -178, 90, -166, 160, -30, 215, 104);
+  b.ellipse(282, 104, 65, 15, 180);
+  // toast x 242..318, y 50..98
+  b.cubic(215, 104, 225, 88, 234, 72, 242, 62);
+  b.rrLoop(242, 50, 318, 98, 12);
+  // butter pat inside toast
+  b.cubic(242, 62, 250, 64, 256, 66, 262, 68);
+  b.rrLoop(262, 64, 294, 86, 4);
+  // back to tabletop and out
+  b.cubic(262, 68, 270, 100, 280, 128, 300, 132);
+  b.lineTo(455, 132);
+  return b.points;
+}
+
+// ---------------------------------------------------------------------------
+// 03 · 08:10 路上 — lamp, road, bus, windows, commuter, road
+// ---------------------------------------------------------------------------
+function scene2() {
+  const b = createBuilder();
+  b.start(-455, 148);
+  b.lineTo(-430, 148);
+  b.lineTo(-430, -70);
+  b.cubic(-430, -70, -428, -90, -412, -104, -392, -106);
+  b.cubic(-392, -106, -384, -114, -358, -114, -350, -106);
+  b.cubic(-350, -106, -342, -96, -338, -84, -342, -78);
+  b.cubic(-342, -78, -360, -70, -384, -70, -402, -78);
+  b.cubic(-402, -78, -408, -90, -402, -100, -392, -106);
+  b.cubic(-392, -106, -372, -85, -418, 20, -430, 148);
+  b.cubic(-430, 148, -380, 149, -200, 148, -70, 148);
+  b.lineTo(-45, 148);
+  b.ellipse(-45, 124, 24, 24, 90);
+  b.lineTo(-45, 132);
+  b.ellipse(-45, 124, 8, 8, 90);
+  b.cubic(-45, 132, -64, 135, -98, 120, -112, 98);
+  b.cubic(-112, 98, -118, 96, -120, 88, -120, 76);
+  b.lineTo(-120, -62);
+  b.cubic(-120, -62, -120, -80, -110, -85, -95, -85);
+  b.lineTo(250, -85);
+  b.cubic(250, -85, 263, -85, 270, -78, 270, -64);
+  b.lineTo(270, 77);
+  b.cubic(270, 77, 270, 92, 262, 100, 248, 100);
+  b.lineTo(-112, 98);
+  b.cubic(-112, 98, -119, 50, -100, 0, -80, -45);
+  b.rrLoop(-80, -52, -20, 6, 7);
+  b.cubic(-80, -45, -78, -65, -20, -65, 2, -45);
+  b.rrLoop(2, -52, 62, 6, 7);
+  // commuter silhouette in window 2
+  b.cubic(2, -45, 6, -38, 12, -28, 18, -22);
+  b.ellipse(32, -22, 14, 14, 180);
+  b.cubic(18, -22, 15, -14, 13, -3, 15, 4);
+  b.cubic(15, 4, 20, -1, 27, -7, 32, -7);
+  b.cubic(32, -7, 38, -5, 45, 0, 50, 4);
+  b.cubic(50, 4, 60, -8, 66, -58, 84, -45);
+  b.rrLoop(84, -52, 144, 6, 7);
+  b.cubic(84, -45, 86, -65, 144, -65, 166, -45);
+  b.rrLoop(166, -52, 226, 6, 7);
+  b.cubic(166, -45, 182, -70, 250, 30, 225, 100);
+  b.ellipse(225, 124, 24, 24, 270);
+  b.cubic(225, 100, 225, 108, 225, 115, 225, 116);
+  b.ellipse(225, 124, 8, 8, 270);
+  b.lineTo(225, 148);
+  b.lineTo(455, 148);
+  return b.points;
+}
+
+// ---------------------------------------------------------------------------
+// 04 · 09:20 工位 — chair, worker, keyboard, monitor, mug, desk
+// ---------------------------------------------------------------------------
+function scene3() {
+  const b = createBuilder();
+  b.start(-424, 118);
+  b.cubic(-424, 118, -438, 70, -433, 10, -393, -26);
+  b.cubic(-393, -26, -353, -48, -290, -42, -255, -8);
+  b.cubic(-255, -8, -236, 10, -240, 55, -248, 95);
+  b.cubic(-248, 95, -238, 80, -224, 56, -212, 28);
+  b.cubic(-212, 28, -216, 12, -215, -6, -210, -22);
+  b.cubic(-210, -22, -198, -32, -180, -34, -168, -29);
+  b.cubic(-168, -29, -163, -32, -155, -33, -148, -30);
+  b.ellipse(-148, -58, 30, 30, 90);
+  b.cubic(-148, -28, -128, -35, -110, -32, -98, -22);
+  b.cubic(-98, -22, -80, -12, -67, 5, -59, 25);
+  b.cubic(-59, 25, -52, 40, -45, 50, -34, 58);
+  b.cubic(-34, 58, -28, 63, -28, 80, -25, 95);
+  // keyboard resting on the desk, x -25..55, y 90..112
+  b.rrLoop(-25, 90, 55, 112, 5);
+  b.cubic(-25, 95, -18, 97, -12, 98, -8, 100);
+  b.lineTo(48, 100);
+  b.cubic(48, 100, 52, 103, 47, 105, 42, 105);
+  b.lineTo(-5, 105);
+  b.cubic(-5, 105, -1, 108, 18, 108, 13, 109);
+  b.lineTo(48, 109);
+  // desk and monitor stand
+  b.cubic(48, 109, 40, 110, 25, 111, 8, 112);
+  b.cubic(8, 112, -2, 112, -14, 112, -30, 112);
+  b.lineTo(140, 112);
+  b.cubic(140, 112, 140, 95, 140, 60, 140, 30);
+  b.rrLoopFromBottom(65, -108, 215, 30, 10);
+  b.cubic(140, 30, 140, 24, 140, 20, 140, 17);
+  b.rrLoopFromBottom(80, -93, 200, 17, 6);
+  // clean zigzag graph inside the screen
+  b.cubic(140, 17, 132, 14, 118, 11, 100, 7);
+  b.lineTo(120, -6);
+  b.lineTo(106, -20);
+  b.lineTo(132, -34);
+  b.lineTo(146, -28);
+  b.lineTo(158, -50);
+  b.lineTo(180, -72);
+  // exit outside the screen to the desk
+  b.cubic(180, -72, 198, -48, 206, -5, 210, 14);
+  b.cubic(210, 14, 232, 28, 244, 80, 250, 112);
+  b.lineTo(315, 112);
+  // mug at (350,62), rim rx 28, ry 8
+  b.cubic(315, 112, 315, 100, 318, 82, 322, 62);
+  b.ellipse(350, 62, 28, 8, 180);
+  b.cubic(322, 62, 318, 80, 322, 96, 330, 110);
+  b.cubic(330, 110, 342, 113, 360, 113, 372, 110);
+  b.cubic(372, 110, 382, 96, 385, 80, 378, 62);
+  b.cubic(378, 62, 395, 60, 402, 72, 398, 83);
+  b.cubic(398, 83, 392, 93, 376, 94, 365, 86);
+  b.cubic(365, 86, 360, 83, 362, 78, 370, 75);
+  // steam curls up from the mug; scene ends on the wisp
+  b.cubic(370, 75, 360, 66, 350, 58, 350, 48);
+  b.cubic(350, 48, 355, 36, 345, 25, 350, 14);
+  b.cubic(350, 14, 355, 2, 342, -10, 348, -22);
+  b.cubic(348, -22, 336, -12, 330, 0, 326, 10);
+  return b.points;
+}
+
+// ---------------------------------------------------------------------------
+// 05 · 12:30 午饭 — bun plate, bowl, steam, chopsticks, water glass
+// ---------------------------------------------------------------------------
+function scene4() {
+  const b = createBuilder();
+  // the tabletop is one long sweep across the frame
+  b.start(-455, 124);
+  b.cubic(-455, 124, -380, 124, -180, 125, -40, 124);
+  b.cubic(-40, 124, 60, 124, 210, 125, 320, 124);
+  b.cubic(320, 124, 390, 124, 425, 124, 455, 124);
+  // back to the water glass on the right
+  b.cubic(455, 124, 390, 124, 330, 80, 276, 44);
+  b.lineTo(324, 44);
+  b.cubic(324, 44, 330, 44, 332, 48, 332, 54);
+  b.lineTo(332, 118);
+  b.cubic(332, 118, 332, 124, 326, 124, 318, 124);
+  b.lineTo(286, 124);
+  b.cubic(286, 124, 278, 124, 272, 118, 272, 112);
+  b.lineTo(272, 54);
+  b.cubic(272, 54, 272, 48, 274, 44, 276, 44);
+  b.cubic(276, 44, 282, 56, 280, 66, 284, 76);
+  b.lineTo(326, 78);
+  // sweep leftward to the bowl rim
+  b.cubic(326, 78, 290, 100, 180, 35, 100, 10);
+  // bowl rim centre (20,10), rx 80, ry 19
+  b.ellipse(20, 10, 80, 19, 0);
+  b.cubic(100, 10, 112, 50, 88, 102, 50, 120);
+  b.cubic(50, 120, 34, 124, 2, 124, -16, 120);
+  b.cubic(-16, 120, -30, 102, -58, 50, -60, 10);
+  // chopsticks across the bowl, tips dipping in
+  b.cubic(-60, 10, 10, 4, 60, -6, 130, -22);
+  b.cubic(130, -22, 90, -4, 55, 8, 5, 14);
+  b.cubic(5, 14, -4, 16, -2, 19, 6, 18);
+  b.cubic(6, 18, 40, 9, 80, -6, 135, -24);
+  // down to steam base and curl upward; ends on the wisp
+  b.cubic(135, -24, 110, -24, 75, -15, 46, -10);
+  b.cubic(46, -10, 30, -20, 48, -38, 34, -56);
+  b.cubic(34, -56, 20, -70, 38, -88, 28, -104);
+  b.cubic(28, -104, 16, -120, 32, -138, 22, -152);
+  b.cubic(22, -152, 12, -166, 14, -178, 22, -190);
+  b.cubic(22, -190, 28, -196, 34, -198, 38, -194);
+  return b.points;
+}
+
+// ---------------------------------------------------------------------------
+// 06 · 15:40 午后 — figure by window, windowsill plant, sun, window frame
+// ---------------------------------------------------------------------------
+function scene5() {
+  const b = createBuilder();
+  // figure: round head, then coat + legs contour, facing right
+  b.start(-285, -56);
+  b.ellipse(-285, -85, 29, 29, 90);
+  b.cubic(-285, -56, -310, -45, -325, -40, -335, -35);
+  b.cubic(-335, -35, -345, -5, -348, 30, -345, 70);
+  b.cubic(-345, 70, -343, 90, -342, 100, -342, 100);
+  b.cubic(-342, 100, -348, 120, -352, 145, -358, 165);
+  b.cubic(-358, 165, -350, 174, -328, 178, -305, 176);
+  b.cubic(-305, 176, -314, 160, -310, 140, -298, 125);
+  b.cubic(-298, 125, -292, 112, -286, 106, -282, 112);
+  b.cubic(-282, 112, -270, 130, -260, 152, -250, 174);
+  b.cubic(-250, 174, -232, 178, -212, 174, -205, 164);
+  b.cubic(-205, 164, -212, 145, -220, 122, -230, 98);
+  b.cubic(-230, 98, -228, 70, -222, 38, -228, 8);
+  b.cubic(-228, 8, -236, -12, -242, -25, -245, -35);
+  // arm-like connector to the potted plant
+  b.cubic(-245, -35, -232, 5, -170, 55, -80, 124);
+  // pot
+  b.cubic(-80, 124, -74, 119, -34, 119, -28, 124);
+  b.cubic(-28, 124, -24, 140, -24, 158, -26, 170);
+  b.cubic(-26, 170, -40, 177, -74, 178, -92, 174);
+  b.cubic(-92, 174, -95, 155, -92, 138, -80, 124);
+  // stem and leaves
+  b.cubic(-80, 124, -70, 120, -62, 120, -54, 119);
+  b.cubic(-54, 119, -52, 96, -60, 70, -47, 42);
+  b.cubic(-47, 42, -40, 20, -45, -2, -42, -24);
+  b.cubic(-42, -24, -48, -28, -56, -32, -60, -30);
+  b.smooth([[-60,-30],[-62,-54],[-74,-72],[-94,-84],[-112,-80],[-116,-62],[-100,-44],[-80,-32],[-60,-30]]);
+  b.cubic(-60, -30, -42, -38, -26, -34, -18, -30);
+  b.smooth([[-18,-30],[-10,-58],[2,-82],[20,-96],[36,-88],[32,-66],[18,-44],[0,-30],[-18,-30]]);
+  // to window frame, then sun
+  b.cubic(-18, -30, 5, -60, 25, -120, 45, -164);
+  b.rrLoop(45, -178, 412, 64, 14);
+  b.cubic(45, -164, 100, -178, 200, -145, 290, -95);
+  b.ellipse(315, -95, 25, 25, 180);
+  return b.points;
+}
+
+// ---------------------------------------------------------------------------
+// 07 · 18:40 回家 — low sun, horizon, walker, road, lamp, house, door
+// ---------------------------------------------------------------------------
+function scene6() {
+  const b = createBuilder();
+  b.start(-455, 54);
+  b.lineTo(-425, 54);
+  b.cubic(-425, 54, -420, 48, -412, 46, -405, 44);
+  b.ellipse(-405, 18, 26, 26, 90);
+  b.cubic(-405, 44, -390, 46, -355, 50, -320, 54);
+  b.lineTo(-290, 54);
+  // sweeping skyline to the walker's head
+  b.cubic(-290, 54, -230, 20, -150, -45, -57, -85);
+  b.ellipse(-30, -85, 27, 27, 180);
+  b.cubic(-57, -85, -62, -65, -66, -52, -70, -42);
+  // coat + walking stride contour
+  b.cubic(-70, -42, -81, -15, -83, 15, -75, 45);
+  b.cubic(-75, 45, -68, 58, -58, 72, -54, 70);
+  b.cubic(-54, 70, -62, 95, -72, 120, -86, 145);
+  b.cubic(-86, 145, -100, 157, -96, 170, -76, 171);
+  b.cubic(-76, 171, -68, 145, -50, 120, -38, 95);
+  b.cubic(-38, 95, -35, 85, -32, 80, -28, 82);
+  b.cubic(-28, 82, -15, 105, 5, 135, 20, 158);
+  b.cubic(20, 158, 25, 168, 30, 172, 50, 171);
+  b.cubic(50, 171, 62, 169, 70, 165, 66, 158);
+  b.cubic(66, 158, 55, 140, 35, 110, 20, 88);
+  b.cubic(20, 88, 15, 80, 10, 74, 7, 72);
+  b.cubic(7, 72, 14, 55, 17, 35, 15, 15);
+  b.cubic(15, 15, 13, -5, 10, -22, 8, -35);
+  // arm swings forward holding a tote bag
+  b.cubic(8, -35, 28, -30, 48, -10, 52, 12);
+  b.cubic(52, 12, 50, 32, 48, 50, 54, 66);
+  b.rrLoop(48, 68, 98, 132, 9);
+  // bag to road, then road to the lamp
+  b.cubic(48, 77, 48, 100, 70, 140, 95, 169);
+  b.cubic(95, 169, 140, 169, 165, 169, 180, 169);
+  // streetlamp: pole, hood, retrace stem, road
+  b.lineTo(180, -50);
+  b.cubic(180, -50, 205, -48, 218, -52, 223, -60);
+  b.cubic(223, -60, 230, -80, 218, -98, 202, -112);
+  b.cubic(202, -112, 196, -120, 176, -120, 162, -112);
+  b.cubic(162, -112, 146, -98, 134, -80, 141, -60);
+  b.cubic(141, -60, 147, -52, 158, -48, 180, -50);
+  b.cubic(180, -50, 180, -20, 180, 80, 180, 169);
+  b.cubic(180, 169, 220, 169, 250, 170, 280, 169);
+  // house: walls, roof, base
+  b.cubic(280, 169, 280, 100, 280, 50, 280, 20);
+  b.cubic(280, 20, 266, 0, 250, -20, 252, -35);
+  b.lineTo(355, -155);
+  b.cubic(355, -155, 400, -100, 430, -60, 450, -35);
+  b.cubic(450, -35, 450, 30, 450, 100, 450, 169);
+  b.lineTo(350, 169);
+  // door arch
+  b.cubic(350, 169, 350, 125, 348, 88, 350, 75);
+  b.cubic(350, 75, 347, 65, 342, 54, 335, 47);
+  b.cubic(335, 47, 327, 47, 316, 55, 309, 68);
+  b.cubic(309, 68, 304, 90, 302, 125, 300, 169);
+  // door knob
+  b.cubic(300, 169, 311, 145, 318, 125, 320, 112);
+  b.ellipse(320, 112, 5, 5, 270);
+  return b.points;
+}
+
+// ---------------------------------------------------------------------------
+// 08 · 21:10 灯下 — table lamp, reader, open book, tea cup, table
+// ---------------------------------------------------------------------------
+function scene7() {
+  const b = createBuilder();
+  b.start(-370, 132);
+  b.cubic(-370, 132, -330, 132, -300, 132, -285, 132);
+  // table lamp: base, stem, shade
+  b.cubic(-285, 132, -300, 131, -310, 129, -315, 128);
+  b.ellipse(-280, 128, 35, 6, 180);
+  b.cubic(-315, 128, -302, 128, -290, 125, -280, 122);
+  b.lineTo(-280, 52);
+  b.cubic(-280, 52, -252, 53, -232, 48, -230, 45);
+  b.cubic(-230, 45, -236, 22, -248, 2, -260, -20);
+  b.cubic(-260, -20, -272, -26, -288, -26, -300, -20);
+  b.cubic(-300, -20, -312, 2, -324, 22, -330, 45);
+  b.cubic(-330, 45, -312, 48, -290, 53, -280, 52);
+  // shade to table, tabletop toward the reader
+  b.cubic(-280, 52, -250, 80, -225, 118, -200, 132);
+  b.cubic(-200, 132, -100, 132, -20, 132, 55, 132);
+  // reader torso
+  b.cubic(55, 132, 65, 128, 72, 124, 70, 120);
+  b.cubic(70, 120, 65, 85, 64, 50, 70, 20);
+  b.cubic(70, 20, 76, 0, 84, -12, 92, -22);
+  b.cubic(92, -22, 102, -36, 114, -40, 126, -36);
+  b.cubic(126, -36, 128, -42, 128, -45, 118, -47);
+  b.ellipse(118, -76, 28, 28, 90);
+  b.cubic(118, -47, 136, -42, 148, -32, 152, -22);
+  b.cubic(152, -22, 168, 0, 174, 30, 172, 60);
+  b.cubic(172, 60, 168, 85, 160, 110, 150, 122);
+  // right arm to the open notebook
+  b.cubic(150, 122, 152, 104, 158, 80, 168, 64);
+  b.rrLoop(168, 56, 282, 132, 8);
+  // gutter crease down the middle
+  b.cubic(168, 64, 190, 60, 214, 57, 225, 58);
+  b.lineTo(225, 128);
+  // two tiny text strokes suggest lines of print
+  b.cubic(225, 128, 240, 123, 255, 118, 270, 114);
+  b.cubic(270, 114, 258, 108, 245, 104, 230, 102);
+  // down to table, cup
+  b.cubic(230, 102, 245, 116, 255, 125, 270, 132);
+  b.lineTo(300, 132);
+  b.cubic(300, 132, 300, 100, 315, 84, 322, 64);
+  b.ellipse(350, 64, 28, 8, 180);
+  b.cubic(322, 64, 318, 84, 322, 106, 330, 126);
+  b.cubic(330, 126, 342, 134, 360, 134, 372, 126);
+  b.cubic(372, 126, 382, 106, 385, 84, 378, 64);
+  b.cubic(378, 64, 395, 62, 402, 74, 398, 85);
+  b.cubic(398, 85, 392, 95, 376, 96, 365, 87);
+  b.cubic(365, 87, 360, 84, 362, 79, 370, 76);
+  // steam curls up; scene ends on the wisp
+  b.cubic(370, 76, 360, 67, 350, 59, 350, 49);
+  b.cubic(350, 49, 355, 37, 345, 26, 350, 15);
+  b.cubic(350, 15, 355, 3, 342, -9, 348, -21);
+  b.cubic(348, -21, 336, -11, 330, 2, 326, 12);
+  return b.points;
+}
+
+// ---------------------------------------------------------------------------
+// 09 · 23:00 入睡 — crescent moon, window, pillow, sleeper, blanket, lamp off
+// ---------------------------------------------------------------------------
+function scene8() {
+  const b = createBuilder();
+  // crescent moon: outer arc then inner arc, tips at (-284.67,-112.4) & (-284.67,-71.6)
+  b.start(-284.67, -112.4);
+  b.arc(-260, -92, 32, 32, -140.6, 140.6);
+  b.arc(-272, -92, 24, 24, 121.8, -121.8);
+  // window frame enclosing moon, loop starts and closes at right-bottom
+  b.cubic(-284.67, -112.4, -220, -65, -200, 15, -195, 10);
+  b.arc(-205, 10, 10, 10, 0, 90);
+  b.lineTo(-435, 20);
+  b.arc(-435, 10, 10, 10, 90, 180);
+  b.lineTo(-445, -162);
+  b.arc(-435, -162, 10, 10, 180, 270);
+  b.lineTo(-205, -172);
+  b.arc(-205, -162, 10, 10, 270, 360);
+  b.lineTo(-195, 10);
+  // pillow x -155..25, y -35..25
+  b.cubic(-195, 10, -179, 0, -162, -8, -155, -13);
+  b.rrLoop(-155, -35, 25, 25, 22);
+  // sleeper head centre (-65,-8), r 35
+  b.cubic(-155, -13, -125, -16, -108, -6, -99.4, -2.1);
+  b.ellipse(-65, -8, 35, 35, 170);
+  // eyelids + nose bridge
+  b.cubic(-99.4, -2.1, -94, -8, -90, -13, -86, -16);
+  b.cubic(-86, -16, -80, -21, -72, -21, -66, -16);
+  b.cubic(-66, -16, -62, -10, -56, -10, -54, -16);
+  b.cubic(-54, -16, -48, -21, -40, -21, -34, -16);
+  // shoulder + blanket ridge
+  b.cubic(-34, -16, -24, -3, -18, 4, -14, 10);
+  b.smooth([[-14,10],[22,-4],[72,-13],[126,0],[178,26],[212,58],[244,80],[264,90],[268,95]]);
+  // bed foot to bedside table
+  b.cubic(268, 95, 278, 104, 296, 120, 320, 122);
+  b.lineTo(445, 122);
+  // lamp off: base, stem, shade
+  b.cubic(445, 122, 410, 126, 380, 124, 342, 120);
+  b.ellipse(372, 118, 30, 6, 180);
+  b.cubic(342, 120, 350, 112, 362, 108, 372, 104);
+  b.lineTo(372, 40);
+  b.cubic(372, 40, 366, 30, 356, 10, 350, 0);
+  b.cubic(350, 0, 358, -3, 386, -3, 394, 0);
+  b.cubic(394, 0, 404, 12, 412, 26, 414, 36);
+  b.cubic(414, 36, 392, 40, 350, 40, 330, 36);
+  b.cubic(330, 36, 338, 24, 346, 12, 350, 0);
+  return b.points;
+}
+
+const SCENES = [
+  { id: 0, time: '06:40', title: '醒来', phase: '清晨', poem: '闹钟先响，窗帘先亮；人慢慢醒过来。', path: scene0() },
+  { id: 1, time: '07:15', title: '一杯咖啡', phase: '早晨', poem: '热水落进杯里，香气顺着蒸汽往上走。', path: scene1() },
+  { id: 2, time: '08:10', title: '路上', phase: '通勤', poem: '车门合上，窗外的城市一段一段向后退。', path: scene2() },
+  { id: 3, time: '09:20', title: '工位', phase: '上午', poem: '屏幕亮起，指尖敲下今天的第一行字。', path: scene3() },
+  { id: 4, time: '12:30', title: '午饭', phase: '正午', poem: '一碗热饭下肚，上午才真正结束。', path: scene4() },
+  { id: 5, time: '15:40', title: '午后', phase: '午后', poem: '太阳偏西一寸，窗边的影子也跟着向东挪一寸。', path: scene5() },
+  { id: 6, time: '18:40', title: '回家', phase: '傍晚', poem: '路灯刚亮，影子已经先一步走到了家门口。', path: scene6() },
+  { id: 7, time: '21:10', title: '灯下', phase: '夜晚', poem: '灯罩只照亮一页书，夜把其余的地方收走。', path: scene7() },
+  { id: 8, time: '23:00', title: '入睡', phase: '深夜', poem: '灯熄了，月亮替它亮着。', path: scene8() }
+];
+
+
+'use strict';
+(() => {
+  // =========================================================================
+  // Constants, palettes & world layout
+  // =========================================================================
+  const INTRO = 3.2;
+  const DWELL = 1.8;
+  const PAN = 1.1;
+  const OUTRO = 4.2;
+  const TAU = Math.PI * 2;
+  const LEAD = 100;
+
+  // scene centres along the single flowing scroll
+  const CYCLE = [0, 1350, 2700, 4050, 5400, 6350, 7700, 9050, 10300];
+
+  // where the settled camera frames each vignette (local offsets from local 0,0)
+  const FRAME_X = [7.5, -7.5, 0, -16, 0, 27, -2.5, 14.5, 0];
+  const FRAME_Y = [-34.5, -23, 18, 5, -36, -1, 8, 15, -24];
+
+  // cubic bridges joining the tail of scene i to the head of scene i+1
+  const BRIDGE_CTRL = [
+    { c1: [560, 110], c2: [760, 136] },
+    { c1: [1940, 134], c2: [2135, 150] },
+    { c1: [3240, 151], c2: [3438, 123] },
+    { c1: [4485, -5], c2: [4762, 92] },
+    { c1: [5620, -240], c2: [5835, -80] },
+    { c1: [6850, -110], c2: [7040, 5] },
+    { c1: [8250, 110], c2: [8460, 134] },
+    { c1: [9600, 18], c2: [9832, -82] }
+  ];
+
+  const PALETTES = [
+    { name: 'dawn', top: '#f4e7d0', mid: '#f0dec1', bottom: '#e7d0b2', ink: '#2a2520',
+      halo: '#efa66a', glow: '#f6b56e', accent: '#bf8a5a', shade: '#bd946f', cool: '#f7e4c7', night: false },
+    { name: 'coffee', top: '#f7ead4', mid: '#f4e1c5', bottom: '#e9cead', ink: '#2b2420',
+      halo: '#f1a45f', glow: '#fbc078', accent: '#c68954', shade: '#b88e67', cool: '#fff0d8', night: false },
+    { name: 'commute', top: '#f4edde', mid: '#ebe1ce', bottom: '#ded3bd', ink: '#25313a',
+      halo: '#d9c8b6', glow: '#e7c08a', accent: '#8fa4ad', shade: '#b5a68e', cool: '#c5d6dd', night: false },
+    { name: 'work', top: '#f5ecdb', mid: '#f1e3cb', bottom: '#e4d1b5', ink: '#282b2e',
+      halo: '#e8bf8b', glow: '#edc07c', accent: '#a7b5c0', shade: '#bea98e', cool: '#cbdbe4', night: false },
+    { name: 'lunch', top: '#f7ebd1', mid: '#f4e2c2', bottom: '#e9cfac', ink: '#2d2520',
+      halo: '#f0ab5e', glow: '#eeae61', accent: '#d99b55', shade: '#b88c62', cool: '#a6bfc0', night: false },
+    { name: 'afternoon', top: '#f4e5c5', mid: '#f0d7af', bottom: '#e3c492', ink: '#2b2520',
+      halo: '#f3a15d', glow: '#f8ae55', accent: '#cf9454', shade: '#bf8c60', cool: '#fff1d8', night: false },
+    { name: 'dusk', top: '#edd3b8', mid: '#dab39d', bottom: '#bd907f', ink: '#241b1c',
+      halo: '#e69c69', glow: '#f08a58', accent: '#bd7659', shade: '#5d3f43', cool: '#f7d9c5', night: false },
+    { name: 'lamp', top: '#0d1a2b', mid: '#0a1423', bottom: '#071019', ink: '#f4dfbb',
+      halo: '#f0b16b', glow: '#ffc27d', accent: '#e5be7e', shade: '#162132', cool: '#8fa1b4', night: true },
+    { name: 'sleep', top: '#0e1c31', mid: '#0a1529', bottom: '#07101e', ink: '#eee3ce',
+      halo: '#d5cfbd', glow: '#c4d6e1', accent: '#9eb0bf', shade: '#0c1726', cool: '#dbe9ee', night: true }
+  ];
+  const COLOR_KEYS = ['top', 'mid', 'bottom', 'ink', 'halo', 'glow', 'accent', 'shade', 'cool'];
+
+  // =========================================================================
+  // Colour + numeric helpers
+  // =========================================================================
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const easeInOutCubic = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const dist2 = (ax, ay, bx, by) => Math.hypot(bx - ax, by - ay);
+
+  function rgba(hex, a) {
+    const h = hex.replace('#', '');
+    const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+    return `rgba(${r},${g},${b},${a})`;
+  }
+  function hexMix(a, b, t) {
+    const pa = a.replace('#', ''), pb = b.replace('#', '');
+    const out = [0, 2, 4].map(k => {
+      const va = parseInt(pa.slice(k, k + 2), 16), vb = parseInt(pb.slice(k, k + 2), 16);
+      const v = Math.round(va + (vb - va) * t);
+      return v.toString(16).padStart(2, '0');
+    });
+    return '#' + out.join('');
+  }
+  function mixPalette(a, b, t) {
+    const out = { night: t > .5 ? b.night : a.night };
+    for (const k of COLOR_KEYS) out[k] = hexMix(a[k], b[k], clamp(t, 0, 1));
+    return out;
+  }
+  const pad2 = n => String(n).padStart(2, '0');
+  const fmtTime = sec => `${pad2(Math.floor(sec / 60))}:${pad2(Math.floor(sec % 60))}`;
+
+  // =========================================================================
+  // Build the one continuous world path: 9 scenes + 8 bridges
+  // =========================================================================
+  function cubicSample(p0, p1, p2, p3) {
+    const est = dist2(p0[0], p0[1], p1[0], p1[1]) + dist2(p1[0], p1[1], p2[0], p2[1]) + dist2(p2[0], p2[1], p3[0], p3[1]);
+    const m = Math.max(12, Math.ceil(est / 4));
+    const out = [];
+    for (let i = 1; i <= m; i++) {
+      const t = i / m, u = 1 - t;
+      out.push([
+        u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0],
+        u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1]
+      ]);
+    }
+    return out;
+  }
+
+  const pts = [];
+  const cum = [];
+  let totalLen = 0;
+  function appendPoint(p) {
+    if (!pts.length) { pts.push(p); cum.push(0); return; }
+    const last = pts[pts.length - 1];
+    const d = Math.hypot(p[0] - last[0], p[1] - last[1]);
+    if (d < 0.02) return;
+    totalLen += d;
+    pts.push(p);
+    cum.push(totalLen);
+  }
+
+  const sceneGroups = [];
+  const bridgeGroups = [];
+
+  SCENES.forEach((s, i) => {
+    const ox = CYCLE[i], oy = 0;
+    const startDist = totalLen;
+    for (const [x, y] of s.path) appendPoint([x + ox, y + oy]);
+    const endDist = totalLen;
+    sceneGroups.push({
+      index: i,
+      startDist,
+      endDist,
+      len: endDist - startDist,
+      startPoint: [s.path[0][0] + ox, s.path[0][1] + oy],
+      endPoint: [s.path[s.path.length - 1][0] + ox, s.path[s.path.length - 1][1] + oy]
+    });
+
+    if (i < 8) {
+      const bStart = sceneGroups[i].endPoint;
+      const nxt = SCENES[i + 1].path[0];
+      const bEnd = [nxt[0] + CYCLE[i + 1], nxt[1]];
+      const { c1, c2 } = BRIDGE_CTRL[i];
+      const bStartDist = totalLen;
+      for (const p of cubicSample(bStart, c1, c2, bEnd)) appendPoint(p);
+      const bEndDist = totalLen;
+      bridgeGroups.push({ from: i, to: i + 1, startDist: bStartDist, endDist: bEndDist, len: bEndDist - bStartDist });
+    }
+  });
+
+  // =========================================================================
+  // Timeline: intro → (draw, dwell, bridge) × 8 → draw/dwell → outro
+  // =========================================================================
+  const phases = [];
+  const sceneMeta = [];
+  let t = INTRO;
+  for (let i = 0; i < SCENES.length; i++) {
+    const g = sceneGroups[i];
+    const drawDur = Math.max(4.1, g.len / 465);
+    const drawStart = t, drawEnd = t + drawDur;
+    phases.push({ kind: 'scene', part: 'draw', i, start: drawStart, end: drawEnd });
+    t = drawEnd;
+    const dwellStart = t, dwellEnd = t + DWELL;
+    phases.push({ kind: 'scene', part: 'dwell', i, start: dwellStart, end: dwellEnd });
+    sceneMeta[i] = { drawStart, drawEnd, dwellStart, dwellEnd, markTime: dwellStart + PAN };
+    t = dwellEnd;
+    if (i < 8) {
+      const bd = Math.max(1.0, bridgeGroups[i].len / 520);
+      const bs = t, be = t + bd;
+      phases.push({ kind: 'bridge', from: i, to: i + 1, start: bs, end: be });
+      t = be;
+    }
+  }
+  const outroStart = t;
+  const TOTAL = outroStart + OUTRO;
+  phases.push({ kind: 'outro', start: outroStart, end: TOTAL });
+  const marks = sceneMeta.map(m => m.markTime);
+
+  const introPhase = { kind: 'intro', start: 0, end: INTRO };
+  function findPhase(time) {
+    if (time < INTRO) return introPhase;
+    for (const p of phases) if (time >= p.start && time < p.end) return p;
+    return phases[phases.length - 1]; // outro at TOTAL
+  }
+  function phaseProgress(time, phase) {
+    return clamp((time - phase.start) / (phase.end - phase.start), 0, 1);
+  }
+
+  window.__DAY = {
+    total: TOTAL,
+    intro: INTRO,
+    outroStart,
+    marks,
+    scenes: sceneMeta,
+    bridges: bridgeGroups.map(b => ({ from: b.from, len: b.len })),
+    sceneLens: sceneGroups.map(g => g.len),
+    pathPoints: pts.length
+  };
+
+  // =========================================================================
+  // Canvas & viewport
+  // =========================================================================
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  let W = 0, H = 0, DPR = 1, portrait = false;
+
+  function resizeCanvas() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    portrait = H > W * 1.12;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  const baseScale = () => Math.min(W / 1280, H / 750);
+  const frameZoom = () => portrait ? 1.26 : 1.12;
+  const followZoom = () => portrait ? 1.10 : 1.06;
+  const upPx = () => portrait ? Math.min(H * .16, W * .27) : Math.min(80, Math.max(28, H * .07));
+
+  function frameCam(i) {
+    const fz = frameZoom(), bs = baseScale(), up = upPx();
+    return {
+      x: CYCLE[i] + FRAME_X[i],
+      y: FRAME_Y[i] + up / (bs * fz),
+      zoom: fz
+    };
+  }
+  function followCam(tip, i) {
+    const fz = followZoom(), bs = baseScale(), up = upPx();
+    return {
+      x: tip[0] + LEAD,
+      y: tip[1] * 0.55 + up / (bs * fz),
+      zoom: fz
+    };
+  }
+  function blendCam(a, b, e) {
+    return {
+      x: a.x + (b.x - a.x) * e,
+      y: a.y + (b.y - a.y) * e,
+      zoom: a.zoom + (b.zoom - a.zoom) * e
+    };
+  }
+
+  // line head at a given arc-length along the one stroke
+  function pathInfo(dist) {
+    if (dist <= 0) return { cut: 0, tip: pts[0] };
+    if (dist >= totalLen - 0.0001) return { cut: pts.length - 1, tip: pts[pts.length - 1] };
+    let lo = 0, hi = cum.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (cum[mid] <= dist) lo = mid; else hi = mid - 1;
+    }
+    const a = cum[lo], b = cum[Math.min(lo + 1, cum.length - 1)];
+    const f = b > a ? (dist - a) / (b - a) : 0;
+    const p0 = pts[lo], p1 = pts[Math.min(lo + 1, pts.length - 1)];
+    return {
+      cut: lo,
+      tip: [p0[0] + (p1[0] - p0[0]) * f, p0[1] + (p1[1] - p0[1]) * f]
+    };
+  }
+  function tipAt(dist) { return pathInfo(dist).tip; }
+
+  // =========================================================================
+  // Per-frame state: drawn distance, tip, camera target, palette
+  // =========================================================================
+  function drawStateAt(time, phase) {
+    if (phase.kind === 'intro') return { dist: 0, tip: pts[0] };
+    if (phase.kind === 'scene') {
+      const g = sceneGroups[phase.i];
+      if (phase.part === 'draw') {
+        const u = phaseProgress(time, phase);
+        const e = easeInOutCubic(u);
+        const dist = g.startDist + g.len * e;
+        return { dist, tip: tipAt(dist) };
+      }
+      const dist = g.endDist;
+      return { dist, tip: tipAt(dist) };
+    }
+    if (phase.kind === 'bridge') {
+      const b = bridgeGroups[phase.from];
+      const u = phaseProgress(time, phase);
+      const e = easeInOutCubic(u);
+      const dist = b.startDist + b.len * e;
+      return { dist, tip: tipAt(dist) };
+    }
+    return { dist: totalLen, tip: pts[pts.length - 1] };
+  }
+
+  function cameraAt(time, phase, tip) {
+    if (phase.kind === 'intro') {
+      const u = clamp((time - (INTRO - 1.7)) / 1.7, 0, 1);
+      const e = easeInOutCubic(u);
+      return blendCam(frameCam(0), followCam(sceneGroups[0].startPoint, 0), e);
+    }
+    if (phase.kind === 'scene') {
+      const m = sceneMeta[phase.i];
+      if (phase.part === 'draw') return followCam(tip, phase.i);
+      const u = clamp((time - m.drawEnd) / PAN, 0, 1);
+      const e = easeInOutCubic(u);
+      return blendCam(followCam(sceneGroups[phase.i].endPoint, phase.i), frameCam(phase.i), e);
+    }
+    if (phase.kind === 'bridge') {
+      const u = phaseProgress(time, phase);
+      const e = easeInOutCubic(u);
+      return blendCam(frameCam(phase.from), followCam(tip, phase.to), e);
+    }
+    const f = frameCam(8);
+    const u = clamp((time - outroStart) / OUTRO, 0, 1);
+    const e = easeInOutCubic(u);
+    return { x: f.x, y: f.y, zoom: f.zoom * (1 - 0.08 * e) };
+  }
+
+  function paletteAt(phase, time) {
+    if (phase.kind === 'intro') return PALETTES[0];
+    if (phase.kind === 'scene') return PALETTES[phase.i];
+    if (phase.kind === 'outro') return PALETTES[8];
+    const u = phaseProgress(time, phase);
+    return mixPalette(PALETTES[phase.from], PALETTES[phase.to], easeInOutCubic(u));
+  }
+  function uiNightAt(phase, time) {
+    if (phase.kind === 'intro') return false;
+    if (phase.kind === 'scene') return phase.i >= 7;
+    if (phase.kind === 'outro') return true;
+    return phase.from >= 7 || (phase.to >= 7 && easeInOutCubic(phaseProgress(time, phase)) > 0.42);
+  }
+
+  // =========================================================================
+  // Atmosphere helpers and scene washes
+  // =========================================================================
+  function rrectPath(c, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rr, y);
+    c.lineTo(x + w - rr, y); c.arcTo(x + w, y, x + w, y + rr, rr);
+    c.lineTo(x + w, y + h - rr); c.arcTo(x + w, y + h, x + w - rr, y + h, rr);
+    c.lineTo(x + rr, y + h); c.arcTo(x, y + h, x, y + h - rr, rr);
+    c.lineTo(x, y + rr); c.arcTo(x, y, x + rr, y, rr);
+    c.closePath();
+  }
+  function fillRounded(c, x, y, w, h, r, style) {
+    rrectPath(c, x, y, w, h, r);
+    c.fillStyle = style;
+    c.fill();
+  }
+  function glowAt(c, cx, cy, rx, ry, color, alpha) {
+    if (alpha <= 0.002) return;
+    c.save();
+    c.translate(cx, cy);
+    c.scale(rx, ry);
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+    g.addColorStop(0, rgba(color, alpha));
+    g.addColorStop(.52, rgba(color, alpha * .45));
+    g.addColorStop(1, rgba(color, 0));
+    c.fillStyle = g;
+    c.beginPath();
+    c.arc(0, 0, 1, 0, TAU);
+    c.fill();
+    c.restore();
+  }
+  function circleFill(c, x, y, r, style) {
+    c.fillStyle = style;
+    c.beginPath();
+    c.arc(x, y, r, 0, TAU);
+    c.fill();
+  }
+
+  const atmo = [
+    // 0 — wake
+    function(c, A, P) {
+      const X = CYCLE[0], Y = 0, a = A;
+      let g = c.createLinearGradient(X - 438, Y - 176, X - 260, Y - 52);
+      g.addColorStop(0, rgba(P.glow, .48 * a));
+      g.addColorStop(.55, rgba(P.halo, .25 * a));
+      g.addColorStop(1, rgba(P.cool, .08 * a));
+      fillRounded(c, X - 438, Y - 176, 178, 124, 14, g);
+      // thin morning light shaft across the bed
+      g = c.createLinearGradient(X - 360, Y - 80, X + 40, Y + 65);
+      g.addColorStop(0, rgba(P.glow, .32 * a));
+      g.addColorStop(.55, rgba(P.glow, .12 * a));
+      g.addColorStop(1, rgba(P.glow, 0));
+      c.fillStyle = g;
+      c.beginPath();
+      c.moveTo(X - 436, Y - 100); c.lineTo(X - 270, Y - 100);
+      c.lineTo(X + 55, Y + 70); c.lineTo(X - 120, Y + 95);
+      c.closePath(); c.fill();
+      glowAt(c, X - 50, Y + 20, 180, 105, P.halo, .25 * a);
+      glowAt(c, X + 305, Y + 61, 110, 100, P.glow, .20 * a);
+      glowAt(c, X + 300, Y + 112, 180, 24, P.shade, .17 * a);
+    },
+    // 1 — coffee
+    function(c, A, P) {
+      const X = CYCLE[1], Y = 0, a = A;
+      glowAt(c, X - 185, Y - 80, 230, 180, P.glow, .30 * a);
+      glowAt(c, X + 15, Y - 30, 185, 180, P.halo, .28 * a);
+      glowAt(c, X + 282, Y + 80, 115, 90, P.glow, .26 * a);
+      glowAt(c, X - 10, Y - 105, 55, 120, P.halo, .22 * a);
+      glowAt(c, X + 0, Y + 128, 165, 34, P.shade, .20 * a);
+      glowAt(c, X + 282, Y + 128, 105, 26, P.shade, .18 * a);
+      glowAt(c, X + 0, Y + 142, 300, 20, P.halo, .14 * a);
+    },
+    // 2 — commute
+    function(c, A, P) {
+      const X = CYCLE[2], Y = 0, a = A;
+      // pale distant skyline shapes far left
+      c.fillStyle = rgba(P.accent, .10 * a);
+      fillRounded(c, X - 452, Y - 135, 54, 150, 5, rgba(P.accent, .10 * a));
+      fillRounded(c, X - 392, Y - 90, 42, 130, 4, rgba(P.accent, .09 * a));
+      fillRounded(c, X - 345, Y - 155, 44, 145, 4, rgba(P.accent, .08 * a));
+      glowAt(c, X + 190, Y - 50, 270, 190, P.glow, .23 * a);
+      glowAt(c, X - 372, Y - 100, 125, 105, P.glow, .46 * a);
+      // pale reflections filling the bus windows
+      let wg = c.createLinearGradient(X, Y - 52, X, Y + 8);
+      wg.addColorStop(0, rgba(P.accent, .28 * a));
+      wg.addColorStop(.65, rgba(P.cool, .20 * a));
+      wg.addColorStop(1, rgba(P.glow, .10 * a));
+      fillRounded(c, X - 80, Y - 52, 60, 58, 7, wg);
+      fillRounded(c, X + 2, Y - 52, 60, 58, 7, wg);
+      fillRounded(c, X + 84, Y - 52, 60, 58, 7, wg);
+      fillRounded(c, X + 166, Y - 52, 60, 58, 7, wg);
+      glowAt(c, X + 80, Y + 152, 315, 25, P.shade, .22 * a);
+      glowAt(c, X - 190, Y + 153, 190, 18, P.shade, .14 * a);
+    },
+    // 3 — desk
+    function(c, A, P) {
+      const X = CYCLE[3], Y = 0, a = A;
+      let sg = c.createLinearGradient(X + 65, Y - 108, X + 215, Y + 30);
+      sg.addColorStop(0, rgba(P.cool, .38 * a));
+      sg.addColorStop(.68, rgba(P.cool, .20 * a));
+      sg.addColorStop(1, rgba(P.glow, .10 * a));
+      fillRounded(c, X + 65, Y - 108, 150, 138, 10, sg);
+      glowAt(c, X + 140, Y - 40, 165, 145, P.cool, .30 * a);
+      glowAt(c, X + 380, Y - 100, 220, 180, P.glow, .20 * a);
+      glowAt(c, X + 80, Y + 120, 320, 28, P.halo, .20 * a);
+      glowAt(c, X + 350, Y + 45, 100, 95, P.glow, .28 * a);
+      glowAt(c, X - 280, Y + 155, 230, 25, P.shade, .18 * a);
+    },
+    // 4 — lunch
+    function(c, A, P) {
+      const X = CYCLE[4], Y = 0, a = A;
+      glowAt(c, X + 20, Y + 20, 200, 140, P.glow, .35 * a);
+      glowAt(c, X + 20, Y - 80, 70, 140, P.halo, .22 * a);
+      glowAt(c, X + 130, Y + 135, 340, 28, P.halo, .16 * a);
+      let gg = c.createLinearGradient(X + 272, Y + 44, X + 332, Y + 124);
+      gg.addColorStop(0, rgba(P.cool, .28 * a));
+      gg.addColorStop(1, rgba(P.cool, .06 * a));
+      fillRounded(c, X + 272, Y + 44, 60, 80, 6, gg);
+      glowAt(c, X + 380, Y - 90, 200, 150, P.glow, .20 * a);
+      glowAt(c, X + 20, Y + 128, 120, 16, P.shade, .18 * a);
+    },
+    // 5 — afternoon window
+    function(c, A, P) {
+      const X = CYCLE[5], Y = 0, a = A;
+      let wg = c.createLinearGradient(X + 60, Y - 165, X + 400, Y + 50);
+      wg.addColorStop(0, rgba(P.glow, .42 * a));
+      wg.addColorStop(.55, rgba(P.cool, .26 * a));
+      wg.addColorStop(1, rgba(P.cool, .09 * a));
+      fillRounded(c, X + 55, Y - 165, 345, 210, 14, wg);
+      glowAt(c, X + 315, Y - 95, 175, 150, P.glow, .55 * a);
+      // soft clouds
+      glowAt(c, X + 120, Y - 112, 85, 20, P.cool, .42 * a);
+      glowAt(c, X + 180, Y - 82, 65, 16, P.cool, .30 * a);
+      glowAt(c, X + 100, Y - 60, 55, 14, P.cool, .22 * a);
+      // long sun shaft onto the floor
+      let beam = c.createLinearGradient(X + 120, Y - 70, X - 40, Y + 150);
+      beam.addColorStop(0, rgba(P.glow, .30 * a));
+      beam.addColorStop(.6, rgba(P.glow, .14 * a));
+      beam.addColorStop(1, rgba(P.glow, 0));
+      c.fillStyle = beam;
+      c.beginPath();
+      c.moveTo(X + 150, Y - 55); c.lineTo(X + 398, Y - 55);
+      c.lineTo(X + 40, Y + 178); c.lineTo(X - 140, Y + 145);
+      c.closePath(); c.fill();
+      glowAt(c, X - 220, Y + 45, 180, 160, P.glow, .17 * a);
+      glowAt(c, X - 70, Y + 168, 175, 24, P.shade, .20 * a);
+      glowAt(c, X + 45, Y - 15, 100, 100, P.cool, .12 * a);
+    },
+    // 6 — dusk / going home
+    function(c, A, P) {
+      const X = CYCLE[6], Y = 0, a = A;
+      glowAt(c, X - 405, Y + 18, 250, 190, P.glow, .55 * a);
+      glowAt(c, X - 250, Y - 20, 250, 160, P.halo, .25 * a);
+      glowAt(c, X + 180, Y - 66, 150, 140, P.glow, .50 * a);
+      glowAt(c, X + 180, Y + 150, 95, 24, P.glow, .20 * a);
+      // warm doorway glow
+      let dg = c.createLinearGradient(X + 300, Y + 60, X + 350, Y + 170);
+      dg.addColorStop(0, rgba(P.glow, .34 * a));
+      dg.addColorStop(1, rgba(P.glow, .10 * a));
+      fillRounded(c, X + 300, Y + 56, 50, 113, 24, dg);
+      glowAt(c, X + 325, Y + 115, 85, 95, P.glow, .24 * a);
+      glowAt(c, X + 240, Y + 60, 160, 160, P.halo, .12 * a);
+      // long dusk shadow stretching from the walker's feet to the doorstep
+      const sg = c.createLinearGradient(X + 20, Y + 170, X + 344, Y + 173);
+      sg.addColorStop(0, rgba(P.shade, .68 * a));
+      sg.addColorStop(.45, rgba(P.shade, .42 * a));
+      sg.addColorStop(1, rgba(P.shade, .20 * a));
+      c.fillStyle = sg;
+      c.beginPath();
+      c.moveTo(X + 24, Y + 168);
+      c.quadraticCurveTo(X + 160, Y + 159, X + 340, Y + 168);
+      c.lineTo(X + 342, Y + 176);
+      c.quadraticCurveTo(X + 160, Y + 169, X + 8, Y + 183);
+      c.closePath(); c.fill();
+      glowAt(c, X + 220, Y + 174, 320, 16, P.glow, .16 * a);
+    },
+    // 7 — lamp / reading
+    function(c, A, P) {
+      const X = CYCLE[7], Y = 0, a = A;
+      glowAt(c, X - 280, Y - 35, 190, 160, P.glow, .55 * a);
+      let cone = c.createLinearGradient(X - 280, Y - 20, X + 90, Y + 130);
+      cone.addColorStop(0, rgba(P.glow, .34 * a));
+      cone.addColorStop(.65, rgba(P.halo, .18 * a));
+      cone.addColorStop(1, rgba(P.halo, 0));
+      c.fillStyle = cone;
+      c.beginPath();
+      c.moveTo(X - 312, Y - 30); c.lineTo(X - 248, Y - 30);
+      c.lineTo(X + 140, Y + 145); c.lineTo(X - 130, Y + 150);
+      c.closePath(); c.fill();
+      glowAt(c, X + 90, Y + 138, 310, 28, P.halo, .22 * a);
+      glowAt(c, X + 140, Y + 40, 170, 150, P.glow, .22 * a);
+      glowAt(c, X + 222, Y + 80, 130, 85, P.glow, .24 * a);
+      glowAt(c, X + 350, Y + 45, 100, 95, P.glow, .28 * a);
+      glowAt(c, X - 280, Y + 150, 140, 20, P.shade, .24 * a);
+    },
+    // 8 — sleep
+    function(c, A, P) {
+      const X = CYCLE[8], Y = 0, a = A;
+      let wg = c.createLinearGradient(X - 445, Y - 172, X - 195, Y + 20);
+      wg.addColorStop(0, rgba(P.cool, .22 * a));
+      wg.addColorStop(.5, rgba(P.glow, .32 * a));
+      wg.addColorStop(1, rgba(P.glow, .08 * a));
+      fillRounded(c, X - 445, Y - 172, 250, 192, 10, wg);
+      glowAt(c, X - 260, Y - 92, 245, 195, P.glow, .55 * a);
+      glowAt(c, X - 300, Y - 80, 265, 205, P.cool, .22 * a);
+      // a few quiet stars inside the window
+      const stars = [[-408, -128, 1.8], [-368, -88, 1.3], [-322, -140, 1.6], [-305, -48, 1.2],
+                     [-232, -142, 1.7], [-214, -60, 1.2], [-203, -122, 1.0], [-386, -54, 1.5]];
+      for (const [sx, sy, r] of stars) circleFill(c, X + sx, Y + sy, r, rgba(P.cool, .86 * a));
+      glowAt(c, X - 60, Y + 25, 190, 100, P.cool, .23 * a);
+      glowAt(c, X + 80, Y + 40, 165, 80, P.cool, .14 * a);
+      glowAt(c, X + 100, Y + 30, 190, 80, P.glow, .10 * a);
+      glowAt(c, X + 250, Y + 80, 140, 60, P.cool, .10 * a);
+    }
+  ];
+
+  function activeWashes(phase, time) {
+    if (phase.kind === 'intro') return [{ i: 0, A: 0.8 }];
+    if (phase.kind === 'scene') return [{ i: phase.i, A: 1 }];
+    if (phase.kind === 'outro') return [{ i: 8, A: 1 }];
+    const u = phaseProgress(time, phase);
+    const e = easeInOutCubic(u);
+    return [{ i: phase.from, A: 1 - e }, { i: phase.to, A: e }];
+  }
+
+  // =========================================================================
+  // Screen-space dust / stars
+  // =========================================================================
+  function drawMotes(time, P) {
+    const night = P.night;
+    const n = night ? 36 : 26;
+    ctx.save();
+    for (let i = 0; i < n; i++) {
+      const rx = ((i * 37 + 11) % 97) / 97;
+      const ry = ((i * 61 + 23) % 89) / 89;
+      const drift = Math.min(1, W / 900);
+      const x = rx * W + Math.sin(time * .22 + i * 1.47) * 7 * drift;
+      const y = ry * H + Math.cos(time * .18 + i * .93) * 6 * Math.min(1, H / 900);
+      const tw = .55 + .45 * Math.sin(time * .7 + i * 1.9);
+      const r = night ? (i % 4 === 0 ? 2.1 : 1.0) : (i % 6 === 0 ? 1.5 : .8);
+      ctx.globalAlpha = (night ? .42 : .13) * tw;
+      ctx.fillStyle = night ? rgba(P.cool, 1) : rgba(P.ink, 1);
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, TAU);
+      ctx.fill();
+    }
+    // two or three larger, very soft bokeh motes catching the light
+    for (let j = 0; j < 7; j++) {
+      const bx = (((j * 29 + 5) % 100) / 100) * W + Math.sin(time * .17 + j * 1.1) * 10;
+      const by = (((j * 53 + 13) % 100) / 100) * H + Math.cos(time * .13 + j * .7) * 8;
+      const rr = night ? 15 + (j % 3) * 7 : 10 + (j % 3) * 5;
+      const al = (night ? .10 : .07) * (.6 + .4 * Math.sin(time * .4 + j));
+      const g = ctx.createRadialGradient(bx, by, 0, bx, by, rr);
+      g.addColorStop(0, rgba(P.halo, al));
+      g.addColorStop(1, rgba(P.halo, 0));
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(bx, by, rr, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // Background gradient
+  // =========================================================================
+  function drawBackground(time, P) {
+    const g = ctx.createLinearGradient(0, 0, portrait ? 0 : W * 0.25, H);
+    g.addColorStop(0, P.top);
+    g.addColorStop(.5, P.mid);
+    g.addColorStop(1, P.bottom);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    const cx = portrait ? W * .5 : W * .56;
+    const cy = portrait ? H * .28 : H * .31;
+    const rr = Math.max(W, H) * (portrait ? .8 : .9);
+    const rad = ctx.createRadialGradient(cx, cy, 0, cx, cy, rr);
+    rad.addColorStop(0, rgba(P.glow, .14));
+    rad.addColorStop(.45, rgba(P.glow, .05));
+    rad.addColorStop(1, rgba(P.glow, 0));
+    ctx.fillStyle = rad;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // =========================================================================
+  // The one continuous ink stroke + soft halo + live nib
+  // =========================================================================
+  function drawLine(dist, P, k) {
+    if (dist <= 0.01) return;
+    const info = pathInfo(dist);
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i <= info.cut; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    if (info.cut < pts.length - 1) ctx.lineTo(info.tip[0], info.tip[1]);
+
+    const lineCss = portrait ? 2.15 : 2.35;
+    const haloAlpha = P.night ? .42 : .12;
+    const haloW = (lineCss * (P.night ? 4.9 : 3.4)) / k;
+
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.globalAlpha = 1;
+    // impasto glow / ink bleed
+    ctx.strokeStyle = rgba(P.glow, haloAlpha);
+    ctx.lineWidth = haloW;
+    ctx.stroke();
+    // crisp nib line
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = lineCss / k;
+    ctx.stroke();
+  }
+
+  function drawNib(tip, cam, k, P, markerAlpha, pulse) {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const sx = W / 2 + (tip[0] - cam.x) * k;
+    const sy = H / 2 + (tip[1] - cam.y) * k;
+    if (sx < -30 || sx > W + 30 || sy < -30 || sy > H + 30) return;
+    const outer = (portrait ? 15 : 20) * (1 + .04 * pulse);
+    const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, outer * 2.4);
+    g.addColorStop(0, rgba(P.halo, (.30 + .10 * pulse) * markerAlpha));
+    g.addColorStop(.44, rgba(P.halo, .12 * markerAlpha));
+    g.addColorStop(1, rgba(P.halo, 0));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(sx, sy, outer * 2.4, 0, TAU);
+    ctx.fill();
+
+    const beadR = (portrait ? 2.7 : 3.0) * (1 + .06 * pulse);
+    ctx.fillStyle = rgba(P.ink, markerAlpha);
+    ctx.beginPath();
+    ctx.arc(sx, sy, beadR, 0, TAU);
+    ctx.fill();
+    if (P.night) {
+      ctx.fillStyle = rgba(P.cool, .62 * markerAlpha);
+      ctx.beginPath();
+      ctx.arc(sx, sy, beadR * .5, 0, TAU);
+      ctx.fill();
+    }
+  }
+  function nibAlpha(time, phase) {
+    if (phase.kind === 'intro') {
+      const u = clamp((time - (INTRO - .9)) / .9, 0, 1);
+      return easeInOutCubic(u);
+    }
+    return 1;
+  }
+
+  // =========================================================================
+  // Full frame render
+  // =========================================================================
+  function render(time) {
+    const phase = findPhase(time);
+    const ds = drawStateAt(time, phase);
+    const cam = cameraAt(time, phase, ds.tip);
+    const P = paletteAt(phase, time);
+    const k = baseScale() * cam.zoom;
+
+    // background
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    drawBackground(time, P);
+
+    // world washes under the line
+    ctx.setTransform(DPR * k, 0, 0, DPR * k, DPR * (W / 2 - cam.x * k), DPR * (H / 2 - cam.y * k));
+    for (const w of activeWashes(phase, time)) {
+      if (w.A > .002) atmo[w.i](ctx, w.A, PALETTES[w.i]);
+    }
+
+    // screen dust / stars
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    drawMotes(time, P);
+
+    // ink line in the same camera transform
+    ctx.setTransform(DPR * k, 0, 0, DPR * k, DPR * (W / 2 - cam.x * k), DPR * (H / 2 - cam.y * k));
+    drawLine(ds.dist, P, k);
+
+    // nib / line head in screen space
+    const pulse = .5 + .5 * Math.sin((performance.now() / 1000) * 2.5);
+    drawNib(ds.tip, cam, k, P, nibAlpha(time, phase), pulse);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+
+  // =========================================================================
+  // DOM / UI
+  // =========================================================================
+  const ui = document.getElementById('ui');
+  const introEl = document.getElementById('intro');
+  const captionEl = document.getElementById('caption');
+  const clockBlock = document.getElementById('clockBlock');
+  const closingEl = document.getElementById('closing');
+  const capNo = document.getElementById('capNo');
+  const capPhase = document.getElementById('capPhase');
+  const capTitle = document.getElementById('capTitle');
+  const capPoem = document.getElementById('capPoem');
+  const clockTime = document.getElementById('clockTime');
+  const clockNo = document.getElementById('clockNo');
+  const clockPhase = document.getElementById('clockPhase');
+  const rail = document.getElementById('rail');
+  const railFill = document.getElementById('railFill');
+  const railThumb = document.getElementById('railThumb');
+  const railMarks = document.getElementById('railMarks');
+  const railScene = document.getElementById('railScene');
+  const railElapsed = document.getElementById('railElapsed');
+  const playBtn = document.getElementById('playBtn');
+  const replayBtn = document.getElementById('replayBtn');
+  const srDesc = document.getElementById('srDesc');
+  const srStatus = document.getElementById('srStatus');
+
+  const markEls = [];
+  marks.forEach((mt, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mark';
+    b.style.left = (mt / TOTAL * 100).toFixed(4) + '%';
+    b.dataset.time = mt;
+    b.dataset.scene = String(i);
+    b.title = SCENES[i].time + ' · ' + SCENES[i].title;
+    b.setAttribute('aria-label', `跳到 ${SCENES[i].time}，第 ${i + 1} 幕：${SCENES[i].title}`);
+    b.addEventListener('click', ev => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      seekTo(mt, true);
+    });
+    railMarks.appendChild(b);
+    markEls.push(b);
+  });
+
+  rail.setAttribute('aria-valuemax', TOTAL.toFixed(1));
+
+  function setText(el, txt) { if (el.textContent !== txt) el.textContent = txt; }
+  function setOn(el, on) {
+    if (on === el.classList.contains('is-on')) return;
+    el.classList.toggle('is-on', on);
+  }
+
+  let captionScene = -1;
+  let captionOn = false;
+  let clockScene = -1;
+  let clockOn = false;
+  let captionHold = false;
+  let clockHold = false;
+  let captionTimer = 0, clockTimer = 0;
+  let nightState = false;
+  let activeMark = null;
+  let lastPlayKey = '';
+  let lastRailScene = '';
+  let lastRailTime = '';
+
+  const ICON = {
+    pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.2" height="14" rx="1.2" fill="currentColor"/><rect x="13.8" y="5" width="3.2" height="14" rx="1.2" fill="currentColor"/></svg>',
+    play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 4.9c0-.8.9-1.3 1.6-.8l9.5 6.8c.6.4.6 1.3 0 1.7l-9.5 6.8c-.7.5-1.6 0-1.6-.8z" fill="currentColor"/></svg>',
+    replay: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M20.2 4.2v5h-5"/></svg>',
+    spin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 4.9c0-.8.9-1.3 1.6-.8l9.5 6.8c.6.4.6 1.3 0 1.7l-9.5 6.8c-.7.5-1.6 0-1.6-.8z" fill="currentColor"/></svg>'
+  };
+
+  let currentTime = 0;
+  let playing = true;
+  let dragging = false;
+  let lastFrame = performance.now();
+
+  const query = new URLSearchParams(location.search);
+  if (query.has('t')) {
+    const v = parseFloat(query.get('t'));
+    if (Number.isFinite(v)) { currentTime = clamp(v, 0, TOTAL); playing = false; }
+  }
+  if (query.has('scene')) {
+    const n = parseInt(query.get('scene'), 10);
+    if (Number.isFinite(n) && n >= 0 && n < SCENES.length) { currentTime = marks[n]; playing = false; }
+  }
+  if (query.has('pause')) playing = false;
+  if (query.has('t') || query.has('scene') || query.has('qa')) {
+    document.documentElement.classList.add('qa');
+  }
+  if (query.has('diag')) {
+    const pre = document.createElement('pre');
+    pre.id = 'diag';
+    pre.style.cssText = 'position:fixed;left:10px;top:10px;z-index:99;font:11px monospace;color:#222;background:#fff;padding:8px;max-height:90vh;overflow:auto;';
+    pre.textContent = JSON.stringify(window.__DAY, null, 2);
+    document.body.appendChild(pre);
+  }
+
+  function setCaptionText(i) {
+    const s = SCENES[i];
+    setText(capNo, pad2(i + 1));
+    setText(capPhase, s.phase);
+    setText(capTitle, s.title);
+    setText(capPoem, s.poem);
+  }
+  function setClockText(i) {
+    const s = SCENES[i];
+    setText(clockTime, s.time);
+    setText(clockNo, pad2(i + 1));
+    setText(clockPhase, s.phase);
+  }
+
+  function playIconState() {
+    const atEnd = currentTime >= TOTAL - 0.001;
+    if (atEnd) return 'end';
+    return playing ? 'playing' : 'paused';
+  }
+  function syncPlayButton() {
+    const key = playIconState();
+    if (key === lastPlayKey) return;
+    lastPlayKey = key;
+    const icon = key === 'end' ? ICON.replay : key === 'playing' ? ICON.pause : ICON.play;
+    playBtn.innerHTML = icon;
+    playBtn.classList.toggle('has-end', key === 'end');
+    if (key === 'end') {
+      playBtn.setAttribute('aria-label', '再看一遍');
+      playBtn.title = '再看一遍';
+    } else if (key === 'playing') {
+      playBtn.setAttribute('aria-label', '暂停');
+      playBtn.title = '暂停（空格）';
+    } else {
+      playBtn.setAttribute('aria-label', '播放');
+      playBtn.title = '播放（空格）';
+    }
+  }
+
+  function renderUI(time) {
+    const phase = findPhase(time);
+    const progress = phaseProgress(time, phase);
+
+    // intro / closing / theme
+    const introOn = time < INTRO - 0.85;
+    const closingOn = phase.kind === 'outro' && (time - outroStart) > 0.9;
+    setOn(introEl, introOn);
+    setOn(closingEl, closingOn);
+    introEl.setAttribute('aria-hidden', String(!introOn));
+    closingEl.setAttribute('aria-hidden', String(!closingOn));
+
+    const night = uiNightAt(phase, time);
+    if (night !== nightState) {
+      nightState = night;
+      ui.classList.toggle('night', night);
+    }
+
+    // caption + clock: shown while a vignette is drawn or held (last scene stays through outro)
+    const sceneOn = phase.kind === 'scene' || phase.kind === 'outro';
+    const sceneIdx = phase.kind === 'scene' ? phase.i : (phase.kind === 'outro' ? 8 : null);
+    const clockShould = phase.kind === 'scene';
+
+    if (sceneOn && sceneIdx !== null) {
+      if (sceneIdx !== captionScene) {
+        const wasVisible = captionEl.classList.contains('is-on') || captionHold;
+        captionEl.classList.remove('is-on');
+        captionOn = false;
+        captionScene = sceneIdx;
+        setCaptionText(sceneIdx);
+        if (wasVisible) {
+          captionHold = true;
+          if (captionTimer) clearTimeout(captionTimer);
+          captionTimer = setTimeout(() => {
+            captionHold = false;
+            const pn = findPhase(currentTime);
+            const sn = pn.kind === 'scene' ? pn.i : (pn.kind === 'outro' ? 8 : null);
+            if (sn === sceneIdx && (pn.kind === 'scene' || pn.kind === 'outro')) {
+              captionEl.classList.add('is-on');
+              captionOn = true;
+            }
+          }, 180);
+        } else {
+          captionHold = false;
+          captionEl.classList.add('is-on');
+          captionOn = true;
+        }
+      } else if (!captionHold && !captionOn) {
+        captionEl.classList.add('is-on');
+        captionOn = true;
+      }
+      // in case timer expired without state change, theme handles
+      if (captionHold && captionOn === false && !captionEl.classList.contains('is-on')) {
+        // wait for timer
+      }
+    } else {
+      if (captionOn) { captionEl.classList.remove('is-on'); captionOn = false; }
+      if (captionHold) {
+        captionHold = false;
+        if (captionTimer) clearTimeout(captionTimer);
+      }
+    }
+
+    if (clockShould && sceneIdx !== null) {
+      if (sceneIdx !== clockScene) {
+        const wasVisible = clockBlock.classList.contains('is-on') || clockHold;
+        clockBlock.classList.remove('is-on');
+        clockOn = false;
+        clockScene = sceneIdx;
+        setClockText(sceneIdx);
+        if (wasVisible) {
+          clockHold = true;
+          if (clockTimer) clearTimeout(clockTimer);
+          clockTimer = setTimeout(() => {
+            clockHold = false;
+            const pn = findPhase(currentTime);
+            if (pn.kind === 'scene' && pn.i === sceneIdx) {
+              clockBlock.classList.add('is-on');
+              clockOn = true;
+            }
+          }, 180);
+        } else {
+          clockHold = false;
+          clockBlock.classList.add('is-on');
+          clockOn = true;
+        }
+      } else if (!clockHold && !clockOn) {
+        clockBlock.classList.add('is-on');
+        clockOn = true;
+      }
+    } else {
+      if (clockOn) { clockBlock.classList.remove('is-on'); clockOn = false; }
+      if (clockHold) {
+        clockHold = false;
+        if (clockTimer) clearTimeout(clockTimer);
+      }
+    }
+
+    // rail
+    const pct = clamp(time / TOTAL, 0, 1);
+    railFill.style.width = (pct * 100).toFixed(3) + '%';
+    railThumb.style.left = (pct * 100).toFixed(3) + '%';
+    rail.setAttribute('aria-valuenow', time.toFixed(2));
+    rail.setAttribute('aria-valuetext', `${fmtTime(time)} / ${fmtTime(TOTAL)}，${railSceneLabel(phase)}`);
+
+    const rs = railSceneLabel(phase);
+    if (rs !== lastRailScene) {
+      lastRailScene = rs;
+      railScene.textContent = rs;
+      let statusText;
+      if (phase.kind === 'intro') {
+        statusText = '片头：一根线，一整天。镜头跟着线头，画出一个普通人的一天。';
+      } else if (phase.kind === 'bridge') {
+        statusText = '线在延伸，镜头继续跟着线头。';
+      } else if (phase.kind === 'outro') {
+        statusText = '一天画完了。线停在这里，日子还在继续。';
+      } else {
+        const s = SCENES[phase.i];
+        statusText = `现在：${s.time}，${s.phase}，${s.title}。`;
+      }
+      srStatus.textContent = statusText;
+    }
+    const rt = `${fmtTime(time)} / ${fmtTime(TOTAL)}`;
+    if (rt !== lastRailTime) {
+      lastRailTime = rt;
+      railElapsed.textContent = rt;
+    }
+
+    const am = phase.kind === 'scene' ? phase.i : (phase.kind === 'outro' ? 8 : null);
+    if (am !== activeMark) {
+      activeMark = am;
+      markEls.forEach((m, i) => m.classList.toggle('is-active', i === am));
+    }
+
+    captionEl.setAttribute('aria-hidden', String(!captionEl.classList.contains('is-on')));
+    clockBlock.setAttribute('aria-hidden', String(!clockBlock.classList.contains('is-on')));
+
+    syncPlayButton();
+  }
+
+  function railSceneLabel(phase) {
+    if (phase.kind === 'intro') return '晨光';
+    if (phase.kind === 'scene') return SCENES[phase.i].title;
+    if (phase.kind === 'bridge') return '线在延伸';
+    return '线停在这里';
+  }
+
+  // =========================================================================
+  // Transport controls
+  // =========================================================================
+  function seekTo(newTime, pause = true) {
+    currentTime = clamp(newTime, 0, TOTAL);
+    if (pause) playing = false;
+    lastFrame = performance.now();
+    lastPlayKey = '';
+    syncPlayButton();
+  }
+  function togglePlayback() {
+    if (currentTime >= TOTAL - 0.001) {
+      currentTime = 0;
+      playing = true;
+    } else {
+      playing = !playing;
+    }
+    lastFrame = performance.now();
+    syncPlayButton();
+  }
+  function restart() {
+    currentTime = 0;
+    playing = true;
+    lastFrame = performance.now();
+    lastPlayKey = '';
+    syncPlayButton();
+  }
+
+  playBtn.addEventListener('click', togglePlayback);
+  replayBtn.addEventListener('click', restart);
+
+  // rail scrubbing
+  function timeFromX(clientX) {
+    const r = rail.getBoundingClientRect();
+    const f = clamp((clientX - r.left) / r.width, 0, 1);
+    return f * TOTAL;
+  }
+  rail.addEventListener('pointerdown', ev => {
+    if (ev.target.closest && ev.target.closest('.mark')) return;
+    if (ev.button !== undefined && ev.button !== 0) return;
+    dragging = true;
+    playing = false;
+    try { rail.setPointerCapture(ev.pointerId); } catch (_) {}
+    seekTo(timeFromX(ev.clientX), true);
+  });
+  rail.addEventListener('pointermove', ev => {
+    if (!dragging) return;
+    ev.preventDefault();
+    seekTo(timeFromX(ev.clientX), true);
+  });
+  const endDrag = ev => {
+    if (!dragging) return;
+    dragging = false;
+    try { rail.releasePointerCapture(ev.pointerId); } catch (_) {}
+  };
+  rail.addEventListener('pointerup', endDrag);
+  rail.addEventListener('pointercancel', endDrag);
+
+  rail.addEventListener('keydown', ev => {
+    const step = ev.shiftKey ? 5 : 2;
+    if (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown') {
+      ev.preventDefault(); seekTo(currentTime - step, true);
+    } else if (ev.key === 'ArrowRight' || ev.key === 'ArrowUp') {
+      ev.preventDefault(); seekTo(currentTime + step, true);
+    } else if (ev.key === 'Home') {
+      ev.preventDefault(); seekTo(0, true);
+    } else if (ev.key === 'End') {
+      ev.preventDefault(); seekTo(TOTAL - 0.1, true);
+    }
+  });
+
+  window.addEventListener('keydown', ev => {
+    if (ev.code === 'Space') {
+      if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA')) return;
+      ev.preventDefault();
+      togglePlayback();
+    } else if (ev.key === 'r' || ev.key === 'R') {
+      if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA')) return;
+      restart();
+    }
+  });
+
+  // =========================================================================
+  // Main animation loop
+  // =========================================================================
+  function frame(now) {
+    const dt = Math.min(0.08, Math.max(0, (now - lastFrame) / 1000));
+    lastFrame = now;
+    if (playing && !dragging) {
+      currentTime = Math.min(TOTAL, currentTime + dt);
+      if (currentTime >= TOTAL) {
+        currentTime = TOTAL;
+        playing = false;
+      }
+    }
+    render(currentTime);
+    renderUI(currentTime);
+    requestAnimationFrame(frame);
+  }
+
+  // first paint, then loop
+  render(currentTime);
+  renderUI(currentTime);
+  requestAnimationFrame(frame);
+})();
+
+  </script>
+</body>
+</html>

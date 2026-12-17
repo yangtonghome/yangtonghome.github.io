@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171512">
+  <meta name="description" content="一座用代码营造的三维紫禁城：午门、金水桥与太和殿沿中轴线铺开，在晨光、暮色与夜色之间流转。">
+  <title>紫禁城 · 三维宫阙</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%239d2f25'/%3E%3Crect x='7' y='7' width='50' height='50' fill='none' stroke='%23f8eedb' stroke-opacity='.4' stroke-width='2'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='34' fill='%23f8eedb' font-family='Songti SC,serif'%3E%E5%AE%AB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./css/style.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.min.js" } }
+  </script>
+</head>
+<body data-theme="dusk">
+  <main class="stage" id="stage">
+    <canvas id="scene" class="scene" role="img" aria-label="三维紫禁城宫阙场景：午门、金水桥、太和殿在中轴线上依次展开"></canvas>
+
+    <div class="atmosphere chrome" aria-hidden="true"></div>
+
+    <header class="topbar chrome">
+      <div class="brand">
+        <span class="brand__seal" aria-hidden="true">宫</span>
+        <span class="brand__word">
+          <strong>故宫</strong>
+          <small>GUGONG · THE FORBIDDEN CITY</small>
+        </span>
+      </div>
+      <div class="topmeta">
+        <span class="topmeta__item">北京 · 中轴线</span>
+        <span class="topmeta__dot" aria-hidden="true"></span>
+        <span class="topmeta__item">1420 — 今</span>
+        <span class="topmeta__dot" aria-hidden="true"></span>
+        <span class="topmeta__item">北纬 39°54′</span>
+      </div>
+    </header>
+
+    <div class="margin-note chrome" aria-hidden="true">
+      <span>宫阙 · 晨昏</span>
+      <i></i>
+      <span>六百年</span>
+    </div>
+
+    <section class="hero chrome" aria-labelledby="heroTitle">
+      <div class="hero__seal" aria-hidden="true">
+        <span>紫禁</span>
+        <span>之城</span>
+      </div>
+      <div class="hero__copy">
+        <p class="hero__eyebrow">
+          <span>THE FORBIDDEN CITY</span>
+          <span class="hero__hairline" aria-hidden="true"></span>
+          <span>明永乐十八年 · 1420</span>
+        </p>
+        <h1 class="hero__title" id="heroTitle">紫禁城</h1>
+        <p class="hero__sub">六百年宫阙，一条中轴线，<br>一段被晨昏与云影反复书写的东方秩序。</p>
+        <ul class="hero__meta" aria-label="场景特征">
+          <li>中轴礼序</li>
+          <li>重檐金瓦</li>
+          <li>金水五桥</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="dock chrome" role="group" aria-label="场景控制">
+      <div class="dock__group">
+        <span class="dock__label">时辰</span>
+        <div class="time-pills" role="radiogroup" aria-label="切换场景时辰">
+          <button class="pill" type="button" role="radio" aria-checked="false" data-theme="dawn">
+            <span class="pill__dot" aria-hidden="true"></span><span>晨光</span>
+          </button>
+          <button class="pill is-active" type="button" role="radio" aria-checked="true" data-theme="dusk">
+            <span class="pill__dot" aria-hidden="true"></span><span>暮色</span>
+          </button>
+          <button class="pill" type="button" role="radio" aria-checked="false" data-theme="night">
+            <span class="pill__dot" aria-hidden="true"></span><span>夜色</span>
+          </button>
+        </div>
+      </div>
+
+      <span class="dock__rule" aria-hidden="true"></span>
+
+      <div class="dock__group dock__group--actions">
+        <button class="action" type="button" id="immerseBtn" aria-pressed="false">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10s3-6 8-6 8 6 8 6-3 6-8 6-8-6-8-6Z" fill="none" stroke="currentColor" stroke-width="1.35"/><circle cx="10" cy="10" r="2.1" fill="none" stroke="currentColor" stroke-width="1.35"/></svg>
+          <span>静幕 · 纯背景</span>
+        </button>
+        <button class="action action--quiet" type="button" id="resetBtn" title="复位镜头（也可双击画面）">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.6 6.2A7.6 7.6 0 1 1 5 15.8M3.6 6.2V3.2m0 3h3" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>复位镜头</span>
+        </button>
+      </div>
+    </footer>
+
+    <p class="gesture-hint chrome" id="gestureHint">拖拽旋转 · 滚轮远近 · 双击复位 · <kbd>T</kbd> 切换时辰 · <kbd>Esc</kbd> 退出静幕</p>
+
+    <button class="exit-chip" type="button" id="exitChip" aria-label="退出静幕模式">
+      <span class="exit-chip__dot" aria-hidden="true"></span>
+      <span>静幕</span>
+      <i aria-hidden="true"></i>
+      <span>按 Esc 返回界面</span>
+    </button>
+
+    <div class="loader chrome" id="loader" aria-live="polite">
+      <div class="loader__seal">营造</div>
+      <div class="loader__label">宫阙营造中</div>
+      <div class="loader__bar"><i></i></div>
+    </div>
+
+    <div class="fallback" id="fallback" hidden>
+      <div class="fallback__seal">宫</div>
+      <p>此浏览器未能启用 WebGL，三维宫阙暂时隐去。<br>请以支持 WebGL 的现代浏览器打开本页。</p>
+    </div>
+
+    <div class="error-note" id="errorNote" role="alert" hidden></div>
+  </main>
+
+  <noscript>
+    <div class="noscript">
+      <strong>紫禁城 · 三维宫阙</strong>
+      <p>本页面需要启用 JavaScript 与 WebGL 才能看到三维宫阙。</p>
+    </div>
+  </noscript>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

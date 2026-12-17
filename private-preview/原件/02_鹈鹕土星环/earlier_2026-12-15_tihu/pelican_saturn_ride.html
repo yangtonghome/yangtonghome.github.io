@@ -1,0 +1,1232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>土星环上的鹈鹕骑手</title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; background: #020611; overflow: hidden; }
+  body { display: grid; place-items: center; }
+  canvas {
+    display: block;
+    width: min(100vw, calc(100vh * 16 / 9));
+    height: min(100vh, calc(100vw * 9 / 16));
+  }
+</style>
+</head>
+<body>
+<canvas id="scene" width="1600" height="900" aria-label="一只戴头盔的鹈鹕骑着青金色自行车，沿着土星环面上的发光环道平稳骑行。土星与层层光环在星空背景中缓缓闪耀。"></canvas>
+<script>
+/*
+  Pelican on a Saturn ring.
+
+  The animation is deliberately built around continuous, differentiable motion:
+  - The lane is a differentiable ellipse arc; heading is atan(dy/dx), never snapped.
+  - Steering and body bank come from lane curvature. Centripetal lean uses
+      bank = atan(v^2 * curvature / g)
+    with a stylised scene gravity, and is continuous from frame to frame.
+  - Wheels roll by arc length (angle = arc distance / radius); the cranks are
+    geared to the wheels. Feet are solved with two-bone IK onto the moving pedals.
+  - Wing-hands are solved with two-bone IK onto the steering grips.
+  - The rider exits and re-enters outside the visible frame, so the cycle reset
+    never produces a visible teleport.
+*/
+(() => {
+  "use strict";
+
+  const canvas = document.getElementById("scene");
+  const ctx = canvas.getContext("2d");
+  const W = 1600;
+  const H = 900;
+
+  const params = new URLSearchParams(window.location.search);
+  const stillParam = params.get("t");
+  const stillTime = stillParam === null ? null : Number(stillParam);
+
+  const PLANET = { cx: 800, cy: 285, r: 220 };
+  const LANE = { cx: 800, cy: 285, rx: 1450, ry: 520 };
+  // Both endpoints sit just outside the 1600 px frame: the bicycle is fully
+  // hidden at the reset, so the loop never produces a visible teleport.
+  const START_X = -280;
+  const END_X = 1830;
+  // 2110 px / 12.5 s = 168.8 px/s. The 12.5 s loop can be previewed as
+  // exactly 125 GIF frames at 10 fps, with both endpoint frames hidden.
+  const SPEED = 168.8;               // screen px per second along x
+  const LOOP_SECONDS = (END_X - START_X) / SPEED;
+  const BIKE_SCALE = 1.32;
+  const SCENE_GRAVITY = 90;          // stylised px/s^2 for the bank calculation
+  const GEAR_RATIO = 2.45;           // wheel revolutions per crank revolution
+
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const mod = (v, m) => ((v % m) + m) % m;
+
+  // ---------- deterministic stars ----------
+  function mulberry32(seed) {
+    // The state must live outside the returned closure; otherwise every call
+    // restarts from the same seed and all "random" particles collapse.
+    let a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const starRand = mulberry32(93641);
+  const STARS = Array.from({ length: 210 }, (_, i) => {
+    const x = starRand() * W;
+    const y = starRand() * H;
+    const r = starRand() < 0.12 ? 1.7 + starRand() * 1.8 : 0.35 + starRand() * 1.2;
+    const a = 0.24 + starRand() * 0.62;
+    const phase = starRand() * Math.PI * 2;
+    const freq = 0.35 + starRand() * 1.1;
+    // keep the brightest field out of the planet's core
+    const dx = x - PLANET.cx;
+    const dy = y - PLANET.cy;
+    const outside = Math.hypot(dx, dy) > PLANET.r * 0.85;
+    return { x, y, r, a: outside ? a : a * 0.35, phase, freq };
+  });
+
+  const dustRand = mulberry32(11807);
+  const RING_DUST = Array.from({ length: 42 }, () => ({
+    phase: dustRand() * Math.PI,
+    speed: 0.035 + dustRand() * 0.08,
+    size: 0.7 + dustRand() * 2.2,
+    alpha: 0.2 + dustRand() * 0.7,
+    ring: 0.18 + dustRand() * 0.72
+  }));
+
+  // ---------- lane geometry ----------
+  function laneQ(x) {
+    const u = (x - LANE.cx) / LANE.rx;
+    return Math.max(1e-5, 1 - u * u);
+  }
+
+  function laneY(x) {
+    const u = (x - LANE.cx) / LANE.rx;
+    return LANE.cy + LANE.ry * Math.sqrt(Math.max(0, 1 - u * u));
+  }
+
+  function laneSlope(x) {
+    const u = (x - LANE.cx) / LANE.rx;
+    const q = laneQ(x);
+    return -LANE.ry * u / (LANE.rx * Math.sqrt(q));
+  }
+
+  function laneCurvature(x) {
+    const u = (x - LANE.cx) / LANE.rx;
+    const q = laneQ(x);
+    return -LANE.ry / (LANE.rx * LANE.rx * Math.pow(q, 1.5));
+  }
+
+  // Cumulative arc length gives physically consistent wheel rotation.
+  const ARC_STEP = 2;
+  const ARC_X = [];
+  const ARC_S = [];
+  let arcAccum = 0;
+  let lastY = laneY(START_X);
+  for (let x = START_X; x <= END_X + 0.001; x += ARC_STEP) {
+    const y = laneY(x);
+    arcAccum += Math.hypot(ARC_STEP, y - lastY);
+    lastY = y;
+    ARC_X.push(x);
+    ARC_S.push(arcAccum);
+  }
+  function arcLengthAt(x) {
+    if (x <= ARC_X[0]) return 0;
+    if (x >= ARC_X[ARC_X.length - 1]) return ARC_S[ARC_S.length - 1];
+    // binary search
+    let lo = 0;
+    let hi = ARC_X.length - 1;
+    while (lo + 1 < hi) {
+      const mid = (lo + hi) >> 1;
+      if (ARC_X[mid] <= x) lo = mid;
+      else hi = mid;
+    }
+    const span = ARC_X[hi] - ARC_X[lo] || 1;
+    const f = (x - ARC_X[lo]) / span;
+    return ARC_S[lo] + (ARC_S[hi] - ARC_S[lo]) * f;
+  }
+
+  // ---------- ring definitions ----------
+  const RINGS = [
+    { rx: 252, ry: 84,  width: 2.0, alpha: 0.44, tint: [178, 231, 241], phase: 0.2 },
+    { rx: 320, ry: 108, width: 3.6, alpha: 0.48, tint: [255, 211, 160], phase: 1.1 },
+    { rx: 395, ry: 135, width: 2.2, alpha: 0.38, tint: [210, 225, 238], phase: 2.4 },
+    { rx: 508, ry: 174, width: 4.8, alpha: 0.44, tint: [255, 190, 117], phase: 3.2 },
+    { rx: 624, ry: 215, width: 2.8, alpha: 0.33, tint: [164, 219, 233], phase: 4.6 },
+    { rx: 748, ry: 260, width: 6.0, alpha: 0.40, tint: [245, 223, 181], phase: 5.1 },
+    { rx: 884, ry: 309, width: 3.0, alpha: 0.30, tint: [200, 228, 241], phase: 1.8 },
+    { rx: 1032, ry: 367, width: 5.2, alpha: 0.38, tint: [245, 196, 120], phase: 2.9 },
+    { rx: 1191, ry: 414, width: 3.8, alpha: 0.28, tint: [154, 219, 235], phase: 4.1 },
+    { rx: 1325, ry: 470, width: 5.4, alpha: 0.36, tint: [255, 214, 157], phase: 5.8 }
+  ];
+
+  function makeRingGradient(rx, tint, alpha) {
+    const g = ctx.createLinearGradient(LANE.cx - rx, 0, LANE.cx + rx, 0);
+    const [r, gr, b] = tint;
+    g.addColorStop(0.00, `rgba(${r},${gr},${b},0)`);
+    g.addColorStop(0.22, `rgba(${r},${gr},${b},${alpha * 0.45})`);
+    g.addColorStop(0.50, `rgba(${r},${gr},${b},${alpha})`);
+    g.addColorStop(0.72, `rgba(${r},${gr},${b},${alpha * 0.75})`);
+    g.addColorStop(1.00, `rgba(${r},${gr},${b},0)`);
+    return g;
+  }
+
+  function drawRingEllipse(rx, ry, width, tint, alpha, phase, time, frontOnly) {
+    const shimmer = 0.84 + 0.16 * Math.sin(time * 0.55 + phase);
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(LANE.cx, LANE.cy, rx, ry, 0, 0, frontOnly ? Math.PI : Math.PI * 2);
+    // soft halo behind the fine ring line
+    ctx.lineWidth = width * 3.1;
+    ctx.strokeStyle = makeRingGradient(rx, tint, alpha * 0.15);
+    ctx.shadowColor = `rgba(${tint[0]},${tint[1]},${tint[2]},0.34)`;
+    ctx.shadowBlur = 12;
+    ctx.stroke();
+    ctx.lineWidth = width;
+    ctx.strokeStyle = makeRingGradient(rx, tint, alpha * shimmer);
+    ctx.shadowColor = `rgba(${tint[0]},${tint[1]},${tint[2]},0.42)`;
+    ctx.shadowBlur = width > 3 ? 15 : 7;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // ---------- background ----------
+  function drawBackground(time) {
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#020611");
+    sky.addColorStop(0.38, "#061326");
+    sky.addColorStop(0.70, "#081a2d");
+    sky.addColorStop(1, "#03070f");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // soft cosmic haze
+    const haze1 = ctx.createRadialGradient(220, 190, 10, 300, 270, 620);
+    haze1.addColorStop(0, "rgba(53, 178, 194, 0.18)");
+    haze1.addColorStop(0.42, "rgba(28, 100, 138, 0.10)");
+    haze1.addColorStop(1, "rgba(3, 8, 20, 0)");
+    ctx.fillStyle = haze1;
+    ctx.fillRect(0, 0, W, H);
+
+    const haze2 = ctx.createRadialGradient(1280, 250, 20, 1080, 380, 700);
+    haze2.addColorStop(0, "rgba(163, 94, 168, 0.14)");
+    haze2.addColorStop(0.5, "rgba(74, 48, 130, 0.08)");
+    haze2.addColorStop(1, "rgba(3, 8, 20, 0)");
+    ctx.fillStyle = haze2;
+    ctx.fillRect(0, 0, W, H);
+
+    // distant star field with gentle twinkling
+    for (const s of STARS) {
+      const twinkle = 0.66 + 0.34 * Math.sin(time * s.freq + s.phase);
+      const a = s.a * twinkle;
+      ctx.fillStyle = `rgba(220, 240, 255, ${a})`;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+      if (s.r > 2.2) {
+        ctx.strokeStyle = `rgba(170, 224, 244, ${a * 0.75})`;
+        ctx.lineWidth = 0.6;
+        ctx.beginPath();
+        ctx.moveTo(s.x - s.r * 2.2, s.y);
+        ctx.lineTo(s.x + s.r * 2.2, s.y);
+        ctx.moveTo(s.x, s.y - s.r * 2.2);
+        ctx.lineTo(s.x, s.y + s.r * 2.2);
+        ctx.stroke();
+      }
+    }
+  }
+
+  // ---------- Saturn ----------
+  function drawSaturnSphere(time) {
+    const { cx, cy, r } = PLANET;
+
+    // halo behind the planet
+    const halo = ctx.createRadialGradient(cx, cy, r * 0.65, cx, cy, r * 2.35);
+    halo.addColorStop(0, "rgba(242, 193, 112, 0.27)");
+    halo.addColorStop(0.42, "rgba(181, 134, 77, 0.13)");
+    halo.addColorStop(1, "rgba(8, 15, 28, 0)");
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 2.35, 0, Math.PI * 2);
+    ctx.fill();
+
+    // sphere
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.clip();
+
+    const sphere = ctx.createRadialGradient(
+      cx - r * 0.48, cy - r * 0.58, r * 0.08,
+      cx, cy, r * 1.05
+    );
+    sphere.addColorStop(0, "#fff1c6");
+    sphere.addColorStop(0.22, "#f0c477");
+    sphere.addColorStop(0.48, "#d69b5a");
+    sphere.addColorStop(0.68, "#a9694d");
+    sphere.addColorStop(0.83, "#6e445c");
+    sphere.addColorStop(0.94, "#30314c");
+    sphere.addColorStop(1, "#18213a");
+    ctx.fillStyle = sphere;
+    ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+    // flowing cloud belts
+    const bands = [
+      { y: -0.62, h: 0.085, color: "rgba(255, 232, 190, 0.48)" },
+      { y: -0.42, h: 0.070, color: "rgba(226, 170, 104, 0.44)" },
+      { y: -0.20, h: 0.045, color: "rgba(255, 214, 161, 0.28)" },
+      { y: 0.03,  h: 0.060, color: "rgba(201, 130, 87, 0.34)" },
+      { y: 0.26,  h: 0.055, color: "rgba(248, 186, 113, 0.30)" },
+      { y: 0.48,  h: 0.080, color: "rgba(143, 86, 105, 0.26)" },
+      { y: 0.67,  h: 0.055, color: "rgba(83, 69, 103, 0.32)" }
+    ];
+
+    for (let i = 0; i < bands.length; i++) {
+      const b = bands[i];
+      const drift = Math.sin(time * 0.17 + i * 0.9) * 0.022;
+      const top = cy + (b.y + drift) * r;
+      const bottom = top + b.h * r;
+      ctx.beginPath();
+      ctx.moveTo(cx - r, top);
+      for (let x = cx - r; x <= cx + r; x += 8) {
+        const u = (x - cx) / r;
+        const wave = Math.sin(u * 4.6 + i * 1.3 + time * 0.11) * r * 0.033;
+        ctx.lineTo(x, top + wave);
+      }
+      for (let x = cx + r; x >= cx - r; x -= 8) {
+        const u = (x - cx) / r;
+        const wave = Math.sin(u * 3.5 + i * 0.8 + time * 0.13) * r * 0.024;
+        ctx.lineTo(x, bottom + wave);
+      }
+      ctx.closePath();
+      ctx.fillStyle = b.color;
+      ctx.fill();
+    }
+
+    // small storm oval and bright curls
+    const stormX = cx + r * 0.33;
+    const stormY = cy + r * 0.18;
+    const storm = ctx.createRadialGradient(
+      stormX, stormY, 2, stormX, stormY, r * 0.14
+    );
+    storm.addColorStop(0, "rgba(255, 241, 215, 0.55)");
+    storm.addColorStop(0.55, "rgba(238, 184, 125, 0.22)");
+    storm.addColorStop(1, "rgba(238, 184, 125, 0)");
+    ctx.fillStyle = storm;
+    ctx.beginPath();
+    ctx.ellipse(stormX, stormY, r * 0.17, r * 0.09, -0.12, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Saturn's ring shadow across the globe
+    ctx.beginPath();
+    ctx.moveTo(cx - r, cy + r * 0.20);
+    for (let x = cx - r; x <= cx + r; x += 8) {
+      const u = (x - cx) / r;
+      const yy = cy + r * 0.22 + Math.sin(u * 2.4) * r * 0.055;
+      ctx.lineTo(x, yy);
+    }
+    for (let x = cx + r; x >= cx - r; x -= 8) {
+      const u = (x - cx) / r;
+      const yy = cy + r * 0.30 + Math.sin(u * 2.0) * r * 0.048;
+      ctx.lineTo(x, yy);
+    }
+    ctx.closePath();
+    ctx.fillStyle = "rgba(17, 18, 31, 0.25)";
+    ctx.fill();
+
+    // shadowed right limb
+    const shade = ctx.createLinearGradient(cx - r * 0.2, 0, cx + r, 0);
+    shade.addColorStop(0, "rgba(10, 13, 30, 0)");
+    shade.addColorStop(0.62, "rgba(10, 13, 30, 0.10)");
+    shade.addColorStop(1, "rgba(5, 9, 27, 0.46)");
+    ctx.fillStyle = shade;
+    ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+    ctx.restore();
+
+    // limb light
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r - 2, 0.82 * Math.PI, 1.42 * Math.PI);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "rgba(255, 233, 185, 0.55)";
+    ctx.shadowColor = "rgba(255, 208, 130, 0.7)";
+    ctx.shadowBlur = 14;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 1, -0.35 * Math.PI, 0.32 * Math.PI);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(110, 148, 183, 0.50)";
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawRingsBehind(time) {
+    // faint back arcs behind the planet
+    for (const ring of RINGS) {
+      drawRingEllipse(ring.rx, ring.ry, ring.width * 0.72, ring.tint, ring.alpha * 0.30, ring.phase, time, false);
+    }
+  }
+
+  function drawRingsFront(time) {
+    // the near halves catch light and pass in front of the disc
+    for (const ring of RINGS) {
+      drawRingEllipse(ring.rx, ring.ry, ring.width, ring.tint, ring.alpha, ring.phase, time, true);
+    }
+  }
+
+  function drawRingDust(time) {
+    for (const d of RING_DUST) {
+      // Wrap over a full revolution: 2*pi and 0 are the same point on the
+      // ellipse, so the particle's position is continuous across the wrap.
+      const theta = mod(d.phase + time * d.speed, Math.PI * 2);
+      const rx = 250 + d.ring * 1200;
+      const ry = 84 + d.ring * 436;
+      const x = LANE.cx + rx * Math.cos(theta);
+      const y = LANE.cy + ry * Math.sin(theta);
+      if (x < -20 || x > W + 20 || y < 0 || y > H) continue;
+      const twinkle = 0.45 + 0.55 * Math.sin(time * 1.25 + d.phase * 4);
+      ctx.fillStyle = `rgba(184, 241, 236, ${d.alpha * twinkle})`;
+      ctx.beginPath();
+      ctx.arc(x, y, d.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // ---------- outer ring lane ----------
+  function laneOffsetPoints(offset, step = 12) {
+    const points = [];
+    const left = LANE.cx - LANE.rx + 2;
+    const right = LANE.cx + LANE.rx - 2;
+    for (let x = left; x <= right; x += step) {
+      const y = laneY(x);
+      const slope = laneSlope(x);
+      const len = Math.hypot(1, slope);
+      const nx = -slope / len;
+      const ny = 1 / len;
+      points.push({ x: x + nx * offset, y: y + ny * offset });
+    }
+    return points;
+  }
+
+  function strokeLaneOffset(offset, width, color, glow) {
+    const points = laneOffsetPoints(offset);
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y);
+    for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = width;
+    ctx.strokeStyle = color;
+    if (glow) {
+      ctx.shadowColor = glow;
+      ctx.shadowBlur = 9;
+    }
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
+
+  function drawLane(time) {
+    const { cx, cy, rx, ry } = LANE;
+
+    // Broad atmospheric halo around the ring lane.
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI);
+    ctx.lineWidth = 74;
+    ctx.strokeStyle = "rgba(40, 151, 157, 0.14)";
+    ctx.shadowColor = "rgba(110, 232, 222, 0.62)";
+    ctx.shadowBlur = 30;
+    ctx.stroke();
+    ctx.restore();
+
+    // A soft ribbon surface bounded by two bright rails, rather than a thick
+    // single stroke, so it reads as a ring lane rather than a tunnel.
+    const upper = laneOffsetPoints(-27);
+    const lower = laneOffsetPoints(27);
+    const ribbon = ctx.createLinearGradient(cx - rx, 0, cx + rx, 0);
+    ribbon.addColorStop(0.00, "rgba(89, 200, 204, 0.08)");
+    ribbon.addColorStop(0.22, "rgba(201, 229, 192, 0.28)");
+    ribbon.addColorStop(0.50, "rgba(255, 221, 156, 0.46)");
+    ribbon.addColorStop(0.76, "rgba(142, 230, 216, 0.32)");
+    ribbon.addColorStop(1.00, "rgba(89, 200, 204, 0.06)");
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(upper[0].x, upper[0].y);
+    for (let i = 1; i < upper.length; i++) ctx.lineTo(upper[i].x, upper[i].y);
+    for (let i = lower.length - 1; i >= 0; i--) ctx.lineTo(lower[i].x, lower[i].y);
+    ctx.closePath();
+    ctx.fillStyle = ribbon;
+    ctx.shadowColor = "rgba(108, 224, 220, 0.55)";
+    ctx.shadowBlur = 20;
+    ctx.fill();
+    ctx.restore();
+
+    // Two fine luminous rails and an icy centre line.
+    strokeLaneOffset(-16, 2.4, "rgba(174, 249, 237, 0.76)", "rgba(130, 220, 224, 0.55)");
+    strokeLaneOffset(16, 2.4, "rgba(255, 229, 176, 0.75)", "rgba(255, 207, 139, 0.42)");
+    strokeLaneOffset(0, 1.8, "rgba(255, 245, 211, 0.56)", "rgba(255, 245, 211, 0.35)");
+
+    // Travelling glints along the centre line.
+    const glintPath = laneOffsetPoints(0, 10);
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(glintPath[0].x, glintPath[0].y);
+    for (let i = 1; i < glintPath.length; i++) ctx.lineTo(glintPath[i].x, glintPath[i].y);
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([2, 16]);
+    ctx.lineDashOffset = -time * 15;
+    ctx.strokeStyle = "rgba(229, 255, 246, 0.62)";
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // edge droplets / ice beads, kept inside the ribbon
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const beadRand = mulberry32(7021);
+    for (let i = 0; i < 26; i++) {
+      const u = -1 + beadRand() * 2;
+      const x = cx + rx * u;
+      const y = cy + ry * Math.sqrt(1 - u * u);
+      const edge = (beadRand() < 0.5 ? -1 : 1) * (8 + beadRand() * 17);
+      const y2 = y + edge;
+      const a = 0.18 + 0.28 * (0.5 + 0.5 * Math.sin(time * 0.8 + i));
+      ctx.fillStyle = `rgba(255, 244, 210, ${a})`;
+      ctx.beginPath();
+      ctx.arc(x, y2, 1.2 + beadRand() * 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // ---------- rider & bicycle geometry ----------
+  const BIKE = {
+    wheelR: 32,
+    rearAxle: { x: -72, y: -32 },
+    frontAxle: { x: 72, y: -32 },
+    bb: { x: 0, y: -46 },
+    seat: { x: -28, y: -78 },
+    headJunction: { x: 62, y: -84 },
+    stem: { x: 66, y: -88 },
+    grips: [
+      { x: 84, y: -90 },
+      { x: 77, y: -101 }
+    ],
+    torsoPivot: { x: -8, y: -118 },
+    shoulders: [
+      { x: -1, y: -144 },
+      { x: -14, y: -139 }
+    ],
+    hips: [
+      { x: -7, y: -76 },
+      { x: -18, y: -81 }
+    ],
+    legLengths: [33, 31],
+    wingLengths: [64, 54],
+    crankR: 16
+  };
+
+  function rotateAbout(p, pivot, angle) {
+    const c = Math.cos(angle);
+    const s = Math.sin(angle);
+    const dx = p.x - pivot.x;
+    const dy = p.y - pivot.y;
+    return { x: pivot.x + dx * c - dy * s, y: pivot.y + dx * s + dy * c };
+  }
+
+  function solveIK(a, b, l1, l2, bendSign) {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const d = Math.hypot(dx, dy);
+    if (d <= 0.0001) return { x: a.x, y: a.y };
+    const dClamped = Math.min(d, l1 + l2 - 0.01);
+    const xOn = (l1 * l1 - l2 * l2 + dClamped * dClamped) / (2 * dClamped);
+    const h = Math.sqrt(Math.max(0, l1 * l1 - xOn * xOn));
+    const ux = dx / d;
+    const uy = dy / d;
+    const base = { x: a.x + ux * xOn, y: a.y + uy * xOn };
+    return {
+      x: base.x - uy * h * bendSign,
+      y: base.y + ux * h * bendSign
+    };
+  }
+
+  function roundedTube(p1, p2, color, width) {
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y);
+    ctx.lineTo(p2.x, p2.y);
+    ctx.lineWidth = width;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = color;
+    ctx.stroke();
+  }
+
+  function drawWheel(angle, center, front) {
+    const r = BIKE.wheelR;
+
+    ctx.save();
+    ctx.translate(center.x, center.y);
+
+    // tyre
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = front ? "#20313a" : "#17262e";
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, r - 4, 0, Math.PI * 2);
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = "rgba(255, 216, 161, 0.72)";
+    ctx.stroke();
+
+    // spokes
+    for (let i = 0; i < 8; i++) {
+      const a = angle + (i * Math.PI) / 4;
+      const x1 = Math.cos(a) * (r - 8);
+      const y1 = Math.sin(a) * (r - 8);
+      const x2 = Math.cos(a) * (r - 4);
+      const y2 = Math.sin(a) * (r - 4);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = front ? "rgba(238, 229, 197, 0.83)" : "rgba(206, 193, 169, 0.58)";
+      ctx.stroke();
+    }
+
+    // hub
+    ctx.beginPath();
+    ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#e5b86e";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, 0, 2.1, 0, Math.PI * 2);
+    ctx.fillStyle = "#243b3b";
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawBikeFrame(steerAngle, wheelAngle) {
+    const frameColor = "#70c8bd";
+    const frameDark = "#2a7776";
+    const accent = "#e6b65e";
+
+    // chainstay + seatstay
+    roundedTube(BIKE.rearAxle, BIKE.bb, frameDark, 3.4);
+    roundedTube(BIKE.rearAxle, BIKE.seat, frameDark, 2.6);
+    roundedTube(BIKE.seat, BIKE.bb, frameColor, 4.2);
+    roundedTube(BIKE.seat, BIKE.headJunction, frameColor, 4.0);
+    roundedTube(BIKE.bb, BIKE.headJunction, frameColor, 4.0);
+
+    // head tube / fork
+    roundedTube(BIKE.headJunction, BIKE.frontAxle, accent, 3.2);
+    roundedTube({ x: 62, y: -84 }, { x: 72, y: -54 }, frameColor, 2.2);
+
+    // saddle
+    ctx.beginPath();
+    ctx.ellipse(BIKE.seat.x - 2, BIKE.seat.y - 3, 15, 5.5, -0.12, 0, Math.PI * 2);
+    ctx.fillStyle = "#7a442d";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(242, 179, 102, 0.85)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // chainring + chain
+    ctx.save();
+    ctx.translate(BIKE.bb.x, BIKE.bb.y);
+    ctx.beginPath();
+    ctx.arc(0, 0, 10, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(224, 188, 150, 0.38)";
+    ctx.fill();
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = accent;
+    ctx.stroke();
+    // teeth
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * 9, Math.sin(a) * 9);
+      ctx.lineTo(Math.cos(a) * 11.4, Math.sin(a) * 11.4);
+      ctx.lineWidth = 1.1;
+      ctx.strokeStyle = "rgba(242, 202, 150, 0.65)";
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // chain loop
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(BIKE.bb.x, BIKE.bb.y - 8);
+    ctx.bezierCurveTo(-35, -68, -54, -64, BIKE.rearAxle.x, BIKE.rearAxle.y - 7);
+    ctx.bezierCurveTo(-54, -48, -34, -38, BIKE.bb.x, BIKE.bb.y + 8);
+    ctx.lineWidth = 2.1;
+    ctx.strokeStyle = "rgba(230, 196, 143, 0.62)";
+    ctx.setLineDash([3.5, 4]);
+    ctx.lineDashOffset = -wheelAngle * 2.4;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // crank arms and pedals
+    const crankAngle = wheelAngle / GEAR_RATIO;
+    const p1 = { x: BIKE.bb.x + BIKE.crankR * Math.cos(crankAngle), y: BIKE.bb.y + BIKE.crankR * Math.sin(crankAngle) };
+    const p2 = { x: BIKE.bb.x - BIKE.crankR * Math.cos(crankAngle), y: BIKE.bb.y - BIKE.crankR * Math.sin(crankAngle) };
+
+    roundedTube(BIKE.bb, p1, "#d2a86c", 2.6);
+    roundedTube(BIKE.bb, p2, "#8d6a44", 2.4);
+
+    for (const p of [p1, p2]) {
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, 7.2, 2.8, 0.10, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(230, 183, 121, 0.55)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 227, 171, 0.75)";
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    }
+
+    // steering stem and handlebar
+    roundedTube(BIKE.headJunction, BIKE.stem, accent, 2.8);
+
+    const grips = BIKE.grips.map((g) => rotateAbout(g, BIKE.stem, steerAngle));
+    const nearGrip = grips[0];
+    const farGrip = grips[1];
+    const mid = { x: 72, y: -96 };
+
+    ctx.beginPath();
+    ctx.moveTo(BIKE.stem.x, BIKE.stem.y);
+    ctx.quadraticCurveTo(76, -94, nearGrip.x, nearGrip.y);
+    ctx.lineWidth = 4.6;
+    ctx.strokeStyle = frameDark;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(BIKE.stem.x, BIKE.stem.y);
+    ctx.quadraticCurveTo(69, -103, farGrip.x, farGrip.y);
+    ctx.lineWidth = 3.0;
+    ctx.strokeStyle = "rgba(127, 191, 186, 0.75)";
+    ctx.stroke();
+
+    // A short visible continuation past the near grip keeps the handlebar
+    // readable even where the wing-hand wraps around it.
+    ctx.beginPath();
+    ctx.moveTo(nearGrip.x, nearGrip.y);
+    ctx.lineTo(nearGrip.x + 9, nearGrip.y - 3);
+    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = "rgba(232, 190, 137, 0.72)";
+    ctx.stroke();
+
+    // grip ends
+    for (const g of [nearGrip, farGrip]) {
+      ctx.beginPath();
+      ctx.arc(g.x, g.y, 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = "#e4a86a";
+      ctx.fill();
+    }
+
+    // tiny front lamp
+    const lamp = { x: 80, y: -76 };
+    ctx.beginPath();
+    ctx.arc(lamp.x, lamp.y, 3.6, 0, Math.PI * 2);
+    ctx.fillStyle = "#fff2bb";
+    ctx.fill();
+    ctx.shadowColor = "rgba(255, 224, 142, 0.85)";
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(lamp.x, lamp.y, 2.4, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255, 232, 154, 0.8)";
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    return { p1, p2, nearGrip, farGrip };
+  }
+
+  function drawLeg(hip, pedal, far, bendSign) {
+    const knee = solveIK(hip, pedal, BIKE.legLengths[0], BIKE.legLengths[1], bendSign);
+    const color = far ? "rgba(191, 122, 82, 0.70)" : "#cd8a56";
+    const highlight = far ? "rgba(229, 166, 116, 0.55)" : "rgba(251, 190, 130, 0.90)";
+
+    // thigh
+    ctx.beginPath();
+    ctx.moveTo(hip.x, hip.y);
+    ctx.quadraticCurveTo(knee.x * 0.65 + hip.x * 0.35, knee.y * 0.65 + hip.y * 0.35, knee.x, knee.y);
+    ctx.lineWidth = far ? 9 : 11;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = color;
+    ctx.stroke();
+
+    // shin
+    ctx.beginPath();
+    ctx.moveTo(knee.x, knee.y);
+    ctx.quadraticCurveTo((knee.x + pedal.x) * 0.5, (knee.y + pedal.y) * 0.5 - 1.5, pedal.x, pedal.y);
+    ctx.lineWidth = far ? 6 : 7.2;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = highlight;
+    ctx.stroke();
+
+    // ringed ankle
+    ctx.beginPath();
+    ctx.arc(pedal.x, pedal.y - 1, 2.8, 0, Math.PI * 2);
+    ctx.fillStyle = far ? "rgba(225, 156, 102, 0.7)" : "#e2a16a";
+    ctx.fill();
+
+    // webbed foot, anchored exactly to the moving pedal
+    ctx.beginPath();
+    ctx.ellipse(pedal.x + 1.5, pedal.y + 0.8, 7.8, 3.1, 0.06, 0, Math.PI * 2);
+    ctx.fillStyle = far ? "rgba(213, 150, 102, 0.62)" : "#e0a36e";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(pedal.x - 2, pedal.y + 2);
+    ctx.quadraticCurveTo(pedal.x - 7, pedal.y + 5, pedal.x - 11, pedal.y + 6);
+    ctx.moveTo(pedal.x + 1, pedal.y + 3);
+    ctx.quadraticCurveTo(pedal.x - 2, pedal.y + 7, pedal.x - 5, pedal.y + 8);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(240, 185, 126, 0.80)";
+    ctx.stroke();
+  }
+
+  function drawWing(shoulder, grip, far, bendSign) {
+    const elbow = solveIK(shoulder, grip, BIKE.wingLengths[0], BIKE.wingLengths[1], bendSign);
+    const base = far ? "rgba(238, 201, 154, 0.48)" : "rgba(255, 236, 202, 0.88)";
+    const feather = far ? "rgba(173, 157, 141, 0.42)" : "rgba(245, 210, 177, 0.75)";
+
+    // broad wing arm
+    ctx.beginPath();
+    ctx.moveTo(shoulder.x, shoulder.y);
+    ctx.quadraticCurveTo(elbow.x, elbow.y, grip.x, grip.y);
+    ctx.lineWidth = far ? 12 : 17;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = base;
+    ctx.stroke();
+
+    // feather ridges
+    for (let i = 1; i <= 3; i++) {
+      const t = i / 4;
+      const px = shoulder.x * (1 - t) ** 2 + 2 * elbow.x * t * (1 - t) + grip.x * t * t;
+      const py = shoulder.y * (1 - t) ** 2 + 2 * elbow.y * t * (1 - t) + grip.y * t * t;
+      const a = Math.atan2(grip.y - shoulder.y, grip.x - shoulder.x);
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(px + Math.cos(a - 0.80) * 10, py + Math.sin(a - 0.80) * 10);
+      ctx.lineTo(px + Math.cos(a + 0.15) * 4, py + Math.sin(a + 0.15) * 4);
+      ctx.fillStyle = feather;
+      ctx.fill();
+    }
+
+    // hand on the grip
+    ctx.save();
+    ctx.translate(grip.x, grip.y);
+    ctx.rotate(0.18);
+    ctx.beginPath();
+    ctx.ellipse(0, 2.5, 7.5, 4.8, 0.25, 0, Math.PI * 2);
+    ctx.fillStyle = far ? "rgba(239, 208, 169, 0.65)" : "#f2d0a5";
+    ctx.fill();
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.moveTo(-4 + i * 3.3, 3);
+      ctx.quadraticCurveTo(-6 + i * 3.3, -3 + i * 0.7, -2 + i * 3.3, -1);
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = "rgba(208, 142, 88, 0.8)";
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawPelicanBody(torsoLean, time) {
+    const p = BIKE.torsoPivot;
+
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(torsoLean);
+    ctx.translate(-p.x, -p.y);
+
+    // tail feathers, gently fluttering
+    const flutter = 0.09 * Math.sin(time * 1.8);
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(flutter);
+    ctx.translate(-p.x, -p.y);
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.moveTo(-37 - i * 8, -111 + i * 5);
+      ctx.quadraticCurveTo(-57 - i * 9, -102 + i * 6, -65 - i * 10, -79 + i * 4);
+      ctx.quadraticCurveTo(-45 - i * 8, -94 + i * 4, -30 - i * 7, -103 + i * 5);
+      ctx.fillStyle = i === 0 ? "rgba(235, 217, 182, 0.7)" : "rgba(199, 178, 150, 0.45)";
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // warm body
+    const body = ctx.createRadialGradient(-28, -144, 8, -8, -118, 76);
+    body.addColorStop(0, "#fff6e4");
+    body.addColorStop(0.38, "#f4dfb8");
+    body.addColorStop(0.72, "#e4c69e");
+    body.addColorStop(1, "#b99b79");
+    ctx.beginPath();
+    ctx.ellipse(-8, -118, 58, 48, -0.02, 0, Math.PI * 2);
+    ctx.fillStyle = body;
+    ctx.fill();
+
+    // soft feather contour
+    ctx.beginPath();
+    ctx.ellipse(-8, -118, 58, 48, -0.02, 0, Math.PI * 2);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(255, 244, 218, 0.34)";
+    ctx.stroke();
+
+    // breast highlight
+    ctx.beginPath();
+    ctx.ellipse(-25, -132, 30, 22, 0.16, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255, 250, 228, 0.35)";
+    ctx.fill();
+
+    // belly feather texture
+    for (let i = 0; i < 8; i++) {
+      const a = 0.55 + i * 0.45;
+      const x = -8 + Math.cos(a) * 42;
+      const y = -118 + Math.sin(a) * 32;
+      ctx.beginPath();
+      ctx.arc(x, y, 1.4, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 241, 215, ${0.16 + i * 0.02})`;
+      ctx.fill();
+    }
+
+    // neck curve
+    ctx.beginPath();
+    ctx.moveTo(-10, -158);
+    ctx.bezierCurveTo(-6, -183, 13, -193, 29, -190);
+    ctx.lineWidth = 19;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(247, 226, 194, 0.92)";
+    ctx.stroke();
+
+    // head
+    const head = ctx.createRadialGradient(22, -196, 4, 31, -184, 32);
+    head.addColorStop(0, "#fff8e9");
+    head.addColorStop(0.6, "#f6dfb9");
+    head.addColorStop(1, "#d8b78e");
+    ctx.beginPath();
+    ctx.ellipse(31, -185, 23, 21, -0.07, 0, Math.PI * 2);
+    ctx.fillStyle = head;
+    ctx.fill();
+
+    // cheek accent
+    ctx.beginPath();
+    ctx.ellipse(30, -178, 14, 8, 0.1, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(224, 168, 126, 0.28)";
+    ctx.fill();
+
+    // pouch and long pelican beak
+    ctx.beginPath();
+    ctx.moveTo(50, -192);
+    ctx.quadraticCurveTo(89, -203, 140, -176);
+    ctx.lineTo(136, -165);
+    ctx.quadraticCurveTo(96, -181, 52, -180);
+    ctx.closePath();
+    const beak = ctx.createLinearGradient(50, -197, 140, -170);
+    beak.addColorStop(0, "#f6a94e");
+    beak.addColorStop(0.55, "#ffc35d");
+    beak.addColorStop(1, "#ff9d3f");
+    ctx.fillStyle = beak;
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(188, 95, 34, 0.60)";
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(55, -179);
+    ctx.quadraticCurveTo(62, -158, 86, -161);
+    ctx.quadraticCurveTo(119, -162, 121, -170);
+    ctx.quadraticCurveTo(98, -179, 60, -180);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(250, 174, 111, 0.86)";
+    ctx.fill();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "rgba(206, 115, 58, 0.42)";
+    ctx.stroke();
+
+    // beak ridge
+    ctx.beginPath();
+    ctx.moveTo(54, -189);
+    ctx.quadraticCurveTo(93, -192, 139, -175);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(255, 226, 160, 0.62)";
+    ctx.stroke();
+
+    // eye
+    ctx.beginPath();
+    ctx.arc(34, -186, 3.8, 0, Math.PI * 2);
+    ctx.fillStyle = "#25302f";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(35.4, -187.6, 1.3, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255, 245, 222, 0.9)";
+    ctx.fill();
+
+    // tiny cycling helmet
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(31, -203, 16, 9.5, -0.08, Math.PI, Math.PI * 2);
+    ctx.fillStyle = "#db7356";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(30, -196, 16.5, 4.5, -0.08, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255, 203, 166, 0.90)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255, 226, 188, 0.65)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(18, -202);
+    ctx.quadraticCurveTo(31, -209, 45, -203);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(31, -196);
+    ctx.quadraticCurveTo(34, -201, 37, -200);
+    ctx.stroke();
+    ctx.restore();
+
+    // scarf tied at the neck, trailing behind
+    ctx.save();
+    ctx.translate(-10, -164);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(-18, 4, -34, 2);
+    ctx.quadraticCurveTo(-26, 8, -4, 6);
+    ctx.closePath();
+    ctx.fillStyle = "#ef8b65";
+    ctx.fill();
+    ctx.restore();
+
+    const scarfWave = Math.sin(time * 1.35);
+    ctx.beginPath();
+    ctx.moveTo(-30, -169);
+    ctx.bezierCurveTo(-56, -178 + scarfWave * 4, -83, -160 + scarfWave * 9, -108, -167 + scarfWave * 12);
+    ctx.bezierCurveTo(-95, -181, -65, -188, -31, -177);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(236, 137, 100, 0.62)";
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawHandlebarOverlay(nearGrip, farGrip) {
+    // Draw the handlebar once more over the wing arms, leaving a clearly
+    // visible bar segment and grip ends for the viewer.
+    ctx.save();
+    ctx.lineCap = "round";
+
+    ctx.beginPath();
+    ctx.moveTo(BIKE.stem.x, BIKE.stem.y);
+    ctx.lineTo(nearGrip.x, nearGrip.y);
+    ctx.lineWidth = 3.4;
+    ctx.strokeStyle = "rgba(42, 104, 103, 0.95)";
+    ctx.shadowColor = "rgba(37, 96, 95, 0.4)";
+    ctx.shadowBlur = 5;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(BIKE.stem.x, BIKE.stem.y);
+    ctx.lineTo(farGrip.x, farGrip.y);
+    ctx.lineWidth = 2.1;
+    ctx.strokeStyle = "rgba(112, 185, 172, 0.8)";
+    ctx.stroke();
+
+    // Visible bar continuation past each hand.
+    ctx.beginPath();
+    ctx.moveTo(nearGrip.x, nearGrip.y);
+    ctx.lineTo(nearGrip.x + 13, nearGrip.y - 4);
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = "rgba(230, 187, 134, 0.9)";
+    ctx.shadowColor = "rgba(230, 187, 134, 0.4)";
+    ctx.shadowBlur = 6;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(farGrip.x, farGrip.y);
+    ctx.lineTo(farGrip.x + 10, farGrip.y - 3);
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = "rgba(201, 166, 125, 0.7)";
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Grip caps sit on top of the bar; feather hands wrap them.
+    for (const g of [nearGrip, farGrip]) {
+      ctx.beginPath();
+      ctx.arc(g.x, g.y, 3.4, 0, Math.PI * 2);
+      ctx.fillStyle = "#e4aa70";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(g.x, g.y + 2.3, 6.2, 3.4, 0.15, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(244, 213, 174, 0.9)";
+      ctx.fill();
+      ctx.lineWidth = 1.1;
+      ctx.strokeStyle = "rgba(202, 134, 82, 0.75)";
+      ctx.beginPath();
+      ctx.moveTo(g.x - 4, g.y + 2.8);
+      ctx.quadraticCurveTo(g.x - 6, g.y, g.x - 2, g.y + 1.4);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawRiderAndBike(x, y, heading, torsoLean, steer, wheelAngle, time) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(heading);
+    ctx.scale(BIKE_SCALE, BIKE_SCALE);
+
+    // ground shadow under the bicycle
+    ctx.save();
+    ctx.translate(-6, 8);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 92, 17, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(8, 16, 24, 0.46)";
+    ctx.fill();
+    ctx.restore();
+
+    // wheels
+    drawWheel(wheelAngle, BIKE.rearAxle, false);
+    drawWheel(wheelAngle, BIKE.frontAxle, true);
+
+    const geometry = drawBikeFrame(steer, wheelAngle);
+    const pedal1 = geometry.p1;
+    const pedal2 = geometry.p2;
+
+    // limbs hinged to the actual moving pedals and grips
+    const pivot = BIKE.torsoPivot;
+    const hip1 = rotateAbout(BIKE.hips[0], pivot, torsoLean);
+    const hip2 = rotateAbout(BIKE.hips[1], pivot, torsoLean);
+    const shoulder1 = rotateAbout(BIKE.shoulders[0], pivot, torsoLean);
+    const shoulder2 = rotateAbout(BIKE.shoulders[1], pivot, torsoLean);
+
+    // far side limbs: slightly muted and behind the body
+    drawLeg(hip2, pedal2, true, -1);
+    drawWing(shoulder2, geometry.farGrip, true, -1);
+
+    drawPelicanBody(torsoLean, time);
+
+    // near side limbs over the frame
+    drawLeg(hip1, pedal1, false, -1);
+    drawWing(shoulder1, geometry.nearGrip, false, 1);
+    drawHandlebarOverlay(geometry.nearGrip, geometry.farGrip);
+
+    // a little feathery wrist highlight at the near grip
+    ctx.save();
+    ctx.translate(geometry.nearGrip.x, geometry.nearGrip.y);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 5, 2.6, -0.2, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255, 234, 197, 0.85)";
+    ctx.fill();
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function drawSpeedMotes(x, y, time) {
+    // subtle motes peeling off the rear wheel
+    const r = BIKE.wheelR * BIKE_SCALE;
+    for (let i = 0; i < 4; i++) {
+      const t = mod(time * 1.7 + i * 0.33, 1);
+      const px = x - r - 14 - t * 56;
+      const py = y - 10 + Math.sin(t * Math.PI * 2 + i) * 9;
+      // Fade to zero at both ends of the wrap, so the particle respawns
+      // invisibly rather than flashing at the seam.
+      const pulse = Math.sin(t * Math.PI);
+      const a = pulse * 0.32;
+      ctx.fillStyle = `rgba(184, 242, 227, ${a})`;
+      ctx.beginPath();
+      ctx.arc(px, py, 1.2 + pulse * 1.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawVignette() {
+    const v = ctx.createRadialGradient(W * 0.52, H * 0.46, W * 0.18, W * 0.50, H * 0.52, W * 0.63);
+    v.addColorStop(0, "rgba(1, 5, 14, 0)");
+    v.addColorStop(0.72, "rgba(1, 5, 14, 0.12)");
+    v.addColorStop(1, "rgba(0, 3, 10, 0.5)");
+    ctx.fillStyle = v;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function bikeState(timeSec) {
+    const cycle = mod(timeSec, LOOP_SECONDS);
+    const x = START_X + SPEED * cycle;
+    const y = laneY(x);
+    const slope = laneSlope(x);
+    const curvature = laneCurvature(x);
+    const heading = Math.atan(slope);
+    const vGround = SPEED * Math.sqrt(1 + slope * slope);
+    const bank = Math.atan((vGround * vGround * curvature) / SCENE_GRAVITY);
+    const torsoLean = bank * 0.88;
+    const steer = Math.atan((BIKE.wheelR * 4.6) * curvature); // Ackermann-style front-wheel steer
+    const wheelAngle = arcLengthAt(x) / (BIKE.wheelR * BIKE_SCALE);
+    return { x, y, heading, torsoLean, steer, wheelAngle };
+  }
+
+  function drawScene(timeSec) {
+    ctx.clearRect(0, 0, W, H);
+    drawBackground(timeSec);
+    drawRingsBehind(timeSec);
+    drawSaturnSphere(timeSec);
+    drawRingDust(timeSec);
+    drawRingsFront(timeSec);
+    drawLane(timeSec);
+    drawVignette();
+
+    const b = bikeState(timeSec);
+    // The bicycle only occupies the foreground lane; at the cycle reset it is
+    // fully outside the viewport, so no frame-to-frame jump is ever visible.
+    drawRiderAndBike(b.x, b.y, b.heading, b.torsoLean, b.steer, b.wheelAngle, timeSec);
+    drawSpeedMotes(b.x, b.y, timeSec);
+
+    // final cinematic glow
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const g = ctx.createRadialGradient(PLANET.cx, PLANET.cy, PLANET.r * 0.8, PLANET.cx, PLANET.cy, PLANET.r * 1.8);
+    g.addColorStop(0, "rgba(255, 208, 130, 0.10)");
+    g.addColorStop(0.45, "rgba(95, 200, 198, 0.06)");
+    g.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+
+    // polished frame edge
+    const edge = ctx.createLinearGradient(0, 0, W, 0);
+    edge.addColorStop(0, "rgba(2, 7, 16, 0.32)");
+    edge.addColorStop(0.18, "rgba(2, 7, 16, 0)");
+    edge.addColorStop(0.82, "rgba(2, 7, 16, 0)");
+    edge.addColorStop(1, "rgba(2, 7, 16, 0.32)");
+    ctx.fillStyle = edge;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  if (stillTime !== null && Number.isFinite(stillTime)) {
+    drawScene(stillTime);
+  } else {
+    const start = performance.now();
+    let raf = 0;
+    const tick = (now) => {
+      const elapsed = (now - start) / 1000;
+      drawScene(elapsed);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    window.__pelicanStop = () => cancelAnimationFrame(raf);
+  }
+
+  // expose a deterministic renderer for review/recording tooling
+  window.__pelicanDrawAt = (t) => drawScene(t);
+})();
+</script>
+</body>
+</html>

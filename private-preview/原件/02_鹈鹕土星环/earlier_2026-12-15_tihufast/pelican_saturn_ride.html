@@ -1,0 +1,1274 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>土星环上的鹈鹕骑自行车</title>
+  <meta name="description" content="一只鹈鹕沿着土星环骑行。车轮、曲柄、翅膀和双脚都由连续的物理轨迹驱动。" />
+  <style>
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 42%, #071426 0%, #020611 60%, #01030a 100%);
+    }
+    body {
+      display: grid;
+      place-items: center;
+    }
+    canvas {
+      display: block;
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      background: #020611;
+    }
+  </style>
+</head>
+<body>
+  <canvas
+    id="scene"
+    width="1600"
+    height="900"
+    aria-label="一只戴头盔的鹈鹕骑着青金色自行车，平稳地沿着土星环上的发光环道行驶。背景是土星和层层光环。"
+  ></canvas>
+
+  <script>
+  /*
+    A pelican rides a bicycle along Saturn's ring lane.
+
+    Motion model
+    - The lane is a smooth, differentiable closed ellipse. Its heading is the
+      analytic tangent angle, so there is never a snapped orientation.
+    - The bicycle advances by arc length at constant speed, not by screen x.
+      This keeps wheel rolling physically tied to distance travelled.
+    - The rider banks with the curve:
+          bank = atan(v^2 * curvature / g)
+      steering follows the bicycle wheelbase:
+          steer = atan(wheelbase * curvature)
+    - Wheel spin is arc distance / wheel radius. The crank is geared to the
+      wheel. Both feet are solved with two-bone IK onto the moving pedals.
+    - Both wing-hands are solved with two-bone IK onto the steered grips.
+    - The rider makes a complete closed lap around Saturn from the original
+      oblique camera. The bicycle is projected in 3D rather than drawn as a
+      top-down plan, so its heading turns continuously through side and
+      front-facing views without a mirror snap or upside-down flip.
+  */
+  (() => {
+    "use strict";
+
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+    const W = 1600;
+    const H = 900;
+    const TAU = Math.PI * 2;
+
+    const params = new URLSearchParams(window.location.search);
+    const stillParam = params.get("t");
+    const stillTime = stillParam === null ? null : Number(stillParam);
+
+    const PLANET = { cx: 800, cy: 450, r: 180 };
+    // A full, closed tour around Saturn. The ellipse lies inside the frame,
+    // and the bicycle is viewed through the same oblique camera as before.
+    const LANE = { cx: 800, cy: 450, rx: 600, ry: 240 };
+
+    const PATH_SPEED = 220;              // screen px per second along the lap
+    const BIKE_PHASE = 0.8;              // start the ride already in motion
+    const BIKE_SCALE = 0.85;
+    const SCENE_GRAVITY = 250;           // stylised px/s^2 for banking
+    const GEAR_RATIO = 2.45;             // wheel turns per crank turn
+
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const mod = (v, m) => ((v % m) + m) % m;
+
+    function smoothstep(edge0, edge1, x) {
+      const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+      return t * t * (3 - 2 * t);
+    }
+
+    // Deterministic star field.
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    const starRand = mulberry32(93641);
+    const STARS = Array.from({ length: 245 }, (_, i) => {
+      const x = 10 + starRand() * (W - 20);
+      const y = 10 + starRand() * (H - 20);
+      const r = starRand() < 0.1 ? 1.6 + starRand() * 1.9 : 0.35 + starRand() * 1.2;
+      const a = 0.22 + starRand() * 0.6;
+      const phase = starRand() * TAU;
+      const freq = 0.32 + starRand() * 1.05;
+      const inside = Math.hypot(x - PLANET.cx, y - PLANET.cy) < PLANET.r * 0.9;
+      return { x, y, r, a: inside ? a * 0.35 : a, phase, freq };
+    });
+
+    const dustRand = mulberry32(11807);
+    const RING_DUST = Array.from({ length: 46 }, () => ({
+      phase: dustRand() * TAU,
+      speed: 0.035 + dustRand() * 0.075,
+      size: 0.7 + dustRand() * 2.3,
+      alpha: 0.18 + dustRand() * 0.62,
+      ring: 0.16 + dustRand() * 0.76
+    }));
+
+    // ---------- lane geometry ----------
+    function lanePoint(theta) {
+      return {
+        x: LANE.cx + LANE.rx * Math.cos(theta),
+        y: LANE.cy + LANE.ry * Math.sin(theta)
+      };
+    }
+
+    function laneTangent(theta) {
+      return {
+        x: -LANE.rx * Math.sin(theta),
+        y: LANE.ry * Math.cos(theta)
+      };
+    }
+
+    // Cumulative arc-length table around the complete ellipse. This gives a
+    // constant ground speed and a physically tied wheel/crank phase even though
+    // the ellipse's screen tangent changes throughout the lap.
+    const THETA_STEP = 0.008;
+    const ARC_THETA = [];
+    const ARC_S = [];
+    let arcAccum = 0;
+    let previous = lanePoint(0);
+    for (let theta = 0; theta < TAU; theta += THETA_STEP) {
+      const point = lanePoint(theta);
+      arcAccum += Math.hypot(point.x - previous.x, point.y - previous.y);
+      previous = point;
+      ARC_THETA.push(theta);
+      ARC_S.push(arcAccum);
+    }
+    const closingPoint = lanePoint(TAU);
+    arcAccum += Math.hypot(closingPoint.x - previous.x, closingPoint.y - previous.y);
+    ARC_THETA.push(TAU);
+    ARC_S.push(arcAccum);
+
+    const TOTAL_ARC = ARC_S[ARC_S.length - 1];
+    const LOOP_SECONDS = TOTAL_ARC / PATH_SPEED;
+
+    function thetaAtArc(s) {
+      s = mod(s, TOTAL_ARC);
+      let lo = 0;
+      let hi = ARC_S.length - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (ARC_S[mid] < s) lo = mid + 1;
+        else hi = mid;
+      }
+      if (lo === 0) return ARC_THETA[0];
+      const s0 = ARC_S[lo - 1];
+      const s1 = ARC_S[lo];
+      const span = s1 - s0;
+      if (span <= 0.00001) return ARC_THETA[lo];
+      return ARC_THETA[lo - 1] + (ARC_THETA[lo] - ARC_THETA[lo - 1]) * ((s - s0) / span);
+    }
+
+    // ---------- ring definitions ----------
+    // Every ellipse is smaller than the frame's usable width and height.
+    const RINGS = [
+      { rx: 238, ry: 140, width: 2.0, alpha: 0.42, tint: [180, 231, 242], phase: 0.2 },
+      { rx: 292, ry: 172, width: 3.4, alpha: 0.47, tint: [255, 214, 163], phase: 1.1 },
+      { rx: 350, ry: 206, width: 2.1, alpha: 0.36, tint: [214, 228, 241], phase: 2.4 },
+      { rx: 430, ry: 253, width: 4.6, alpha: 0.43, tint: [255, 190, 117], phase: 3.2 },
+      { rx: 520, ry: 306, width: 2.7, alpha: 0.31, tint: [164, 219, 233], phase: 4.6 },
+      { rx: 610, ry: 359, width: 5.8, alpha: 0.40, tint: [245, 223, 181], phase: 5.1 },
+      { rx: 665, ry: 391, width: 3.0, alpha: 0.29, tint: [200, 228, 241], phase: 1.8 },
+      { rx: 700, ry: 400, width: 5.0, alpha: 0.35, tint: [245, 196, 120], phase: 2.9 }
+    ];
+
+    function ringGradient(rx, tint, alpha) {
+      const [r, g, b] = tint;
+      const gradient = ctx.createLinearGradient(LANE.cx - rx, 0, LANE.cx + rx, 0);
+      gradient.addColorStop(0.00, `rgba(${r},${g},${b},0)`);
+      gradient.addColorStop(0.22, `rgba(${r},${g},${b},${alpha * 0.42})`);
+      gradient.addColorStop(0.50, `rgba(${r},${g},${b},${alpha})`);
+      gradient.addColorStop(0.72, `rgba(${r},${g},${b},${alpha * 0.72})`);
+      gradient.addColorStop(1.00, `rgba(${r},${g},${b},0)`);
+      return gradient;
+    }
+
+    function drawRingEllipse(rx, ry, width, tint, alpha, phase, time, frontOnly) {
+      const shimmer = 0.86 + 0.14 * Math.sin(time * 0.55 + phase);
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(LANE.cx, LANE.cy, rx, ry, 0, 0, frontOnly ? Math.PI : TAU);
+
+      ctx.lineWidth = width * 3.1;
+      ctx.strokeStyle = ringGradient(rx, tint, alpha * 0.15);
+      ctx.shadowColor = `rgba(${tint[0]},${tint[1]},${tint[2]},0.36)`;
+      ctx.shadowBlur = 12;
+      ctx.stroke();
+
+      ctx.lineWidth = width;
+      ctx.strokeStyle = ringGradient(rx, tint, alpha * shimmer);
+      ctx.shadowColor = `rgba(${tint[0]},${tint[1]},${tint[2]},0.44)`;
+      ctx.shadowBlur = width > 3 ? 15 : 7;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // ---------- background ----------
+    function drawBackground(time) {
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, "#020611");
+      sky.addColorStop(0.36, "#061326");
+      sky.addColorStop(0.70, "#081a2d");
+      sky.addColorStop(1, "#03070f");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      const haze1 = ctx.createRadialGradient(220, 190, 10, 300, 270, 620);
+      haze1.addColorStop(0, "rgba(53, 178, 194, 0.17)");
+      haze1.addColorStop(0.42, "rgba(28, 100, 138, 0.10)");
+      haze1.addColorStop(1, "rgba(3, 8, 20, 0)");
+      ctx.fillStyle = haze1;
+      ctx.fillRect(0, 0, W, H);
+
+      const haze2 = ctx.createRadialGradient(1280, 250, 20, 1080, 380, 700);
+      haze2.addColorStop(0, "rgba(163, 94, 168, 0.13)");
+      haze2.addColorStop(0.5, "rgba(74, 48, 130, 0.07)");
+      haze2.addColorStop(1, "rgba(3, 8, 20, 0)");
+      ctx.fillStyle = haze2;
+      ctx.fillRect(0, 0, W, H);
+
+      for (const s of STARS) {
+        const twinkle = 0.66 + 0.34 * Math.sin(time * s.freq + s.phase);
+        const alpha = s.a * twinkle;
+        ctx.fillStyle = `rgba(220, 240, 255, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, TAU);
+        ctx.fill();
+
+        if (s.r > 2.2) {
+          ctx.strokeStyle = `rgba(170, 224, 244, ${alpha * 0.75})`;
+          ctx.lineWidth = 0.6;
+          ctx.beginPath();
+          ctx.moveTo(s.x - s.r * 2.2, s.y);
+          ctx.lineTo(s.x + s.r * 2.2, s.y);
+          ctx.moveTo(s.x, s.y - s.r * 2.2);
+          ctx.lineTo(s.x, s.y + s.r * 2.2);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // ---------- Saturn ----------
+    function drawSaturn(time) {
+      const { cx, cy, r } = PLANET;
+
+      const halo = ctx.createRadialGradient(cx, cy, r * 0.65, cx, cy, r * 2.35);
+      halo.addColorStop(0, "rgba(242, 193, 112, 0.26)");
+      halo.addColorStop(0.42, "rgba(181, 134, 77, 0.12)");
+      halo.addColorStop(1, "rgba(8, 15, 28, 0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 2.35, 0, TAU);
+      ctx.fill();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, TAU);
+      ctx.clip();
+
+      const sphere = ctx.createRadialGradient(
+        cx - r * 0.48, cy - r * 0.58, r * 0.08,
+        cx, cy, r * 1.05
+      );
+      sphere.addColorStop(0, "#fff1c6");
+      sphere.addColorStop(0.22, "#f0c477");
+      sphere.addColorStop(0.48, "#d69b5a");
+      sphere.addColorStop(0.68, "#a9694d");
+      sphere.addColorStop(0.83, "#6e445c");
+      sphere.addColorStop(0.94, "#30314c");
+      sphere.addColorStop(1, "#18213a");
+      ctx.fillStyle = sphere;
+      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+      const bands = [
+        { y: -0.62, h: 0.085, color: "rgba(255, 232, 190, 0.48)" },
+        { y: -0.42, h: 0.070, color: "rgba(226, 170, 104, 0.44)" },
+        { y: -0.20, h: 0.045, color: "rgba(255, 214, 161, 0.28)" },
+        { y: 0.03,  h: 0.060, color: "rgba(201, 130, 87, 0.34)" },
+        { y: 0.26,  h: 0.055, color: "rgba(248, 186, 113, 0.30)" },
+        { y: 0.48,  h: 0.080, color: "rgba(143, 86, 105, 0.26)" },
+        { y: 0.67,  h: 0.055, color: "rgba(83, 69, 103, 0.32)" }
+      ];
+
+      for (let i = 0; i < bands.length; i++) {
+        const band = bands[i];
+        const drift = Math.sin(time * 0.17 + i * 0.9) * 0.022;
+        const top = cy + (band.y + drift) * r;
+        const bottom = top + band.h * r;
+
+        ctx.beginPath();
+        ctx.moveTo(cx - r, top);
+        for (let x = cx - r; x <= cx + r; x += 8) {
+          const u = (x - cx) / r;
+          const wave = Math.sin(u * 4.6 + i * 1.3 + time * 0.11) * r * 0.033;
+          ctx.lineTo(x, top + wave);
+        }
+        for (let x = cx + r; x >= cx - r; x -= 8) {
+          const u = (x - cx) / r;
+          const wave = Math.sin(u * 3.5 + i * 0.8 + time * 0.13) * r * 0.024;
+          ctx.lineTo(x, bottom + wave);
+        }
+        ctx.closePath();
+        ctx.fillStyle = band.color;
+        ctx.fill();
+      }
+
+      const stormX = cx + r * 0.33;
+      const stormY = cy + r * 0.18;
+      const storm = ctx.createRadialGradient(stormX, stormY, 2, stormX, stormY, r * 0.14);
+      storm.addColorStop(0, "rgba(255, 241, 215, 0.55)");
+      storm.addColorStop(0.55, "rgba(238, 184, 125, 0.22)");
+      storm.addColorStop(1, "rgba(238, 184, 125, 0)");
+      ctx.fillStyle = storm;
+      ctx.beginPath();
+      ctx.ellipse(stormX, stormY, r * 0.17, r * 0.09, -0.12, 0, TAU);
+      ctx.fill();
+
+      // The ring plane casts a soft shadow across the globe.
+      ctx.beginPath();
+      ctx.moveTo(cx - r, cy + r * 0.20);
+      for (let x = cx - r; x <= cx + r; x += 8) {
+        const u = (x - cx) / r;
+        const y = cy + r * 0.22 + Math.sin(u * 2.4) * r * 0.055;
+        ctx.lineTo(x, y);
+      }
+      for (let x = cx + r; x >= cx - r; x -= 8) {
+        const u = (x - cx) / r;
+        const y = cy + r * 0.30 + Math.sin(u * 2.0) * r * 0.048;
+        ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = "rgba(17, 18, 31, 0.25)";
+      ctx.fill();
+
+      const shade = ctx.createLinearGradient(cx - r * 0.2, 0, cx + r, 0);
+      shade.addColorStop(0, "rgba(10, 13, 30, 0)");
+      shade.addColorStop(0.62, "rgba(10, 13, 30, 0.10)");
+      shade.addColorStop(1, "rgba(5, 9, 27, 0.46)");
+      ctx.fillStyle = shade;
+      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 2, 0.82 * Math.PI, 1.42 * Math.PI);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "rgba(255, 233, 185, 0.55)";
+      ctx.shadowColor = "rgba(255, 208, 130, 0.7)";
+      ctx.shadowBlur = 14;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, r + 1, -0.35 * Math.PI, 0.32 * Math.PI);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(110, 148, 183, 0.50)";
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawRingsBehind(time) {
+      for (const ring of RINGS) {
+        drawRingEllipse(
+          ring.rx, ring.ry, ring.width * 0.72,
+          ring.tint, ring.alpha * 0.30, ring.phase, time, false
+        );
+      }
+    }
+
+    function drawRingsFront(time) {
+      // The near lower halves pass in front of Saturn's disc.
+      for (const ring of RINGS) {
+        drawRingEllipse(
+          ring.rx, ring.ry, ring.width,
+          ring.tint, ring.alpha, ring.phase, time, true
+        );
+      }
+    }
+
+    function drawRingDust(time) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (const d of RING_DUST) {
+        const theta = mod(d.phase + time * d.speed, TAU);
+        const rx = 240 + d.ring * 500;
+        const ry = 140 + d.ring * 260;
+        const x = LANE.cx + rx * Math.cos(theta);
+        const y = LANE.cy + ry * Math.sin(theta);
+        if (x < 8 || x > W - 8 || y < 8 || y > H - 8) continue;
+
+        const twinkle = 0.42 + 0.58 * Math.sin(time * 1.25 + d.phase * 4);
+        ctx.fillStyle = `rgba(184, 241, 236, ${d.alpha * twinkle})`;
+        ctx.beginPath();
+        ctx.arc(x, y, d.size, 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // ---------- luminous orbital lane ----------
+    function laneOffsetPoints(offset, step = 0.02) {
+      const points = [];
+      for (let theta = 0; theta <= TAU; theta += step) {
+        const p = lanePoint(theta);
+        const t = laneTangent(theta);
+        const len = Math.hypot(t.x, t.y);
+        const nx = -t.y / len;
+        const ny = t.x / len;
+        points.push({ x: p.x + nx * offset, y: p.y + ny * offset });
+      }
+      return points;
+    }
+
+    function strokeLaneOffset(offset, width, color, glow) {
+      const points = laneOffsetPoints(offset);
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+      ctx.closePath();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = width;
+      ctx.strokeStyle = color;
+      if (glow) {
+        ctx.shadowColor = glow;
+        ctx.shadowBlur = 9;
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+
+    function drawLane(time) {
+      const { cx, cy, rx, ry } = LANE;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, TAU);
+      ctx.lineWidth = 76;
+      ctx.strokeStyle = "rgba(40, 151, 157, 0.14)";
+      ctx.shadowColor = "rgba(110, 232, 222, 0.62)";
+      ctx.shadowBlur = 30;
+      ctx.stroke();
+      ctx.restore();
+
+      // A ribbon bounded by two rails, so it reads as a ring lane rather than
+      // a tunnel. The bicycle's wheels sit on the bright centre line.
+      const upper = laneOffsetPoints(-27);
+      const lower = laneOffsetPoints(27);
+      const ribbon = ctx.createLinearGradient(cx - rx, 0, cx + rx, 0);
+      ribbon.addColorStop(0.00, "rgba(89, 200, 204, 0.07)");
+      ribbon.addColorStop(0.22, "rgba(201, 229, 192, 0.26)");
+      ribbon.addColorStop(0.50, "rgba(255, 221, 156, 0.44)");
+      ribbon.addColorStop(0.76, "rgba(142, 230, 216, 0.30)");
+      ribbon.addColorStop(1.00, "rgba(89, 200, 204, 0.05)");
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(upper[0].x, upper[0].y);
+      for (let i = 1; i < upper.length; i++) ctx.lineTo(upper[i].x, upper[i].y);
+      for (let i = lower.length - 1; i >= 0; i--) ctx.lineTo(lower[i].x, lower[i].y);
+      ctx.closePath();
+      ctx.fillStyle = ribbon;
+      ctx.shadowColor = "rgba(108, 224, 220, 0.55)";
+      ctx.shadowBlur = 20;
+      ctx.fill();
+      ctx.restore();
+
+      strokeLaneOffset(-16, 2.4, "rgba(174, 249, 237, 0.76)", "rgba(130, 220, 224, 0.55)");
+      strokeLaneOffset(16, 2.4, "rgba(255, 229, 176, 0.75)", "rgba(255, 207, 139, 0.42)");
+      strokeLaneOffset(0, 1.8, "rgba(255, 245, 211, 0.56)", "rgba(255, 245, 211, 0.35)");
+
+      const glintPath = laneOffsetPoints(0, 10);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(glintPath[0].x, glintPath[0].y);
+      for (let i = 1; i < glintPath.length; i++) ctx.lineTo(glintPath[i].x, glintPath[i].y);
+      ctx.closePath();
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([2, 16]);
+      ctx.lineDashOffset = -time * 15;
+      ctx.strokeStyle = "rgba(229, 255, 246, 0.62)";
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const beadRand = mulberry32(7021);
+      for (let i = 0; i < 42; i++) {
+        const theta = beadRand() * TAU;
+        const p = lanePoint(theta);
+        const t = laneTangent(theta);
+        const len = Math.hypot(t.x, t.y);
+        const nx = -t.y / len;
+        const ny = t.x / len;
+        const edge = (beadRand() < 0.5 ? -1 : 1) * (8 + beadRand() * 17);
+        const x = p.x + nx * edge;
+        const y = p.y + ny * edge;
+        if (x < 8 || x > W - 8 || y < 8 || y > H - 8) continue;
+        const alpha = 0.18 + 0.28 * (0.5 + 0.5 * Math.sin(time * 0.8 + i));
+        ctx.fillStyle = `rgba(255, 244, 210, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(x, y, 1.2 + beadRand() * 1.8, 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // ---------- IK and drawing helpers ----------
+
+    function rotateAbout(point, pivot, angle) {
+      const c = Math.cos(angle);
+      const s = Math.sin(angle);
+      const dx = point.x - pivot.x;
+      const dy = point.y - pivot.y;
+      return {
+        x: pivot.x + dx * c - dy * s,
+        y: pivot.y + dx * s + dy * c
+      };
+    }
+
+    function solveIK(a, b, l1, l2, bendSign) {
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const d = Math.hypot(dx, dy);
+      if (d <= 0.0001) return { x: a.x, y: a.y };
+
+      // Clamp both reach limits so folded chains never become degenerate.
+      const minReach = Math.abs(l1 - l2) + 0.01;
+      const dClamped = Math.min(Math.max(d, minReach), l1 + l2 - 0.01);
+      const xOn = (l1 * l1 - l2 * l2 + dClamped * dClamped) / (2 * dClamped);
+      const h = Math.sqrt(Math.max(0, l1 * l1 - xOn * xOn));
+      const ux = dx / d;
+      const uy = dy / d;
+      const base = { x: a.x + ux * xOn, y: a.y + uy * xOn };
+
+      return {
+        x: base.x - uy * h * bendSign,
+        y: base.y + ux * h * bendSign
+      };
+    }
+
+    function roundedTube(p1, p2, color, width) {
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.lineWidth = width;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = color;
+      ctx.stroke();
+    }
+
+    function drawSpeedMotes(x, y, direction, time) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const dirLength = Math.hypot(direction.x, direction.y) || 1;
+      const dx = direction.x / dirLength;
+      const dy = direction.y / dirLength;
+
+      for (let i = 0; i < 5; i++) {
+        const t = mod(time * 1.7 + i * 0.27, 1);
+        const pulse = Math.sin(t * Math.PI);
+        const distance = 22 + t * 62;
+        const px = x - dx * distance;
+        const py = y - dy * distance - 8 + Math.sin(t * TAU + i) * 7;
+        const alpha = pulse * 0.30;
+
+        ctx.fillStyle = `rgba(184, 242, 227, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(px, py, 1.2 + pulse * 1.4, 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // ---------- projected 3D bicycle (continuous side -> front -> side view) ----------
+    const PROJ_K = LANE.ry / LANE.rx;
+    const BIKE3D = {
+      wheelR: 32,
+      wheelWidth: 4,
+      rearAxle: { a: -72, c: 32 },
+      frontAxle: { a: 72, c: 32 },
+      bb: { a: -8, c: 44 },
+      seat: { a: -30, c: 78 },
+      stem: { a: 70, c: 94 },
+      grips: [
+        { a: 86, b: 18, c: 99 },
+        { a: 76, b: -18, c: 107 }
+      ],
+      shoulders: [
+        { a: -2, b: -24, c: 150 },
+        { a: -2, b: 24, c: 150 }
+      ],
+      hips: [
+        { a: -20, b: -14, c: 80 },
+        { a: -20, b: 14, c: 80 }
+      ],
+      legLengths: [36, 34],
+      // The projected shoulder->grip distance ranges from about 8.3 px at
+      // side-facing views to about 97.6 px near the top arc, so both folded and
+      // extended two-bone reaches stay valid.
+      wingLengths: [64, 60],
+      crankR: 16,
+      wheelbase: 144
+    };
+
+    function project3(point, theta, a, b, c) {
+      const B = BIKE_SCALE;
+      const sinTheta = Math.sin(theta);
+      const cosTheta = Math.cos(theta);
+      return {
+        x: point.x + B * (-a * sinTheta + b * cosTheta),
+        y: point.y + B * (a * PROJ_K * cosTheta + b * PROJ_K * sinTheta - c)
+      };
+    }
+
+    function drawProjectedWheel(point, theta, axle, wheelAngle, front) {
+      const B = BIKE_SCALE;
+      const R = BIKE3D.wheelR;
+      const W = BIKE3D.wheelWidth;
+      const center = project3(point, theta, axle.a, 0, axle.c);
+      const sinTheta = Math.abs(Math.sin(theta));
+      const cosTheta = Math.abs(Math.cos(theta));
+
+      const rx = B * (R * sinTheta + W * cosTheta);
+      const ry = B * Math.sqrt(
+        (PROJ_K * R * Math.cos(theta)) ** 2 +
+        R * R +
+        (PROJ_K * W * Math.sin(theta)) ** 2
+      );
+
+      ctx.save();
+      ctx.translate(center.x, center.y);
+
+      // Tyre silhouette in perspective; narrow at the front-facing positions.
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, TAU);
+      ctx.lineWidth = 5.2;
+      ctx.strokeStyle = front ? "#20313a" : "#17262e";
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(0, 0, Math.max(1, rx - 3), Math.max(1, ry - 3), 0, 0, TAU);
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = "rgba(255, 216, 161, 0.62)";
+      ctx.stroke();
+
+      // Spokes rotate with the wheel phase, preserving the rolling cue.
+      for (let i = 0; i < 10; i++) {
+        const alpha = wheelAngle + (i * Math.PI) / 5;
+        const x = rx * Math.cos(alpha);
+        const y = ry * Math.sin(alpha);
+        ctx.beginPath();
+        ctx.moveTo(x * 0.18, y * 0.18);
+        ctx.lineTo(x * 0.82, y * 0.82);
+        ctx.lineWidth = 1.0;
+        ctx.strokeStyle = front ? "rgba(238, 229, 197, 0.72)" : "rgba(206, 193, 169, 0.50)";
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 4.2, 0, TAU);
+      ctx.fillStyle = "#e5b86e";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, 0, 1.9, 0, TAU);
+      ctx.fillStyle = "#243b3b";
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawProjectedBikeFrame(point, theta, steer, wheelAngle, time) {
+      const B = BIKE_SCALE;
+      const frameColor = "#70c8bd";
+      const frameDark = "#2a7776";
+      const accent = "#e6b65e";
+
+      const rear = project3(point, theta, BIKE3D.rearAxle.a, 0, BIKE3D.rearAxle.c);
+      const front = project3(point, theta, BIKE3D.frontAxle.a, 0, BIKE3D.frontAxle.c);
+      const bb = project3(point, theta, BIKE3D.bb.a, 0, BIKE3D.bb.c);
+      const seat = project3(point, theta, BIKE3D.seat.a, 0, BIKE3D.seat.c);
+      const stem = project3(point, theta, BIKE3D.stem.a, 0, BIKE3D.stem.c);
+      const head = project3(point, theta, 58, 0, 90);
+
+      roundedTube(rear, bb, frameDark, B * 3.4);
+      roundedTube(rear, seat, frameDark, B * 2.6);
+      roundedTube(seat, bb, frameColor, B * 4.2);
+      roundedTube(seat, stem, frameColor, B * 4.0);
+      roundedTube(bb, stem, frameColor, B * 4.0);
+      roundedTube(head, front, accent, B * 3.2);
+      roundedTube(stem, head, frameColor, B * 2.4);
+
+      ctx.beginPath();
+      ctx.ellipse(seat.x, seat.y, B * 20, B * 8, 0, 0, TAU);
+      ctx.fillStyle = "#7a442d";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(242, 179, 102, 0.85)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      const crankAngle = wheelAngle / GEAR_RATIO;
+
+      // Chainring and chain stay in the side plane.
+      ctx.save();
+      ctx.translate(bb.x, bb.y);
+      ctx.beginPath();
+      ctx.arc(0, 0, B * 10.5, 0, TAU);
+      ctx.fillStyle = "rgba(224, 188, 150, 0.38)";
+      ctx.fill();
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = accent;
+      ctx.stroke();
+      for (let i = 0; i < 14; i++) {
+        const alpha = (i / 14) * TAU;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(alpha) * B * 9.5, Math.sin(alpha) * B * 9.5);
+        ctx.lineTo(Math.cos(alpha) * B * 11.8, Math.sin(alpha) * B * 11.8);
+        ctx.lineWidth = 1.0;
+        ctx.strokeStyle = "rgba(242, 202, 150, 0.65)";
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(bb.x, bb.y);
+      ctx.lineTo(rear.x, rear.y);
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = "rgba(230, 196, 143, 0.52)";
+      ctx.setLineDash([3.5, 4]);
+      ctx.lineDashOffset = -wheelAngle * 2.4;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // Pedals, crank arms and their screen positions are the feet anchors.
+      const p1 = project3(
+        point, theta,
+        BIKE3D.bb.a + BIKE3D.crankR * Math.cos(crankAngle),
+        -9,
+        BIKE3D.bb.c + BIKE3D.crankR * Math.sin(crankAngle)
+      );
+      const p2 = project3(
+        point, theta,
+        BIKE3D.bb.a - BIKE3D.crankR * Math.cos(crankAngle),
+        9,
+        BIKE3D.bb.c - BIKE3D.crankR * Math.sin(crankAngle)
+      );
+
+      roundedTube(bb, p1, "#d2a86c", B * 2.4);
+      roundedTube(bb, p2, "#8d6a44", B * 2.2);
+
+      for (const pedal of [p1, p2]) {
+        ctx.beginPath();
+        ctx.ellipse(pedal.x, pedal.y, B * 7.2, B * 3.0, 0.10, 0, TAU);
+        ctx.fillStyle = "rgba(230, 183, 121, 0.55)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255, 227, 171, 0.75)";
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+
+      // Steering crossbar. Its grips are the hand anchors.
+      const gripPoints = BIKE3D.grips.map((g) =>
+        project3(point, theta, g.a, g.b, g.c)
+      );
+      const gripA = rotateAbout(gripPoints[0], stem, steer);
+      const gripB = rotateAbout(gripPoints[1], stem, steer);
+
+      ctx.beginPath();
+      ctx.moveTo(gripA.x, gripA.y);
+      ctx.quadraticCurveTo(stem.x, stem.y, gripB.x, gripB.y);
+      ctx.lineWidth = B * 4.4;
+      ctx.strokeStyle = frameDark;
+      ctx.stroke();
+
+      for (const grip of [gripA, gripB]) {
+        ctx.beginPath();
+        ctx.arc(grip.x, grip.y, B * 3.1, 0, TAU);
+        ctx.fillStyle = "#e4a86a";
+        ctx.fill();
+      }
+
+      // Front lamp.
+      const lamp = project3(point, theta, 80, 0, 74);
+      ctx.beginPath();
+      ctx.arc(lamp.x, lamp.y, B * 3.6, 0, TAU);
+      ctx.fillStyle = "#fff2bb";
+      ctx.fill();
+      ctx.shadowColor = "rgba(255, 224, 142, 0.85)";
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(lamp.x, lamp.y, B * 2.4, 0, TAU);
+      ctx.fillStyle = "rgba(255, 232, 154, 0.8)";
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      return { p1, p2, gripA, gripB };
+    }
+
+    function drawProjectedLeg(point, theta, hip, pedal, far, bendSign) {
+      const B = BIKE_SCALE;
+      const h = project3(point, theta, hip.a, hip.b, hip.c);
+      const knee = solveIK(h, pedal, B * BIKE3D.legLengths[0], B * BIKE3D.legLengths[1], bendSign);
+      const color = far ? "rgba(191, 122, 82, 0.68)" : "#cd8a56";
+      const highlight = far ? "rgba(229, 166, 116, 0.55)" : "rgba(251, 190, 130, 0.90)";
+
+      ctx.beginPath();
+      ctx.moveTo(h.x, h.y);
+      ctx.quadraticCurveTo(
+        knee.x * 0.65 + h.x * 0.35,
+        knee.y * 0.65 + h.y * 0.35,
+        knee.x, knee.y
+      );
+      ctx.lineWidth = far ? B * 9 : B * 11;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = color;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(knee.x, knee.y);
+      ctx.quadraticCurveTo(
+        (knee.x + pedal.x) * 0.5,
+        (knee.y + pedal.y) * 0.5 - 1.0,
+        pedal.x, pedal.y
+      );
+      ctx.lineWidth = far ? B * 6 : B * 7.2;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = highlight;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(pedal.x + B * 1.5, pedal.y + B * 0.8, B * 7.8, B * 3.1, 0.06, 0, TAU);
+      ctx.fillStyle = far ? "rgba(213, 150, 102, 0.62)" : "#e0a36e";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(pedal.x - B * 2, pedal.y + B * 2);
+      ctx.quadraticCurveTo(pedal.x - B * 7, pedal.y + B * 5, pedal.x - B * 11, pedal.y + B * 6);
+      ctx.moveTo(pedal.x + B * 1, pedal.y + B * 3);
+      ctx.quadraticCurveTo(pedal.x - B * 2, pedal.y + B * 7, pedal.x - B * 5, pedal.y + B * 8);
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "rgba(240, 185, 126, 0.80)";
+      ctx.stroke();
+    }
+
+    function drawProjectedWing(point, theta, shoulder, grip, far, bendSign) {
+      const B = BIKE_SCALE;
+      const sh = project3(point, theta, shoulder.a, shoulder.b, shoulder.c);
+      const elbow = solveIK(sh, grip, B * BIKE3D.wingLengths[0], B * BIKE3D.wingLengths[1], bendSign);
+      const base = far ? "rgba(238, 201, 154, 0.48)" : "rgba(255, 236, 202, 0.88)";
+      const feather = far ? "rgba(173, 157, 141, 0.42)" : "rgba(245, 210, 177, 0.75)";
+
+      ctx.beginPath();
+      ctx.moveTo(sh.x, sh.y);
+      ctx.quadraticCurveTo(elbow.x, elbow.y, grip.x, grip.y);
+      ctx.lineWidth = far ? B * 12 : B * 17;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = base;
+      ctx.stroke();
+
+      for (let i = 1; i <= 3; i++) {
+        const t = i / 4;
+        const px = sh.x * (1 - t) ** 2 + 2 * elbow.x * t * (1 - t) + grip.x * t * t;
+        const py = sh.y * (1 - t) ** 2 + 2 * elbow.y * t * (1 - t) + grip.y * t * t;
+        const angle = Math.atan2(grip.y - sh.y, grip.x - sh.x);
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px + Math.cos(angle - 0.80) * 10, py + Math.sin(angle - 0.80) * 10);
+        ctx.lineTo(px + Math.cos(angle + 0.15) * 4, py + Math.sin(angle + 0.15) * 4);
+        ctx.fillStyle = feather;
+        ctx.fill();
+      }
+
+      ctx.save();
+      ctx.translate(grip.x, grip.y);
+      ctx.beginPath();
+      ctx.ellipse(0, B * 2.4, B * 7.4, B * 4.8, 0.18, 0, TAU);
+      ctx.fillStyle = far ? "rgba(239, 208, 169, 0.65)" : "#f2d0a5";
+      ctx.fill();
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(-B * 4 + i * B * 3.3, B * 3);
+        ctx.quadraticCurveTo(-B * 6 + i * B * 3.3, -B * 3 + i * B * 0.7, -B * 2 + i * B * 3.3, -B * 1);
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = "rgba(208, 142, 88, 0.8)";
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawProjectedPelican(point, theta, time) {
+      const B = BIKE_SCALE;
+      const center = project3(point, theta, -10, 0, 125);
+      const bodyRx = B * Math.hypot(50 * Math.sin(theta), 32 * Math.cos(theta));
+      const bodyRy = B * Math.sqrt(
+        (50 * PROJ_K * Math.cos(theta)) ** 2 +
+        (32 * PROJ_K * Math.sin(theta)) ** 2 +
+        45 * 45
+      );
+      const faceX = -Math.sin(theta);
+      const directionWeight = Math.abs(faceX);
+      const tailDir = faceX >= 0 ? -1 : 1;
+
+      // Tail feathers fade away smoothly as the bike turns front-on.
+      const flutter = 0.08 * Math.sin(time * 1.8);
+      ctx.save();
+      ctx.globalAlpha = directionWeight;
+      ctx.translate(
+        center.x + tailDir * bodyRx * 0.85 * directionWeight,
+        center.y + bodyRy * 0.30
+      );
+      ctx.rotate(flutter);
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(0, -i * B * 4);
+        ctx.quadraticCurveTo(-tailDir * B * 18, -B * 7 - i * B * 4, -tailDir * B * 30, B * 2 - i * B * 3);
+        ctx.quadraticCurveTo(-tailDir * B * 20, B * 5, 0, B * 3);
+        ctx.fillStyle = i === 0 ? "rgba(235, 217, 182, 0.70)" : "rgba(199, 178, 150, 0.42)";
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Body silhouette, projected continuously as the view turns.
+      const body = ctx.createRadialGradient(
+        center.x - bodyRx * 0.35, center.y - bodyRy * 0.35, 8,
+        center.x, center.y, bodyRx + bodyRy
+      );
+      body.addColorStop(0, "#fff6e4");
+      body.addColorStop(0.38, "#f4dfb8");
+      body.addColorStop(0.72, "#e4c69e");
+      body.addColorStop(1, "#b99b79");
+      ctx.beginPath();
+      ctx.ellipse(center.x, center.y, bodyRx, bodyRy, 0, 0, TAU);
+      ctx.fillStyle = body;
+      ctx.fill();
+      ctx.lineWidth = 1.3;
+      ctx.strokeStyle = "rgba(255, 244, 218, 0.35)";
+      ctx.stroke();
+
+      // Head and neck.
+      const headX = center.x + faceX * bodyRx * 0.48;
+      const headY = center.y - bodyRy * 0.72;
+      ctx.beginPath();
+      ctx.moveTo(center.x, center.y - bodyRy * 0.10);
+      ctx.quadraticCurveTo(headX * 0.70 + center.x * 0.30, headY, headX, headY);
+      ctx.lineWidth = B * 17;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "rgba(247, 226, 194, 0.92)";
+      ctx.stroke();
+
+      const headGrad = ctx.createRadialGradient(headX - 5, headY - 6, 3, headX, headY, B * 27);
+      headGrad.addColorStop(0, "#fff8e9");
+      headGrad.addColorStop(0.6, "#f6dfb9");
+      headGrad.addColorStop(1, "#d8b78e");
+      ctx.beginPath();
+      ctx.ellipse(headX, headY, B * 17, B * 15, 0, 0, TAU);
+      ctx.fillStyle = headGrad;
+      ctx.fill();
+
+      // The beak stays continuous: its horizontal offset follows faceX,
+      // which passes smoothly through zero at the front-facing positions.
+      const beakY = headY + B * 2.5;
+      const beakRx = B * (30 * directionWeight + 10);
+      const beakCx = headX + faceX * B * 26;
+
+      const beak = ctx.createLinearGradient(
+        beakCx - beakRx, beakY - B * 5,
+        beakCx + beakRx, beakY + B * 3
+      );
+      beak.addColorStop(0, "#f6a94e");
+      beak.addColorStop(0.55, "#ffc35d");
+      beak.addColorStop(1, "#ff9d3f");
+      ctx.beginPath();
+      ctx.ellipse(beakCx, beakY, beakRx, B * 5.5, 0, 0, TAU);
+      ctx.fillStyle = beak;
+      ctx.fill();
+      ctx.lineWidth = 1.1;
+      ctx.strokeStyle = "rgba(188, 95, 34, 0.55)";
+      ctx.stroke();
+
+      // Pelican pouch, smoothly foreshortened toward the front view.
+      ctx.beginPath();
+      ctx.ellipse(
+        headX + faceX * B * 20,
+        beakY + B * 8,
+        B * (18 * directionWeight + 7),
+        B * 5,
+        0, 0, TAU
+      );
+      ctx.fillStyle = "rgba(250, 174, 111, 0.82)";
+      ctx.fill();
+
+      // One side-facing eye, centered smoothly at the front view.
+      ctx.beginPath();
+      ctx.arc(headX + faceX * B * 2, headY - B * 5, B * 2.8, 0, TAU);
+      ctx.fillStyle = "#25302f";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(headX + faceX * B * 3, headY - B * 6, B * 0.9, 0, TAU);
+      ctx.fillStyle = "rgba(255, 245, 222, 0.9)";
+      ctx.fill();
+
+      // Helmet.
+      ctx.beginPath();
+      ctx.ellipse(headX, headY - B * 4, B * 15, B * 9, -0.08, Math.PI, TAU);
+      ctx.fillStyle = "#db7356";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(headX, headY + B * 3, B * 16, B * 4.5, -0.08, 0, TAU);
+      ctx.fillStyle = "rgba(255, 203, 166, 0.90)";
+      ctx.fill();
+
+      // Scarf knot and trailing scarf, faded at the front-facing positions.
+      ctx.save();
+      ctx.globalAlpha = directionWeight;
+      ctx.beginPath();
+      ctx.ellipse(
+        center.x + tailDir * bodyRx * 0.2 * directionWeight,
+        center.y + bodyRy * 0.35,
+        B * 14, B * 6, 0, 0, TAU
+      );
+      ctx.fillStyle = "#ef8b65";
+      ctx.fill();
+
+      const scarfWave = Math.sin(time * 1.35);
+      ctx.beginPath();
+      ctx.moveTo(center.x, center.y + bodyRy * 0.30);
+      ctx.bezierCurveTo(
+        center.x + tailDir * B * 20 * directionWeight, center.y + bodyRy * 0.50 + scarfWave * 4,
+        center.x + tailDir * B * 38 * directionWeight, center.y + bodyRy * 0.20 + scarfWave * 9,
+        center.x + tailDir * B * 52 * directionWeight, center.y + bodyRy * 0.40 + scarfWave * 12
+      );
+      ctx.bezierCurveTo(
+        center.x + tailDir * B * 45 * directionWeight, center.y + bodyRy * 0.10,
+        center.x + tailDir * B * 20 * directionWeight, center.y + bodyRy * 0.15,
+        center.x, center.y + bodyRy * 0.16
+      );
+      ctx.closePath();
+      ctx.fillStyle = "rgba(236, 137, 100, 0.62)";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawProjectedRiderAndBike(bike, timeSec) {
+      const B = BIKE_SCALE;
+      const theta = bike.theta;
+      const point = { x: bike.x, y: bike.y };
+
+      // Contact shadow under the bicycle.
+      ctx.save();
+      ctx.translate(bike.x, bike.y);
+      ctx.beginPath();
+      ctx.ellipse(0, B * 7, B * 98, B * 28, 0, 0, TAU);
+      ctx.fillStyle = "rgba(8, 16, 24, 0.34)";
+      ctx.fill();
+      ctx.restore();
+
+      // Curve-driven lean. The whole bicycle, projected body anchors, grips
+      // and pedals share this screen rotation, so every IK endpoint stays
+      // attached to its grip/pedal target after the lean transform.
+      const leanAngle = bike.bank * 0.45 + bike.torsoLean * 0.15;
+      ctx.save();
+      ctx.translate(bike.x, bike.y);
+      ctx.rotate(leanAngle);
+      ctx.translate(-bike.x, -bike.y);
+
+      drawProjectedWheel(point, theta, BIKE3D.rearAxle, bike.wheelAngle, false);
+      drawProjectedWheel(point, theta, BIKE3D.frontAxle, bike.wheelAngle, true);
+
+      const geometry = drawProjectedBikeFrame(point, theta, bike.steer, bike.wheelAngle, timeSec);
+
+      const shoulder1 = project3(point, theta, BIKE3D.shoulders[0].a, BIKE3D.shoulders[0].b, BIKE3D.shoulders[0].c);
+      const shoulder2 = project3(point, theta, BIKE3D.shoulders[1].a, BIKE3D.shoulders[1].b, BIKE3D.shoulders[1].c);
+
+      // Far side limbs behind the body.
+      drawProjectedLeg(point, theta, BIKE3D.hips[1], geometry.p2, true, -1);
+      drawProjectedWing(point, theta, BIKE3D.shoulders[1], geometry.gripB, true, -1);
+
+      drawProjectedPelican(point, theta, timeSec);
+
+      // Near-side limbs and hands on the grips.
+      drawProjectedLeg(point, theta, BIKE3D.hips[0], geometry.p1, false, -1);
+      drawProjectedWing(point, theta, BIKE3D.shoulders[0], geometry.gripA, false, 1);
+
+      // Grip caps after the hands, so contact remains legible.
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(geometry.gripA.x, geometry.gripA.y);
+      ctx.quadraticCurveTo(project3(point, theta, BIKE3D.stem.a, 0, BIKE3D.stem.c).x,
+                          project3(point, theta, BIKE3D.stem.a, 0, BIKE3D.stem.c).y,
+                          geometry.gripB.x, geometry.gripB.y);
+      ctx.lineWidth = B * 3.2;
+      ctx.strokeStyle = "rgba(42, 104, 103, 0.62)";
+      ctx.stroke();
+      for (const grip of [geometry.gripA, geometry.gripB]) {
+        ctx.beginPath();
+        ctx.arc(grip.x, grip.y, B * 3.1, 0, TAU);
+        ctx.fillStyle = "#e4aa70";
+        ctx.fill();
+      }
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function drawVignette() {
+      const vignette = ctx.createRadialGradient(
+        W * 0.52, H * 0.46, W * 0.18,
+        W * 0.50, H * 0.52, W * 0.63
+      );
+      vignette.addColorStop(0, "rgba(1, 5, 14, 0)");
+      vignette.addColorStop(0.72, "rgba(1, 5, 14, 0.12)");
+      vignette.addColorStop(1, "rgba(0, 3, 10, 0.50)");
+      ctx.fillStyle = vignette;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    function bikeState(timeSec) {
+      const travelled = PATH_SPEED * (timeSec + BIKE_PHASE);
+      const s = mod(travelled, TOTAL_ARC);
+      // Keep the ellipse parameter itself continuous across the loop seam.
+      // sin/cos are periodic, so the projected bike remains identical at
+      // theta = 2*pi and theta = 0, while the state no longer jumps.
+      const lapIndex = Math.floor(travelled / TOTAL_ARC);
+      const theta = lapIndex * TAU + thetaAtArc(s);
+      const point = lanePoint(theta);
+
+      const screenForward = {
+        x: -Math.sin(theta),
+        y: PROJ_K * Math.cos(theta)
+      };
+
+      // Smooth steering and bank from the ellipse curvature.
+      const sinTheta = Math.sin(theta);
+      const cosTheta = Math.cos(theta);
+      const denom = (LANE.rx * sinTheta) ** 2 + (LANE.ry * cosTheta) ** 2;
+      const screenCurvature = (LANE.rx * LANE.ry) / Math.pow(denom, 1.5);
+
+      const steerRaw = Math.atan((BIKE3D.wheelbase * BIKE_SCALE) * screenCurvature);
+      const bankRaw = Math.atan((PATH_SPEED * PATH_SPEED * screenCurvature) / SCENE_GRAVITY);
+
+      // Smooth saturation instead of a hard clamp: continuous value and
+      // continuous first derivative at the limiting range.
+      const steer = 0.30 * Math.tanh(steerRaw / 0.30);
+      const bank = 0.22 * Math.tanh(bankRaw / 0.22);
+      const torsoLean = bank * 0.9;
+
+      // Keep the wheel/crank phase continuous through the entire loop.
+      const wheelAngle = travelled / (BIKE3D.wheelR * BIKE_SCALE);
+
+      return {
+        x: point.x,
+        y: point.y,
+        steer,
+        bank,
+        torsoLean,
+        wheelAngle,
+        theta,
+        screenForward
+      };
+    }
+
+    function drawScene(timeSec) {
+      ctx.clearRect(0, 0, W, H);
+      drawBackground(timeSec);
+      drawRingsBehind(timeSec);
+      drawSaturn(timeSec);
+      drawRingDust(timeSec);
+      drawRingsFront(timeSec);
+      drawLane(timeSec);
+      drawVignette();
+
+      const bike = bikeState(timeSec);
+      drawProjectedRiderAndBike(bike, timeSec);
+      drawSpeedMotes(bike.x, bike.y, bike.screenForward, timeSec);
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const glow = ctx.createRadialGradient(
+        PLANET.cx, PLANET.cy, PLANET.r * 0.8,
+        PLANET.cx, PLANET.cy, PLANET.r * 1.8
+      );
+      glow.addColorStop(0, "rgba(255, 208, 130, 0.10)");
+      glow.addColorStop(0.45, "rgba(95, 200, 198, 0.06)");
+      glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+
+      const edge = ctx.createLinearGradient(0, 0, W, 0);
+      edge.addColorStop(0, "rgba(2, 7, 16, 0.30)");
+      edge.addColorStop(0.18, "rgba(2, 7, 16, 0)");
+      edge.addColorStop(0.82, "rgba(2, 7, 16, 0)");
+      edge.addColorStop(1, "rgba(2, 7, 16, 0.30)");
+      ctx.fillStyle = edge;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    if (stillTime !== null && Number.isFinite(stillTime)) {
+      drawScene(stillTime);
+    } else {
+      let sceneTime = 0;
+      let previousNow = performance.now();
+      let paused = false;
+      let raf = 0;
+
+      const tick = (now) => {
+        const dt = Math.min(0.1, Math.max(0, (now - previousNow) / 1000));
+        previousNow = now;
+        if (!paused) sceneTime += dt;
+        drawScene(sceneTime);
+        raf = requestAnimationFrame(tick);
+      };
+
+      raf = requestAnimationFrame(tick);
+
+      // Small, unobtrusive control: space pauses and resumes.
+      window.addEventListener("keydown", (event) => {
+        if (event.code === "Space") {
+          event.preventDefault();
+          paused = !paused;
+        }
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) previousNow = performance.now();
+      });
+
+      window.__pelicanStop = () => cancelAnimationFrame(raf);
+      window.__pelicanPause = (value) => {
+        paused = Boolean(value);
+      };
+    }
+
+    // Deterministic renderer and motion probe for review/preview capture.
+    window.__pelicanDrawAt = (t) => drawScene(t);
+    window.__pelicanMotionState = (t) => bikeState(t);
+    window.__pelicanInfo = {
+      loopSeconds: LOOP_SECONDS,
+      totalArc: TOTAL_ARC,
+      pathSpeed: PATH_SPEED,
+      bikePhase: BIKE_PHASE
+    };
+  })();
+  </script>
+</body>
+</html>

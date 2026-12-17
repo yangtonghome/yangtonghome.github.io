@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>绕土星一圈 · 鹈鹕环上骑行</title>
+  <meta name="description" content="一只侧身骑单车的鹈鹕沿土星外环绕行一整圈；在半程与接缝弯道平滑转身，切线连续，回环无缝。">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="scene" role="img" aria-label="侧面看到的鹈鹕骑着单车，沿倾斜的椭圆光环匀速绕行；在一圈的两个弯道处，它从侧面平滑转身，不会被倒转或翻面跳变。"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <header class="hero">
+    <p class="kicker">
+      <svg class="orb" viewBox="0 0 28 24" aria-hidden="true" focusable="false">
+        <ellipse cx="14" cy="12" rx="11.5" ry="5.2" fill="none" stroke="#E7C58D" stroke-width="1.4" transform="rotate(-13 14 12)" opacity="0.8"/>
+        <circle cx="22.5" cy="14.4" r="1.7" fill="#A9E4D8"/>
+      </svg>
+      <span>SATURN RING RIDE</span>
+      <span class="dot" aria-hidden="true">·</span>
+      <span class="cn">土星环骑行</span>
+    </p>
+    <h1>绕<span class="gold">土星</span>一圈</h1>
+    <p class="lede">一只鹈鹕，一辆单车，沿着土星外环悠悠绕完一整圈；<br>半程那一道弯，也顺滑得像一笔拖尾。</p>
+    <p class="foot"><span>ONE BIRD</span><i aria-hidden="true">·</i><span>ONE BIKE</span><i aria-hidden="true">·</i><span>ONE SMOOTH LOOP</span></p>
+  </header>
+
+  <aside class="badge" id="bendBadge" aria-label="半程弯道：切线连续，曲率不跳变">
+    <span class="glyph" aria-hidden="true">
+      <svg viewBox="0 0 44 44" width="30" height="30" fill="none" focusable="false">
+        <ellipse cx="22" cy="22" rx="16.5" ry="7.2" transform="rotate(-14 22 22)" stroke="#E8C68F" stroke-width="1.25" opacity="0.55"/>
+        <path d="M10.5 31 C16.2 13.2 27.3 8.6 34.8 18.6" stroke="#99E3D4" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="34.8" cy="18.6" r="2.4" fill="#F7E9D0"/>
+        <path d="M34.8 18.6 l3.4 -1.5 M34.8 18.6 l0.9 3.3" stroke="#F7E9D0" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="9.8" cy="13.4" r="1.15" fill="#F7E9D0" opacity="0.7"/>
+        <circle cx="17.2" cy="7.9" r="0.9" fill="#99E3D4" opacity="0.7"/>
+      </svg>
+    </span>
+    <span class="copy">
+      <span class="micro">MIDPOINT · 0.500</span>
+      <strong>半程过弯<span class="check" aria-hidden="true">✓</span></strong>
+      <span class="sub">切线连续 · 曲率不跳变</span>
+    </span>
+  </aside>
+
+  <footer class="dock" aria-label="动画播放与进度控制">
+    <div class="dock-row">
+      <button id="playBtn" class="btn-play" type="button" data-state="playing" aria-label="暂停动画">
+        <svg class="ic ic-pause" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <rect x="5.2" y="3.5" width="3.6" height="13" rx="1.3" fill="currentColor"/>
+          <rect x="11.2" y="3.5" width="3.6" height="13" rx="1.3" fill="currentColor"/>
+        </svg>
+        <svg class="ic ic-play" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <path d="M6.2 3.6c0-.9 1-1.4 1.8-.9l8.7 5.7c.7.5.7 1.5 0 2L8 16.1c-.8.5-1.8 0-1.8-.9V3.6Z" fill="currentColor"/>
+        </svg>
+      </button>
+      <div class="status" aria-hidden="true">
+        <span class="st-top"><span class="micro">LAP</span> <b id="lapNo">01</b><span class="slash">/ ∞</span></span>
+        <span class="st-bot"><b id="pct">00%</b><span id="speedReadout">1.0×</span></span>
+      </div>
+      <span class="spring" aria-hidden="true"></span>
+      <div class="speed-set" role="group" aria-label="播放速度">
+        <button type="button" data-speed="0.5" aria-pressed="false" title="慢速观察半程弯道">0.5×</button>
+        <button type="button" data-speed="1" aria-pressed="true" class="is-on" title="标准速度">1×</button>
+        <button type="button" data-speed="1.5" aria-pressed="false" title="快一点">1.5×</button>
+      </div>
+      <button id="midBtn" class="btn-mid" type="button" title="回到本圈半程；播放中则从半程继续"><span class="dia" aria-hidden="true">◆</span> 跳到半程</button>
+    </div>
+    <div class="scrub">
+      <input id="scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="骑行进度，拖动会暂停并可检查任意位置">
+      <div class="scrub-labels">
+        <span>出发 0.0</span>
+        <span class="center"><b aria-hidden="true">◆</b> 0.500 · 半程弯道</span>
+        <span>回环 1.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <noscript>本页面需要启用 JavaScript 才能播放动画。</noscript>
+  <script src="scene.js"></script>
+</body>
+</html>

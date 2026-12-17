@@ -1,0 +1,1545 @@
+/* ============================================================================
+   紫禁城 · 三维宫阙
+   3D 背景舞台样式层 — css/style.css
+   ----------------------------------------------------------------------------
+   设计语言：
+     墨黑 #0d0f12 / 宣纸 #f8eedb / 鎏金 #d8ab62 / 朱砂 #b54533
+   JS / HTML 对接约定（样式依赖的状态，不需要额外类名）：
+     body.is-ready    → #loader 柔和淡出隐藏
+     body.is-immersed → .chrome 全部淡出隐藏，仅 #exitChip 出现
+     body[data-theme="dawn"|"dusk"|"night"] → 仅微调 overlays / dock ink
+     .pill.is-active 与 aria-checked="true" → 选中态（满足任一即生效）
+     #fallback / #errorNote 移除 hidden 属性 → :not([hidden]) 可见
+   所有 .chrome 默认 pointer-events:none；仅按钮恢复交互。
+   ============================================================================ */
+
+/* ----------------------------------------------------------------------------
+   1. Tokens & base
+   ---------------------------------------------------------------------------- */
+:root {
+  --ink: #0d0f12;
+  --ink-deep: #07090b;
+  --paper: #f8eedb;
+  --gold: #d8ab62;
+  --cinnabar: #b54533;
+
+  /* 不依赖联网字体：macOS 宋体优先，其后 Noto / Source Han / SimSun */
+  --font-cn: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
+  --font-latin: "Cormorant Garamond", "Hoefler Text", "Iowan Old Style", "Baskerville", "Palatino Linotype", "Garamond", "Times New Roman", serif;
+
+  /* Layout rhythm */
+  --pad-x: clamp(20px, 4.2vw, 68px);
+  --pad-top: clamp(20px, 2.7vh, 34px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --dock-bottom: clamp(36px, 4.8vh, 48px);
+  --hint-bottom: 12px;
+  --hero-bottom: clamp(152px, 18.5vh, 190px);
+
+  /* 极轻纸纹颗粒：内联 SVG fractalNoise（无外部资源） */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23grain)'/%3E%3C/svg%3E");
+  --grain-size: 220px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+  background: var(--ink);
+}
+
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-cn);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+
+  /* ---- Overlay / theme tokens (defaults = 暮色 dusk) ---- */
+  --veil-top: rgba(4, 6, 10, .48);
+  --veil-side: rgba(4, 6, 10, .36);
+  --veil-edge: rgba(4, 6, 10, .55);
+  --veil-bottom: rgba(4, 6, 10, .82);
+  --veil-floor: rgba(3, 5, 8, .20);
+  --veil-tint: rgba(216, 171, 98, .05);
+  --hero-veil: rgba(4, 6, 10, .45);
+  --dock-ink-1: rgba(24, 21, 17, .62);
+  --dock-ink-2: rgba(8, 10, 12, .64);
+  --loader-ink: rgba(5, 7, 10, .54);
+}
+
+/* 暮色：暖墨、底部沉郁、鎏金微光 */
+body[data-theme="dusk"] {
+  --veil-top: rgba(4, 6, 10, .48);
+  --veil-side: rgba(4, 6, 10, .36);
+  --veil-edge: rgba(4, 6, 10, .55);
+  --veil-bottom: rgba(4, 6, 10, .82);
+  --veil-floor: rgba(3, 5, 8, .20);
+  --veil-tint: rgba(216, 171, 98, .05);
+  --hero-veil: rgba(4, 6, 10, .45);
+  --dock-ink-1: rgba(24, 21, 17, .62);
+  --dock-ink-2: rgba(8, 10, 12, .64);
+  --loader-ink: rgba(5, 7, 10, .54);
+}
+
+/* 晨光：更明亮清透，遮罩退让，让画面呼吸 */
+body[data-theme="dawn"] {
+  --veil-top: rgba(10, 12, 15, .34);
+  --veil-side: rgba(10, 12, 15, .20);
+  --veil-edge: rgba(10, 12, 15, .28);
+  --veil-bottom: rgba(8, 10, 12, .58);
+  --veil-floor: rgba(6, 8, 10, .10);
+  --veil-tint: rgba(248, 238, 219, .05);
+  --hero-veil: rgba(8, 10, 12, .38);
+  --dock-ink-1: rgba(26, 23, 19, .52);
+  --dock-ink-2: rgba(10, 12, 14, .52);
+  --loader-ink: rgba(8, 10, 12, .42);
+}
+
+/* 夜色：冷墨蓝压暗画面，金线保持可读 */
+body[data-theme="night"] {
+  --veil-top: rgba(2, 4, 9, .58);
+  --veil-side: rgba(2, 5, 11, .46);
+  --veil-edge: rgba(2, 5, 11, .72);
+  --veil-bottom: rgba(2, 4, 9, .88);
+  --veil-floor: rgba(1, 3, 7, .26);
+  --veil-tint: rgba(24, 36, 60, .16);
+  --hero-veil: rgba(2, 4, 9, .55);
+  --dock-ink-1: rgba(13, 17, 26, .72);
+  --dock-ink-2: rgba(5, 7, 12, .74);
+  --loader-ink: rgba(2, 4, 9, .60);
+}
+
+::selection {
+  background: rgba(216, 171, 98, .30);
+  color: var(--ink);
+}
+
+/* ----------------------------------------------------------------------------
+   2. Full-screen stage & WebGL canvas
+   ---------------------------------------------------------------------------- */
+main.stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--ink);
+}
+
+/* Canvas 始终铺满视口，不叠加任何 CSS 滤镜（画面只由 WebGL 决定） */
+#scene,
+.scene {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  touch-action: none;
+  cursor: grab;
+  background: transparent;
+}
+
+.scene:active {
+  cursor: grabbing;
+}
+
+/* ----------------------------------------------------------------------------
+   3. Cinematic overlays
+   ---------------------------------------------------------------------------- */
+/* stage::after 负责径向暗角 + 底部一层极轻压暗；immersed 时依然保留 */
+main.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-image:
+    radial-gradient(120% 100% at 50% 45%, transparent 42%, var(--veil-edge) 100%),
+    linear-gradient(to bottom, transparent 70%, var(--veil-floor) 100%);
+  background-repeat: no-repeat;
+}
+
+/* atmosphere 负责边缘暗化、底部渐变、主题色调、左下留白区柔暗与纸纹 */
+.atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-color: transparent;
+  background-image:
+    radial-gradient(80% 65% at 9% 92%, var(--hero-veil) 0%, transparent 72%),
+    linear-gradient(90deg, var(--veil-side) 0%, transparent 14%, transparent 86%, var(--veil-side) 100%),
+    linear-gradient(to bottom, var(--veil-top) 0%, transparent 26%),
+    linear-gradient(to top, var(--veil-bottom) 0%, transparent 48%),
+    radial-gradient(65% 55% at 42% 55%, var(--veil-tint) 0%, transparent 70%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+/* 纸纹：低透明度 + soft-light，仅氛围，不遮挡画面 */
+.atmosphere::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--grain);
+  background-repeat: repeat;
+  background-size: var(--grain-size);
+  opacity: .14;
+  mix-blend-mode: soft-light;
+}
+
+/* ----------------------------------------------------------------------------
+   4. Chrome baseline
+   ---------------------------------------------------------------------------- */
+.chrome {
+  pointer-events: none;
+  transition: opacity .55s cubic-bezier(.22, .6, .24, 1), visibility 0s linear 0s;
+}
+
+.chrome[hidden] {
+  display: none !important;
+}
+
+/* ----------------------------------------------------------------------------
+   5. Top bar — 左：印 + 故宫 / 右：元信息
+   ---------------------------------------------------------------------------- */
+.topbar {
+  position: absolute;
+  top: calc(var(--pad-top) + var(--safe-top));
+  left: var(--pad-x);
+  right: var(--pad-x);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, .50), 0 0 18px rgba(0, 0, 0, .28);
+}
+
+/* 一根很细的分隔金线，只做编辑感，不抢戏 */
+.topbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -18px;
+  height: 1px;
+  pointer-events: none;
+  background-image: linear-gradient(90deg, rgba(216, 171, 98, .36), rgba(216, 171, 98, .10) 35%, rgba(216, 171, 98, .10) 65%, rgba(216, 171, 98, .36));
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  flex: none;
+}
+
+/* 朱砂小印「宫」 */
+.brand__seal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(32px, 2.5vw, 36px);
+  height: clamp(32px, 2.5vw, 36px);
+  font-family: var(--font-cn);
+  font-size: clamp(14px, 1.15vw, 16px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: .04em;
+  color: var(--paper);
+  background-color: var(--cinnabar);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(248, 238, 219, .20), 0 4px 16px rgba(0, 0, 0, .28);
+}
+
+.brand__seal::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(248, 238, 219, .22);
+  border-radius: 1px;
+  pointer-events: none;
+}
+
+.brand__word {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.brand__word strong {
+  font-family: var(--font-cn);
+  font-size: clamp(16px, 1.3vw, 18px);
+  font-weight: 500;
+  letter-spacing: .24em;
+  line-height: 1.1;
+  color: var(--paper);
+}
+
+.brand__word small {
+  font-family: var(--font-latin);
+  font-size: clamp(8px, .68vw, 9px);
+  letter-spacing: .20em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: rgba(248, 238, 219, .84);
+  white-space: nowrap;
+}
+
+.topmeta {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1vw, 12px);
+  flex: none;
+  font-size: clamp(10px, .78vw, 11px);
+  letter-spacing: .14em;
+  line-height: 1;
+  color: rgba(248, 238, 219, .86);
+  white-space: nowrap;
+}
+
+.topmeta__item {
+  white-space: nowrap;
+}
+
+/* __dot 做成一枚极细的竖向金线，而不是圆点 */
+.topmeta__dot {
+  display: block;
+  flex: none;
+  width: 1px;
+  height: 9px;
+  background-image: linear-gradient(to bottom, rgba(216, 171, 98, .12), rgba(216, 171, 98, .58) 35%, rgba(216, 171, 98, .58) 65%, rgba(216, 171, 98, .12));
+}
+
+/* ----------------------------------------------------------------------------
+   6. Left margin note — 贴边竖排细字 + 一根金线
+   ---------------------------------------------------------------------------- */
+.margin-note {
+  position: absolute;
+  left: clamp(12px, 1.6vw, 22px);
+  top: 42%;
+  transform: translateY(-50%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 1.5vh, 14px);
+  color: rgba(248, 238, 219, .54);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .55);
+}
+
+.margin-note span {
+  display: block;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-family: var(--font-cn);
+  font-size: clamp(9px, .70vw, 10px);
+  letter-spacing: .32em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.margin-note span:first-of-type {
+  color: rgba(216, 171, 98, .88);
+}
+
+.margin-note i {
+  display: block;
+  flex: none;
+  width: 1px;
+  height: clamp(56px, 9vh, 100px);
+  font-style: normal;
+  background-image: linear-gradient(to bottom, transparent, rgba(216, 171, 98, .70) 18%, rgba(216, 171, 98, .70) 82%, transparent);
+}
+
+/* ----------------------------------------------------------------------------
+   7. Hero — 左下大尺度宋体标题（留白区）
+   - 桌面 1440×900：hero 位于左下方，底部与 dock 之间保留约 60px 呼吸区
+   - 手机 390×844：缩为 2 行布局的紧凑比例，宽度自动贴合视口留白
+   ---------------------------------------------------------------------------- */
+.hero {
+  position: absolute;
+  left: var(--pad-x);
+  bottom: calc(var(--hero-bottom) + var(--safe-bottom));
+  z-index: 5;
+  width: min(580px, calc(100vw - var(--pad-x) - var(--pad-x)));
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(14px, 1.8vw, 24px);
+  color: var(--paper);
+}
+
+/* 竖排朱砂印章：紫禁 / 之城 */
+.hero__seal {
+  position: relative;
+  flex: none;
+  align-self: flex-end;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: clamp(30px, 2.6vw, 38px);
+  padding: clamp(10px, 1.2vh, 14px) 0;
+  background-color: var(--cinnabar);
+  color: var(--paper);
+  font-family: var(--font-cn);
+  font-size: clamp(10px, .9vw, 12.5px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: .18em;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(248, 238, 219, .22), 0 10px 30px rgba(0, 0, 0, .30);
+}
+
+.hero__seal span {
+  display: block;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+
+.hero__seal::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(248, 238, 219, .20);
+  border-radius: 1px;
+  pointer-events: none;
+}
+
+.hero__copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(8px, 1.1vh, 12px);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .50), 0 4px 18px rgba(0, 0, 0, .35), 0 0 44px rgba(4, 6, 9, .28);
+}
+
+/* 眉题：THE FORBIDDEN CITY ── 明永乐十八年 · 1420 */
+.hero__eyebrow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: clamp(8px, .8vw, 12px);
+  margin: 0;
+  font-size: clamp(9.5px, .8vw, 11.5px);
+  line-height: 1.2;
+  letter-spacing: .14em;
+  color: rgba(248, 238, 219, .86);
+}
+
+.hero__eyebrow > span:first-child {
+  font-family: var(--font-latin);
+  font-size: 1.05em;
+  letter-spacing: .28em;
+  color: rgba(246, 212, 152, .98);
+}
+
+.hero__hairline {
+  display: block;
+  flex: none;
+  width: clamp(22px, 2.8vw, 42px);
+  height: 1px;
+  background-image: linear-gradient(90deg, rgba(216, 171, 98, .12), rgba(216, 171, 98, .90), rgba(216, 171, 98, .12));
+}
+
+/* 标题：整页视觉锚点，不用渐变遮罩，保持宣纸实色与轻微光影 */
+.hero__title {
+  margin: 0;
+  font-family: var(--font-cn);
+  font-weight: 400;
+  font-size: clamp(72px, 9vw, 132px);
+  line-height: .90;
+  letter-spacing: .06em;
+  color: var(--paper);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, .55), 0 8px 40px rgba(0, 0, 0, .38);
+}
+
+.hero__sub {
+  margin: 0;
+  max-width: 34em;
+  font-size: clamp(13px, 1.1vw, 16px);
+  line-height: 1.85;
+  letter-spacing: .04em;
+  color: rgba(248, 238, 219, .88);
+}
+
+/* 场景特征：小字金线分隔 */
+.hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: clamp(6px, .7vw, 10px);
+  row-gap: 6px;
+  margin: clamp(2px, .6vh, 5px) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(9px, .78vw, 11px);
+  line-height: 1;
+  letter-spacing: .22em;
+  color: rgba(238, 201, 140, .94);
+}
+
+.hero__meta li {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.hero__meta li + li::before {
+  content: "";
+  display: block;
+  flex: none;
+  width: 1px;
+  height: 9px;
+  margin-right: clamp(7px, .9vw, 12px);
+  background-color: rgba(216, 171, 98, .45);
+}
+
+/* ----------------------------------------------------------------------------
+   8. Dock — 墨金细线胶囊（轻度玻璃感，不做重毛玻璃）
+   ---------------------------------------------------------------------------- */
+.dock {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--dock-bottom) + var(--safe-bottom));
+  z-index: 6;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.2vw, 14px);
+  padding: 10px 12px 10px 20px;
+  margin: 0;
+  border: 1px solid rgba(216, 171, 98, .30);
+  border-radius: 999px;
+  background-color: var(--dock-ink-2);
+  background-image: linear-gradient(180deg, var(--dock-ink-1), var(--dock-ink-2));
+  color: var(--paper);
+  white-space: nowrap;
+  box-shadow:
+    0 14px 44px rgba(0, 0, 0, .42),
+    0 2px 10px rgba(0, 0, 0, .25),
+    inset 0 1px 0 rgba(248, 238, 219, .06),
+    inset 0 0 24px rgba(216, 171, 98, .04);
+  backdrop-filter: blur(8px) saturate(1.06);
+  -webkit-backdrop-filter: blur(8px) saturate(1.06);
+}
+
+/* 胶囊顶部中央的一缕金线微光 */
+.dock::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: clamp(42px, 5vw, 76px);
+  height: 1px;
+  pointer-events: none;
+  background-image: linear-gradient(90deg, transparent, rgba(216, 171, 98, .40), transparent);
+}
+
+.dock__group {
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, .8vw, 10px);
+  flex: none;
+}
+
+.dock__group--actions {
+  gap: 3px;
+}
+
+.dock__label {
+  font-family: var(--font-cn);
+  font-size: clamp(9px, .70vw, 10px);
+  line-height: 1;
+  letter-spacing: .26em;
+  color: rgba(216, 171, 98, .82);
+  user-select: none;
+}
+
+.time-pills {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.dock__rule {
+  display: block;
+  flex: none;
+  width: 1px;
+  height: 22px;
+  font-style: normal;
+  background-image: linear-gradient(to bottom, transparent, rgba(216, 171, 98, .62) 22%, rgba(216, 171, 98, .62) 78%, transparent);
+}
+
+/* ---- 时辰三选一 ---- */
+.pill {
+  pointer-events: auto;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 7px 12px;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background-color: transparent;
+  color: rgba(248, 238, 219, .66);
+  font-family: var(--font-cn);
+  font-size: clamp(12px, .9vw, 12.5px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: .14em;
+  white-space: nowrap;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color .28s ease, background-color .28s ease, border-color .28s ease, transform .28s ease;
+}
+
+/* 选中态的细金线（active / aria-checked 任一成立） */
+.pill::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 5px;
+  height: 1px;
+  pointer-events: none;
+  background-image: linear-gradient(90deg, rgba(216, 171, 98, .12), rgba(216, 171, 98, .90), rgba(216, 171, 98, .12));
+  opacity: 0;
+  transform: scaleX(.35);
+  transform-origin: center;
+  transition: opacity .30s ease, transform .35s ease;
+}
+
+.pill__dot {
+  display: block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid rgba(216, 171, 98, .64);
+  background-color: rgba(216, 171, 98, .12);
+  box-shadow: 0 0 0 0 rgba(216, 171, 98, 0);
+  transition: background-color .30s ease, border-color .30s ease, box-shadow .30s ease;
+}
+
+.pill:hover {
+  color: var(--paper);
+  background-color: rgba(216, 171, 98, .08);
+  border-color: rgba(216, 171, 98, .22);
+}
+
+.pill:active {
+  transform: scale(.97);
+}
+
+.pill:focus-visible {
+  outline: 1px solid rgba(216, 171, 98, .90);
+  outline-offset: 2px;
+  color: var(--paper);
+  background-color: rgba(216, 171, 98, .10);
+}
+
+.pill.is-active,
+.pill[aria-checked="true"] {
+  color: var(--paper);
+  background-color: rgba(216, 171, 98, .13);
+  border-color: rgba(216, 171, 98, .42);
+  box-shadow: inset 0 0 0 1px rgba(248, 238, 219, .04), 0 2px 12px rgba(216, 171, 98, .10);
+}
+
+.pill.is-active::after,
+.pill[aria-checked="true"]::after {
+  opacity: .90;
+  transform: scaleX(1);
+}
+
+.pill.is-active .pill__dot,
+.pill[aria-checked="true"] .pill__dot {
+  background-color: var(--gold);
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(216, 171, 98, .16), 0 0 8px rgba(216, 171, 98, .45);
+}
+
+/* ---- 动作按钮 ---- */
+.action {
+  pointer-events: auto;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 7px 10px;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background-color: transparent;
+  color: rgba(248, 238, 219, .72);
+  font-family: var(--font-cn);
+  font-size: clamp(11.5px, .85vw, 12px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: .10em;
+  white-space: nowrap;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color .28s ease, background-color .28s ease, border-color .28s ease, transform .28s ease;
+}
+
+.action svg {
+  display: block;
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: inherit;
+  opacity: .82;
+  transition: opacity .28s ease;
+}
+
+.action:hover {
+  color: var(--paper);
+  background-color: rgba(216, 171, 98, .07);
+  border-color: rgba(216, 171, 98, .24);
+}
+
+.action:hover svg {
+  opacity: 1;
+}
+
+.action:active {
+  transform: scale(.97);
+}
+
+.action:focus-visible {
+  outline: 1px solid rgba(216, 171, 98, .90);
+  outline-offset: 2px;
+  color: var(--paper);
+  background-color: rgba(216, 171, 98, .10);
+}
+
+/* 次要动作降低对比，不改可点击性 */
+.action--quiet {
+  color: rgba(248, 238, 219, .55);
+}
+
+.action--quiet:hover {
+  color: rgba(248, 238, 219, .86);
+}
+
+/* ----------------------------------------------------------------------------
+   9. Gesture hint — 底部低对比小字
+   ---------------------------------------------------------------------------- */
+.gesture-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--safe-bottom) + var(--hint-bottom));
+  z-index: 5;
+  transform: translateX(-50%);
+  margin: 0;
+  font-family: var(--font-cn);
+  font-size: clamp(9px, .70vw, 10px);
+  line-height: 1.3;
+  letter-spacing: .10em;
+  color: rgba(248, 238, 219, .48);
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 1px 7px rgba(0, 0, 0, .62);
+}
+
+.gesture-hint kbd {
+  display: inline-block;
+  margin: 0 1px;
+  padding: 2px 5px;
+  border: 1px solid rgba(216, 171, 98, .30);
+  border-radius: 2px;
+  background-color: rgba(216, 171, 98, .07);
+  color: rgba(216, 171, 98, .88);
+  font-family: var(--font-latin);
+  font-size: .95em;
+  line-height: 1;
+  letter-spacing: .08em;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .35);
+}
+
+/* ----------------------------------------------------------------------------
+   10. Exit chip — 平时隐藏，仅 body.is-immersed 时微弱出现
+   ---------------------------------------------------------------------------- */
+.exit-chip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--safe-bottom) + 26px);
+  z-index: 8;
+  transform: translateX(-50%) translateY(6px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 34px;
+  padding: 7px 17px;
+  margin: 0;
+  border: 1px solid rgba(216, 171, 98, .34);
+  border-radius: 999px;
+  background-color: rgba(8, 10, 13, .50);
+  background-image: linear-gradient(180deg, var(--dock-ink-1), var(--dock-ink-2));
+  color: rgba(248, 238, 219, .74);
+  font-family: var(--font-cn);
+  font-size: clamp(10px, .8vw, 11px);
+  line-height: 1;
+  letter-spacing: .12em;
+  white-space: nowrap;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(248, 238, 219, .05);
+  backdrop-filter: blur(6px) saturate(1.06);
+  -webkit-backdrop-filter: blur(6px) saturate(1.06);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .45s cubic-bezier(.22, .6, .24, 1), transform .45s cubic-bezier(.22, .6, .24, 1), visibility 0s linear .45s;
+}
+
+.exit-chip[hidden] {
+  display: none !important;
+}
+
+/* ?bare=1 — completely chrome-free backdrop, even the exit chip is removed. */
+body.is-bare .exit-chip {
+  display: none !important;
+}
+
+.exit-chip__dot {
+  display: block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(216, 171, 98, .14), 0 0 9px rgba(216, 171, 98, .40);
+  animation: sealPulse 3.6s ease-in-out infinite;
+}
+
+.exit-chip > i {
+  display: block;
+  flex: none;
+  width: 1px;
+  height: 10px;
+  font-style: normal;
+  background-image: linear-gradient(to bottom, transparent, rgba(216, 171, 98, .62) 20%, rgba(216, 171, 98, .62) 80%, transparent);
+}
+
+/* 静幕 / 按 Esc 返回界面 */
+.exit-chip > span:nth-of-type(2) {
+  color: rgba(248, 238, 219, .86);
+  letter-spacing: .18em;
+}
+
+.exit-chip > span:nth-of-type(3) {
+  color: rgba(248, 238, 219, .50);
+  font-size: .92em;
+  letter-spacing: .10em;
+}
+
+.exit-chip:hover {
+  color: var(--paper);
+  border-color: rgba(216, 171, 98, .58);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .38), 0 0 18px rgba(216, 171, 98, .10), inset 0 1px 0 rgba(248, 238, 219, .07);
+}
+
+.exit-chip:focus-visible {
+  outline: 1px solid rgba(216, 171, 98, .90);
+  outline-offset: 3px;
+  color: var(--paper);
+}
+
+@keyframes sealPulse {
+  0%,
+  100% {
+    opacity: .72;
+    box-shadow: 0 0 0 2px rgba(216, 171, 98, .12), 0 0 6px rgba(216, 171, 98, .22);
+  }
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 0 2px rgba(216, 171, 98, .24), 0 0 14px rgba(216, 171, 98, .55);
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   11. Loader — 默认可见；body.is-ready 时柔和淡出
+   ---------------------------------------------------------------------------- */
+.loader {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  pointer-events: none;
+  text-align: center;
+  transition: opacity .6s cubic-bezier(.22, .6, .24, 1), transform .6s cubic-bezier(.22, .6, .24, 1), visibility 0s linear 0s;
+}
+
+/* 中心一小团墨色，让印章与进度线浮在画面上，而不是铺一张不透明蒙版 */
+.loader::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(300px 230px at 50% 50%, var(--loader-ink) 0%, transparent 72%);
+  background-repeat: no-repeat;
+}
+
+.loader > * {
+  position: relative;
+  z-index: 1;
+}
+
+.loader__seal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(46px, 4vw, 52px);
+  height: clamp(46px, 4vw, 52px);
+  background-color: var(--cinnabar);
+  color: var(--paper);
+  font-family: var(--font-cn);
+  font-size: clamp(14px, 1.2vw, 16px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: .12em;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(248, 238, 219, .22), 0 12px 34px rgba(0, 0, 0, .40);
+}
+
+.loader__seal::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(248, 238, 219, .20);
+  border-radius: 1.5px;
+  pointer-events: none;
+}
+
+.loader__label {
+  font-family: var(--font-cn);
+  font-size: clamp(9px, .72vw, 10px);
+  line-height: 1;
+  letter-spacing: .34em;
+  color: rgba(248, 238, 219, .70);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .45);
+}
+
+.loader__bar {
+  position: relative;
+  width: clamp(104px, 11vw, 148px);
+  height: 1px;
+  overflow: hidden;
+  background-color: rgba(216, 171, 98, .22);
+}
+
+.loader__bar i {
+  display: block;
+  width: 42%;
+  height: 100%;
+  background-image: linear-gradient(90deg, transparent, rgba(216, 171, 98, .32) 15%, var(--gold) 50%, rgba(216, 171, 98, .32) 85%, transparent);
+  transform: translateX(-110%);
+  animation: loaderSweep 1.8s cubic-bezier(.45, .05, .55, .95) infinite;
+}
+
+@keyframes loaderSweep {
+  0% {
+    transform: translateX(-110%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(250%);
+    opacity: 0;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   12. WebGL fallback — 墨金静态提示（JS 移除 hidden 后生效）
+   ---------------------------------------------------------------------------- */
+.fallback {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: calc(var(--pad-top) + var(--safe-top) + 24px) var(--pad-x) calc(var(--safe-bottom) + 30px);
+  color: var(--paper);
+  background-color: var(--ink-deep);
+  background-image:
+    radial-gradient(70% 58% at 50% 45%, rgba(216, 171, 98, .10) 0%, transparent 70%),
+    radial-gradient(110% 110% at 50% 50%, #111316 0%, var(--ink-deep) 100%);
+  background-repeat: no-repeat;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.fallback[hidden] {
+  display: none !important;
+}
+
+.fallback:not([hidden]) {
+  display: flex;
+}
+
+.fallback::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--grain);
+  background-repeat: repeat;
+  background-size: var(--grain-size);
+  opacity: .16;
+  mix-blend-mode: soft-light;
+}
+
+/* 细金线边框 */
+.fallback::after {
+  content: "";
+  position: absolute;
+  inset: clamp(14px, 2vw, 26px);
+  z-index: 0;
+  border: 1px solid rgba(216, 171, 98, .26);
+  pointer-events: none;
+}
+
+.fallback > * {
+  position: relative;
+  z-index: 1;
+}
+
+.fallback__seal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(50px, 4.6vw, 60px);
+  height: clamp(50px, 4.6vw, 60px);
+  margin-bottom: clamp(22px, 3vh, 30px);
+  background-color: var(--cinnabar);
+  color: var(--paper);
+  font-family: var(--font-cn);
+  font-size: clamp(16px, 1.6vw, 22px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: .04em;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(248, 238, 219, .24), 0 16px 40px rgba(0, 0, 0, .35);
+}
+
+.fallback__seal::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(248, 238, 219, .20);
+  border-radius: 1.5px;
+  pointer-events: none;
+}
+
+.fallback p {
+  margin: 0;
+  max-width: 32em;
+  font-family: var(--font-cn);
+  font-size: clamp(13px, 1.05vw, 15px);
+  line-height: 2;
+  letter-spacing: .05em;
+  color: rgba(248, 238, 219, .74);
+  text-align: center;
+}
+
+.fallback p::before {
+  content: "";
+  display: block;
+  width: clamp(32px, 4vw, 44px);
+  height: 1px;
+  margin: 0 auto clamp(14px, 2vh, 20px);
+  background-image: linear-gradient(90deg, transparent, rgba(216, 171, 98, .80), transparent);
+}
+
+/* ----------------------------------------------------------------------------
+   13. Error note — 与 fallback 同源的墨金提示，移除 hidden 后显示
+   ---------------------------------------------------------------------------- */
+.error-note {
+  display: none;
+  position: absolute;
+  top: calc(var(--safe-top) + clamp(82px, 9.6vh, 104px));
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: fit-content;
+  max-width: min(440px, calc(100vw - 32px));
+  z-index: 45;
+  padding: 10px 18px 10px 30px;
+  border: 1px solid rgba(216, 171, 98, .32);
+  border-radius: 3px;
+  background-color: rgba(12, 14, 17, .86);
+  color: rgba(248, 238, 219, .82);
+  font-family: var(--font-cn);
+  font-size: clamp(11px, .85vw, 12.5px);
+  line-height: 1.6;
+  letter-spacing: .04em;
+  text-align: left;
+  overflow-wrap: anywhere;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(248, 238, 219, .06);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.error-note[hidden] {
+  display: none !important;
+}
+
+#errorNote:not([hidden]) {
+  display: block;
+}
+
+/* 朱砂小点作提示 */
+.error-note::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background-color: var(--cinnabar);
+  box-shadow: 0 0 0 2px rgba(216, 171, 98, .20);
+  pointer-events: none;
+}
+
+/* ----------------------------------------------------------------------------
+   14. Noscript — JS 被禁用时的墨金全屏提示
+   ---------------------------------------------------------------------------- */
+.noscript {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 2.4vh, 24px);
+  padding: calc(var(--safe-top) + 28px) var(--pad-x) calc(var(--safe-bottom) + 28px);
+  text-align: center;
+  color: var(--paper);
+  background-color: var(--ink-deep);
+  background-image:
+    radial-gradient(70% 58% at 50% 45%, rgba(216, 171, 98, .10) 0%, transparent 70%),
+    radial-gradient(110% 110% at 50% 50%, #111316 0%, var(--ink-deep) 100%);
+  background-repeat: no-repeat;
+}
+
+.noscript > * {
+  position: relative;
+  z-index: 1;
+}
+
+.noscript::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--grain);
+  background-repeat: repeat;
+  background-size: var(--grain-size);
+  opacity: .16;
+  mix-blend-mode: soft-light;
+}
+
+.noscript::after {
+  content: "";
+  position: absolute;
+  inset: clamp(14px, 2vw, 26px);
+  z-index: 0;
+  border: 1px solid rgba(216, 171, 98, .26);
+  pointer-events: none;
+}
+
+.noscript strong {
+  display: block;
+  margin: 0;
+  font-family: var(--font-cn);
+  font-size: clamp(24px, 3vw, 38px);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: .28em;
+  color: var(--paper);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, .35);
+}
+
+.noscript p {
+  margin: 0;
+  max-width: 30em;
+  font-family: var(--font-cn);
+  font-size: clamp(12px, 1vw, 14px);
+  line-height: 1.9;
+  letter-spacing: .05em;
+  color: rgba(248, 238, 219, .72);
+}
+
+.noscript p::before {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 1px;
+  margin: 0 auto clamp(14px, 2vh, 18px);
+  background-image: linear-gradient(90deg, transparent, rgba(216, 171, 98, .80), transparent);
+}
+
+/* ----------------------------------------------------------------------------
+   15. State: ready / immersed
+   ---------------------------------------------------------------------------- */
+/* 加载完成：印章与金线柔和退场；若 JS 很快完成，过渡仍保留仪式感 */
+body.is-ready .loader {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(7px);
+  transition: opacity .6s cubic-bezier(.25, .6, .2, 1), transform .6s cubic-bezier(.25, .6, .2, 1), visibility 0s linear .6s;
+}
+
+/* 静幕：全部 chrome 淡出（含 atmosphere 叠层与 loader），只留 exit-chip。
+   stage::after 的径向暗角与暗角渐晕继续保留，画面成为纯背景。 */
+body.is-immersed .chrome {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .5s cubic-bezier(.4, 0, .2, 1), visibility 0s linear .5s;
+}
+
+/* 正在淡出的按钮立即停止接收点击，避免静幕过程中误触 */
+body.is-immersed .pill,
+body.is-immersed .action {
+  pointer-events: none;
+}
+
+body.is-immersed .exit-chip {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+  transition: opacity .6s cubic-bezier(.22, .6, .24, 1), transform .6s cubic-bezier(.22, .6, .24, 1), visibility 0s linear 0s;
+}
+
+/* 静幕中的细微鼠标提示：一枚极小的鎏金圆环（不支持 SVG 光标时回退 grab） */
+body.is-immersed .scene {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='5.2' fill='none' stroke='%23d8ab62' stroke-width='1'/%3E%3Ccircle cx='12' cy='12' r='1.2' fill='%23d8ab62'/%3E%3C/svg%3E") 12 12, grab;
+}
+
+/* ----------------------------------------------------------------------------
+   16. Responsive layout
+   ---------------------------------------------------------------------------- */
+/* 平板及以下：左侧竖排侧注让位给标题 */
+@media (max-width: 820px) {
+  .margin-note {
+    display: none;
+  }
+}
+
+/* 手机 / 窄屏：紧凑页眉 + 两行 dock + 左下 hero */
+@media (max-width: 720px) {
+  .topbar {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .topbar::after {
+    display: none;
+  }
+
+  .brand {
+    gap: 10px;
+  }
+
+  .brand__seal {
+    width: 30px;
+    height: 30px;
+    font-size: 13px;
+  }
+
+  .brand__seal::after {
+    inset: 3px;
+  }
+
+  .brand__word {
+    gap: 2px;
+  }
+
+  .brand__word strong {
+    font-size: 15px;
+    letter-spacing: .20em;
+  }
+
+  .brand__word small {
+    font-size: 7px;
+    letter-spacing: .16em;
+  }
+
+  /* 右侧元信息收成贴右的细小竖列 */
+  .topmeta {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    margin-top: 5px;
+    font-size: 8px;
+    letter-spacing: .08em;
+    line-height: 1.25;
+  }
+
+  .topmeta__dot {
+    display: none;
+  }
+
+  /* Hero：保持底部左侧，并上移避开双行 dock */
+  .hero {
+    bottom: calc(var(--safe-bottom) + clamp(162px, 19.5vh, 200px));
+    width: calc(100vw - var(--pad-x) - var(--pad-x));
+    gap: clamp(10px, 2vw, 16px);
+  }
+
+  .hero__seal {
+    width: clamp(26px, 4vw, 34px);
+    padding: 10px 0;
+    font-size: clamp(9px, 1.2vw, 11px);
+  }
+
+  .hero__copy {
+    gap: 7px;
+  }
+
+  .hero__eyebrow {
+    gap: 8px;
+    font-size: clamp(8px, 1.2vw, 10px);
+    letter-spacing: .10em;
+  }
+
+  .hero__eyebrow > span:first-child {
+    letter-spacing: .24em;
+  }
+
+  .hero__hairline {
+    width: clamp(18px, 2.4vw, 28px);
+  }
+
+  .hero__title {
+    font-size: clamp(58px, 16.5vw, 84px);
+    letter-spacing: .05em;
+  }
+
+  .hero__sub {
+    font-size: clamp(12.5px, 1.6vw, 14.5px);
+    line-height: 1.75;
+    letter-spacing: .03em;
+  }
+
+  .hero__meta {
+    font-size: clamp(8px, 1.2vw, 10px);
+    letter-spacing: .18em;
+    column-gap: 6px;
+    row-gap: 5px;
+  }
+
+  .hero__meta li + li::before {
+    height: 7px;
+    margin-right: 6px;
+  }
+
+  /* Dock：窄屏折叠为两行（上：时辰 / 下：动作），胶囊圆角收小 */
+  .dock {
+    width: min(calc(100vw - 28px), 500px);
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 4px;
+    column-gap: 10px;
+    padding: 8px 10px;
+    border-radius: 22px;
+    backdrop-filter: blur(8px) saturate(1.06);
+    -webkit-backdrop-filter: blur(8px) saturate(1.06);
+  }
+
+  .dock__rule {
+    display: none;
+  }
+
+  .dock__group {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    row-gap: 4px;
+  }
+
+  .dock__group--actions {
+    gap: 3px;
+  }
+
+  .dock__label {
+    font-size: 9.5px;
+    letter-spacing: .22em;
+  }
+
+  .pill {
+    min-height: 40px;
+    padding: 6px 8px;
+    gap: 5px;
+    font-size: 12px;
+    letter-spacing: .10em;
+  }
+
+  .pill__dot {
+    width: 6px;
+    height: 6px;
+  }
+
+  .pill::after {
+    left: 10px;
+    right: 10px;
+    bottom: 5px;
+  }
+
+  .action {
+    min-height: 40px;
+    padding: 6px 7px;
+    gap: 5px;
+    font-size: 11px;
+    letter-spacing: .08em;
+  }
+
+  .action svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .gesture-hint {
+    font-size: 8.5px;
+    letter-spacing: .05em;
+  }
+}
+
+/* 极窄屏（<380px）：收掉最次要的一条顶栏元信息，避免挤压品牌 */
+@media (max-width: 380px) {
+  .brand {
+    gap: 8px;
+  }
+
+  .brand__word small {
+    font-size: 6.5px;
+    letter-spacing: .12em;
+  }
+
+  .topmeta__item:nth-last-of-type(1) {
+    display: none;
+  }
+}
+
+/* 低高度桌面 / 横屏手机：缩短 hero、隐藏次要提示，保证 dock 与 hero 不碰面 */
+@media (max-height: 560px) and (min-width: 721px) {
+  .margin-note,
+  .gesture-hint,
+  .topbar::after {
+    display: none;
+  }
+
+  .hero {
+    bottom: calc(var(--safe-bottom) + clamp(132px, 26vh, 160px));
+  }
+
+  .hero__copy {
+    gap: 6px;
+  }
+
+  .hero__title {
+    font-size: clamp(56px, 7vw, 84px);
+  }
+
+  .hero__sub {
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .dock {
+    padding: 8px 12px 8px 18px;
+  }
+
+  .pill,
+  .action {
+    min-height: 30px;
+    padding: 5px 10px;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   17. Reduced motion
+   ---------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .001s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001s !important;
+    transition-delay: 0s !important;
+  }
+
+  .loader__bar i {
+    animation: none;
+    transform: none;
+    width: 100%;
+    opacity: .60;
+    background-image: linear-gradient(90deg, rgba(216, 171, 98, .12), rgba(216, 171, 98, .75), rgba(216, 171, 98, .12));
+  }
+
+  .exit-chip__dot {
+    animation: none;
+    opacity: .85;
+    box-shadow: 0 0 0 2px rgba(216, 171, 98, .18), 0 0 10px rgba(216, 171, 98, .38);
+  }
+
+  .pill:active,
+  .action:active {
+    transform: none;
+  }
+}
