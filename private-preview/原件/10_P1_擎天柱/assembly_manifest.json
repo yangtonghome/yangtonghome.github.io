@@ -1,0 +1,5074 @@
+{
+  "title": "擎天柱·余烬信号 / EMBER SIGNAL",
+  "blender_version": "4.5.4 LTS",
+  "generated_at_local": "2026-12-20 12:35:08",
+  "spec": {
+    "fps": 24,
+    "frames": 1152,
+    "duration_s": 48.0,
+    "resolution": [
+      1280,
+      536
+    ],
+    "aspect": 2.3881
+  },
+  "assembly_count": 49,
+  "unique_assembly_ids": 49,
+  "counts": {
+    "objects": 669,
+    "mesh_objects": 550,
+    "hero_mesh_children": 439,
+    "actions": 81,
+    "materials": 44,
+    "triangles_total": 225292
+  },
+  "shared_geometry_policy": "One fixed set of hero mesh datablocks is referenced by all 49 rigid roots in truck, intermediate and robot states; only root location/rotation_euler animate; no scale/hide/swap channels.",
+  "input_boundary": "No reference-image files were present in this session; the eight task anchors were provided only as text. Geometry/dimensions, internal links, joint axes, clearance paths, stowage mapping = inferred/guess; reveal choreography, camera, title, SFX/music = designed. No existing Optimus implementation or downloaded 3D model was read or used.",
+  "reference_anchors": [
+    "Paramount 006s truck front (stated)",
+    "Paramount 018s chest-window transformation (stated)",
+    "Paramount 029s head/chest (stated)",
+    "Paramount 048s abdomen (stated)",
+    "Paramount 102s truck side (stated)",
+    "Paramount 123s near-full body (stated)",
+    "ILM 080s shoulder material (stated)",
+    "ILM 088s head material (stated)"
+  ],
+  "rigid_assembly_roots": [
+    {
+      "assembly_id": "ASM-01",
+      "assembly_name": "ASM_01_CabShell_Red",
+      "root_object": "ASM_01_CabShell_Red",
+      "parent_joint": "JNT_Torso",
+      "parent_joint_path": "JNT_Torso -> JNT_RigRoot",
+      "system": "驾驶室/车壳（红）",
+      "reference_basis": "task_text_anchor+inferred_geometry",
+      "reference_anchor": "Paramount 006s/102s stated anchor: red cab, blue sleeper, long-hood tractor; dimensions inferred",
+      "phase_window": "cab_lift 13.20-18.40",
+      "mesh_children": [
+        {
+          "name": "Cab_DoorSeams",
+          "mesh": "MESH_Cab_DoorSeams",
+          "material": "MAT_CharredJoint",
+          "verts": 48,
+          "polys": 52
+        },
+        {
+          "name": "Cab_FrontBrowChrome",
+          "mesh": "MESH_Cab_FrontBrowChrome",
+          "material": "MAT_Chrome",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Cab_MainShell",
+          "mesh": "MESH_Cab_MainShell",
+          "material": "MAT_Paint_Red_Flame",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Cab_RearVentSlats",
+          "mesh": "MESH_Cab_RearVentSlats",
+          "material": "MAT_DarkSkeleton",
+          "verts": 96,
+          "polys": 90
+        },
+        {
+          "name": "Cab_RoofFairing",
+          "mesh": "MESH_Cab_RoofFairing",
+          "material": "MAT_Paint_Red_Flame_B",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Cab_SideSillsHandles",
+          "mesh": "MESH_Cab_SideSillsHandles",
+          "material": "MAT_Chrome",
+          "verts": 128,
+          "polys": 120
+        },
+        {
+          "name": "Cab_SideWindowChromeFrames",
+          "mesh": "MESH_Cab_SideWindowChromeFrames",
+          "material": "MAT_Chrome",
+          "verts": 256,
+          "polys": 240
+        },
+        {
+          "name": "Cab_SideWindow_L",
+          "mesh": "MESH_Cab_SideWindow_L",
+          "material": "MAT_GlassCabSide",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Cab_SideWindow_R",
+          "mesh": "MESH_Cab_SideWindow_R",
+          "material": "MAT_GlassCabSide",
+          "verts": 32,
+          "polys": 30
+        }
+      ],
+      "material_zones": [
+        "MAT_CharredJoint",
+        "MAT_Chrome",
+        "MAT_DarkSkeleton",
+        "MAT_GlassCabSide",
+        "MAT_Paint_Red_Flame",
+        "MAT_Paint_Red_Flame_B"
+      ],
+      "mesh_child_count": 9,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-02",
+      "assembly_name": "ASM_02_Sleeper_Blue",
+      "root_object": "ASM_02_Sleeper_Blue",
+      "parent_joint": "JNT_BackYoke",
+      "parent_joint_path": "JNT_BackYoke -> JNT_Backbone -> JNT_Torso -> JNT_RigRoot",
+      "system": "蓝卧铺→后背/肩桥蓝甲",
+      "reference_basis": "task_text_anchor+inferred_geometry",
+      "reference_anchor": "Paramount 102s stated anchor: blue sleeper with blue/orange flames; rear-cape dual use inferred",
+      "phase_window": "cab_lift 13.20-18.40; back slide to 19.60",
+      "mesh_children": [
+        {
+          "name": "Sleeper_ChromeSideTrims",
+          "mesh": "MESH_Sleeper_ChromeSideTrims",
+          "material": "MAT_Chrome",
+          "verts": 192,
+          "polys": 180
+        },
+        {
+          "name": "Sleeper_MainShell",
+          "mesh": "MESH_Sleeper_MainShell",
+          "material": "MAT_Paint_Blue_Flame",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Sleeper_RoofFairing",
+          "mesh": "MESH_Sleeper_RoofFairing",
+          "material": "MAT_Paint_Blue_Flame_B",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Sleeper_SideRibs",
+          "mesh": "MESH_Sleeper_SideRibs",
+          "material": "MAT_DarkSkeleton",
+          "verts": 192,
+          "polys": 180
+        }
+      ],
+      "material_zones": [
+        "MAT_Chrome",
+        "MAT_DarkSkeleton",
+        "MAT_Paint_Blue_Flame",
+        "MAT_Paint_Blue_Flame_B"
+      ],
+      "mesh_child_count": 4,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-03",
+      "assembly_name": "ASM_03_EngineHood",
+      "root_object": "ASM_03_EngineHood",
+      "parent_joint": "JNT_Abdomen",
+      "parent_joint_path": "JNT_Abdomen -> JNT_Chest -> JNT_Torso -> JNT_RigRoot",
+      "system": "引擎盖→胸腹外甲",
+      "reference_basis": "task_text_anchor+inferred_geometry",
+      "reference_anchor": "Paramount 006s stated long hood; split twin-lobe abdomen armor inferred",
+      "phase_window": "hood_armor 14.20-18.40 (ride cab front)",
+      "mesh_children": [
+        {
+          "name": "Hood_FrontChromeLips",
+          "mesh": "MESH_Hood_FrontChromeLips",
+          "material": "MAT_Chrome",
+          "verts": 64,
+          "polys": 60
+        },
+        {
+          "name": "Hood_InnerChromeRunners",
+          "mesh": "MESH_Hood_InnerChromeRunners",
+          "material": "MAT_Chrome",
+          "verts": 64,
+          "polys": 60
+        },
+        {
+          "name": "Hood_Lobe_L",
+          "mesh": "MESH_Hood_Lobe_L",
+          "material": "MAT_Paint_Red_Flame",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Hood_Lobe_R",
+          "mesh": "MESH_Hood_Lobe_R",
+          "material": "MAT_Paint_Red_Flame_B",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Hood_OuterChromeRails",
+          "mesh": "MESH_Hood_OuterChromeRails",
+          "material": "MAT_Chrome",
+          "verts": 64,
+          "polys": 60
+        },
+        {
+          "name": "Hood_OuterVentSlats",
+          "mesh": "MESH_Hood_OuterVentSlats",
+          "material": "MAT_DarkSkeleton",
+          "verts": 192,
+          "polys": 180
+        },
+        {
+          "name": "Hood_WearScratches",
+          "mesh": "MESH_Hood_WearScratches",
+          "material": "MAT_BrushedAluminum",
+          "verts": 24,
+          "polys": 18
+        }
+      ],
+      "material_zones": [
+        "MAT_BrushedAluminum",
+        "MAT_Chrome",
+        "MAT_DarkSkeleton",
+        "MAT_Paint_Red_Flame",
+        "MAT_Paint_Red_Flame_B"
+      ],
+      "mesh_child_count": 7,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-04",
+      "assembly_name": "ASM_04_ChromeGrille",
+      "root_object": "ASM_04_ChromeGrille",
+      "parent_joint": "JNT_Abdomen",
+      "parent_joint_path": "JNT_Abdomen -> JNT_Chest -> JNT_Torso -> JNT_RigRoot",
+      "system": "格栅→胸腹镀铬肋栅",
+      "reference_basis": "task_text_anchor+inferred_geometry",
+      "reference_anchor": "Paramount 006s stated chrome vertical-bar grille; laminated sternum-vent dual use inferred",
+      "phase_window": "grille 14.60-18.40 (ride cab front)",
+      "mesh_children": [
+        {
+          "name": "Grille_CenterBadge",
+          "mesh": "MESH_Grille_CenterBadge",
+          "material": "MAT_Chrome",
+          "verts": 224,
+          "polys": 210
+        },
+        {
+          "name": "Grille_ChromeFrame",
+          "mesh": "MESH_Grille_ChromeFrame",
+          "material": "MAT_Chrome",
+          "verts": 128,
+          "polys": 120
+        },
+        {
+          "name": "Grille_ChromeLattice",
+          "mesh": "MESH_Grille_ChromeLattice",
+          "material": "MAT_Chrome",
+          "verts": 352,
+          "polys": 330
+        },
+        {
+          "name": "Grille_CornerRivets",
+          "mesh": "MESH_Grille_CornerRivets",
+          "material": "MAT_Chrome",
+          "verts": 896,
+          "polys": 840
+        },
+        {
+          "name": "Grille_DarkDepthBars",
+          "mesh": "MESH_Grille_DarkDepthBars",
+          "material": "MAT_DarkSkeleton",
+          "verts": 256,
+          "polys": 240
+        },
+        {
+          "name": "Grille_HeadWearPatch",
+          "mesh": "MESH_Grille_HeadWearPatch",
+          "material": "MAT_MachinedSteel",
+          "verts": 32,
+          "polys": 30
+        }
+      ],
+      "material_zones": [
+        "MAT_Chrome",
+        "MAT_DarkSkeleton",
+        "MAT_MachinedSteel"
+      ],
+      "mesh_child_count": 6,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-05",
+      "assembly_name": "ASM_05_FrontBumper",
+      "root_object": "ASM_05_FrontBumper",
+      "parent_joint": "JNT_Hip",
+      "parent_joint_path": "JNT_Hip -> JNT_RigRoot",
+      "system": "保险杠→髋前镀铬护杠",
+      "reference_basis": "inferred_dual_use+designed_motion",
+      "reference_anchor": "Bumper geometry from task list; robot waist-guard role is designed/inferred",
+      "phase_window": "bumper 16.20-20.20",
+      "mesh_children": [
+        {
+          "name": "Bumper_ChromeBar",
+          "mesh": "MESH_Bumper_ChromeBar",
+          "material": "MAT_Chrome",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Bumper_ChromeBolts",
+          "mesh": "MESH_Bumper_ChromeBolts",
+          "material": "MAT_Chrome",
+          "verts": 2240,
+          "polys": 2100
+        },
+        {
+          "name": "Bumper_LowerSteelSkid",
+          "mesh": "MESH_Bumper_LowerSteelSkid",
+          "material": "MAT_MachinedSteel",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Bumper_RubberImpactStrips",
+          "mesh": "MESH_Bumper_RubberImpactStrips",
+          "material": "MAT_Rubber",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Bumper_SideOverriders",
+          "mesh": "MESH_Bumper_SideOverriders",
+          "material": "MAT_Chrome",
+          "verts": 64,
+          "polys": 60
+        }
+      ],
+      "material_zones": [
+        "MAT_Chrome",
+        "MAT_MachinedSteel",
+        "MAT_Rubber"
+      ],
+      "mesh_child_count": 5,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-06",
+      "assembly_name": "ASM_06_Windshield_L_ChestWindow",
+      "root_object": "ASM_06_Windshield_L_ChestWindow",
+      "parent_joint": "JNT_Chest",
+      "parent_joint_path": "JNT_Chest -> JNT_Torso -> JNT_RigRoot",
+      "system": "左挡风玻璃→左倾分体胸窗",
+      "reference_basis": "task_text_anchor+inferred_joint_axes",
+      "reference_anchor": "Paramount 018s stated windshield-to-chest-window fold; hinge axis, over-swirl and slanted seat inferred/designed",
+      "phase_window": "window_open 12.00-13.20; chest ride 13.20-18.40",
+      "mesh_children": [
+        {
+          "name": "Win_L_ChromeGasket",
+          "mesh": "MESH_Win_L_ChromeGasket",
+          "material": "MAT_Chrome",
+          "verts": 128,
+          "polys": 120
+        },
+        {
+          "name": "Win_L_ChromeHingePins",
+          "mesh": "MESH_Win_L_ChromeHingePins",
+          "material": "MAT_Chrome",
+          "verts": 448,
+          "polys": 420
+        },
+        {
+          "name": "Win_L_CornerRivets",
+          "mesh": "MESH_Win_L_CornerRivets",
+          "material": "MAT_Chrome",
+          "verts": 192,
+          "polys": 176
+        },
+        {
+          "name": "Win_L_DarkGlass",
+          "mesh": "MESH_Win_L_DarkGlass",
+          "material": "MAT_GlassDark",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Win_L_FlameFrame",
+          "mesh": "MESH_Win_L_FlameFrame",
+          "material": "MAT_Paint_Blue_Flame",
+          "verts": 128,
+          "polys": 120
+        },
+        {
+          "name": "Win_L_GlassWiperRail",
+          "mesh": "MESH_Win_L_GlassWiperRail",
+          "material": "MAT_MachinedSteel",
+          "verts": 32,
+          "polys": 30
+        }
+      ],
+      "material_zones": [
+        "MAT_Chrome",
+        "MAT_GlassDark",
+        "MAT_MachinedSteel",
+        "MAT_Paint_Blue_Flame"
+      ],
+      "mesh_child_count": 6,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-07",
+      "assembly_name": "ASM_07_Windshield_R_ChestWindow",
+      "root_object": "ASM_07_Windshield_R_ChestWindow",
+      "parent_joint": "JNT_Chest",
+      "parent_joint_path": "JNT_Chest -> JNT_Torso -> JNT_RigRoot",
+      "system": "右挡风玻璃→右倾分体胸窗",
+      "reference_basis": "task_text_anchor+inferred_joint_axes",
+      "reference_anchor": "Paramount 018s stated windshield-to-chest-window fold; hinge axis, over-swirl and slanted seat inferred/designed",
+      "phase_window": "window_open 12.00-13.20; chest ride 13.20-18.40",
+      "mesh_children": [
+        {
+          "name": "Win_R_ChromeGasket",
+          "mesh": "MESH_Win_R_ChromeGasket",
+          "material": "MAT_Chrome",
+          "verts": 128,
+          "polys": 120
+        },
+        {
+          "name": "Win_R_ChromeHingePins",
+          "mesh": "MESH_Win_R_ChromeHingePins",
+          "material": "MAT_Chrome",
+          "verts": 448,
+          "polys": 420
+        },
+        {
+          "name": "Win_R_CornerRivets",
+          "mesh": "MESH_Win_R_CornerRivets",
+          "material": "MAT_Chrome",
+          "verts": 192,
+          "polys": 176
+        },
+        {
+          "name": "Win_R_DarkGlass",
+          "mesh": "MESH_Win_R_DarkGlass",
+          "material": "MAT_GlassDark",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Win_R_FlameFrame",
+          "mesh": "MESH_Win_R_FlameFrame",
+          "material": "MAT_Paint_Blue_Flame_B",
+          "verts": 128,
+          "polys": 120
+        },
+        {
+          "name": "Win_R_GlassWiperRail",
+          "mesh": "MESH_Win_R_GlassWiperRail",
+          "material": "MAT_MachinedSteel",
+          "verts": 32,
+          "polys": 30
+        }
+      ],
+      "material_zones": [
+        "MAT_Chrome",
+        "MAT_GlassDark",
+        "MAT_MachinedSteel",
+        "MAT_Paint_Blue_Flame_B"
+      ],
+      "mesh_child_count": 6,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-08",
+      "assembly_name": "ASM_08_ChassisFrame",
+      "root_object": "ASM_08_ChassisFrame",
+      "parent_joint": "JNT_Backbone",
+      "parent_joint_path": "JNT_Backbone -> JNT_Torso -> JNT_RigRoot",
+      "system": "车架纵梁→后脊桁架",
+      "reference_basis": "inferred_dual_use+designed_motion",
+      "reference_anchor": "Chassis frame from task list; vertical spine-ladder role inferred",
+      "phase_window": "frame hold 13.90-18.40; back+tilt 18.40-21.15; slot+rise 21.15-22.45",
+      "mesh_children": [
+        {
+          "name": "Chassis_CopperConduit",
+          "mesh": "MESH_Chassis_CopperConduit",
+          "material": "MAT_Copper",
+          "verts": 280,
+          "polys": 262
+        },
+        {
+          "name": "Chassis_Crossmembers",
+          "mesh": "MESH_Chassis_Crossmembers",
+          "material": "MAT_DarkSkeleton",
+          "verts": 128,
+          "polys": 120
+        },
+        {
+          "name": "Chassis_EndCaps",
+          "mesh": "MESH_Chassis_EndCaps",
+          "material": "MAT_MachinedSteel",
+          "verts": 64,
+          "polys": 60
+        },
+        {
+          "name": "Chassis_HydraulicClamps",
+          "mesh": "MESH_Chassis_HydraulicClamps",
+          "material": "MAT_CharredJoint",
+          "verts": 128,
+          "polys": 120
+        },
+        {
+          "name": "Chassis_RailBolts",
+          "mesh": "MESH_Chassis_RailBolts",
+          "material": "MAT_Copper",
+          "verts": 576,
+          "polys": 528
+        },
+        {
+          "name": "Chassis_TwinRails",
+          "mesh": "MESH_Chassis_TwinRails",
+          "material": "MAT_MachinedSteel",
+          "verts": 64,
+          "polys": 60
+        }
+      ],
+      "material_zones": [
+        "MAT_CharredJoint",
+        "MAT_Copper",
+        "MAT_DarkSkeleton",
+        "MAT_MachinedSteel"
+      ],
+      "mesh_child_count": 6,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-09",
+      "assembly_name": "ASM_09_RearChassisArmor",
+      "root_object": "ASM_09_RearChassisArmor",
+      "parent_joint": "JNT_Backbone",
+      "parent_joint_path": "JNT_Backbone -> JNT_Torso -> JNT_RigRoot",
+      "system": "车尾后车架护板→后脊蓝甲",
+      "reference_basis": "inferred_dual_use+designed_motion",
+      "reference_anchor": "Rear chassis/tail armor from task list; vertical back-plate role inferred",
+      "phase_window": "rear_plate 15.80-19.40",
+      "mesh_children": [
+        {
+          "name": "RearArmor_BackClamps",
+          "mesh": "MESH_RearArmor_BackClamps",
+          "material": "MAT_DarkSkeleton",
+          "verts": 64,
+          "polys": 60
+        },
+        {
+          "name": "RearArmor_BackFins",
+          "mesh": "MESH_RearArmor_BackFins",
+          "material": "MAT_Chrome",
+          "verts": 96,
+          "polys": 90
+        },
+        {
+          "name": "RearArmor_CopperKnot",
+          "mesh": "MESH_RearArmor_CopperKnot",
+          "material": "MAT_Copper",
+          "verts": 252,
+          "polys": 236
+        },
+        {
+          "name": "RearArmor_CornerBlocks",
+          "mesh": "MESH_RearArmor_CornerBlocks",
+          "material": "MAT_CharredJoint",
+          "verts": 128,
+          "polys": 120
+        },
+        {
+          "name": "RearArmor_MainPlate",
+          "mesh": "MESH_RearArmor_MainPlate",
+          "material": "MAT_Paint_Blue_Flame_B",
+          "verts": 48,
+          "polys": 50
+        }
+      ],
+      "material_zones": [
+        "MAT_CharredJoint",
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_DarkSkeleton",
+        "MAT_Paint_Blue_Flame_B"
+      ],
+      "mesh_child_count": 5,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-10",
+      "assembly_name": "ASM_10_FrontAxle",
+      "root_object": "ASM_10_FrontAxle",
+      "parent_joint": "JNT_Hip",
+      "parent_joint_path": "JNT_Hip -> JNT_RigRoot",
+      "system": "前桥→髋部横梁（关节桥）",
+      "reference_basis": "inferred_dual_use+designed_motion",
+      "reference_anchor": "Front axle under-rig geometry; hip-gantry role, knuckle/boss dimensions inferred; hub cups contact front wheels at truck pose by design",
+      "phase_window": "axle_unlock/outboard 9.35-11.45; rearward 16.40-18.60; high return 21.60-23.10",
+      "mesh_children": [
+        {
+          "name": "Axle_Beam",
+          "mesh": "MESH_Axle_Beam",
+          "material": "MAT_MachinedSteel",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Axle_CopperGuardRing",
+          "mesh": "MESH_Axle_CopperGuardRing",
+          "material": "MAT_GoldBrass",
+          "verts": 360,
+          "polys": 360
+        },
+        {
+          "name": "Axle_DifferentialCore",
+          "mesh": "MESH_Axle_DifferentialCore",
+          "material": "MAT_Copper",
+          "verts": 314,
+          "polys": 336
+        },
+        {
+          "name": "Axle_HipBosses",
+          "mesh": "MESH_Axle_HipBosses",
+          "material": "MAT_Chrome",
+          "verts": 448,
+          "polys": 420
+        },
+        {
+          "name": "Axle_HydraulicPlumbing",
+          "mesh": "MESH_Axle_HydraulicPlumbing",
+          "material": "MAT_Copper",
+          "verts": 64,
+          "polys": 60
+        },
+        {
+          "name": "Axle_KnuckleBolts_L",
+          "mesh": "MESH_Axle_KnuckleBolts_L",
+          "material": "MAT_Copper",
+          "verts": 288,
+          "polys": 304
+        },
+        {
+          "name": "Axle_KnuckleBolts_R",
+          "mesh": "MESH_Axle_KnuckleBolts_R",
+          "material": "MAT_Copper",
+          "verts": 288,
+          "polys": 304
+        },
+        {
+          "name": "Axle_KnuckleHubs",
+          "mesh": "MESH_Axle_KnuckleHubs",
+          "material": "MAT_BrushedAluminum",
+          "verts": 448,
+          "polys": 420
+        },
+        {
+          "name": "Axle_OuterHubCaps",
+          "mesh": "MESH_Axle_OuterHubCaps",
+          "material": "MAT_Chrome",
+          "verts": 448,
+          "polys": 420
+        }
+      ],
+      "material_zones": [
+        "MAT_BrushedAluminum",
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_GoldBrass",
+        "MAT_MachinedSteel"
+      ],
+      "mesh_child_count": 9,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-11",
+      "assembly_name": "ASM_11_FrontWheel_L",
+      "root_object": "ASM_11_FrontWheel_L",
+      "parent_joint": "JNT_Ankle_L",
+      "parent_joint_path": "JNT_Ankle_L -> JNT_Shin_L -> JNT_Knee_L -> JNT_Hip_L -> JNT_Hip -> JNT_RigRoot",
+      "system": "前轮L→左踝侧轮毂/足轮",
+      "reference_basis": "inferred_dual_use+designed_motion",
+      "reference_anchor": "Front wheel 1 from task list; ankle-side foot wheel role inferred; tread/rim/hub generated",
+      "phase_window": "unlock 9.35-10.80; truck hold to 20.80; ankle seat 20.80-22.55",
+      "mesh_children": [
+        {
+          "name": "Whl_FW_L_AxleStub",
+          "mesh": "MESH_Whl_FW_L_AxleStub",
+          "material": "MAT_MachinedSteel",
+          "verts": 280,
+          "polys": 262
+        },
+        {
+          "name": "Whl_FW_L_BrakeDisc",
+          "mesh": "MESH_Whl_FW_L_BrakeDisc",
+          "material": "MAT_DarkSkeleton",
+          "verts": 392,
+          "polys": 366
+        },
+        {
+          "name": "Whl_FW_L_Caliper",
+          "mesh": "MESH_Whl_FW_L_Caliper",
+          "material": "MAT_Copper",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Whl_FW_L_HubBolts",
+          "mesh": "MESH_Whl_FW_L_HubBolts",
+          "material": "MAT_Chrome",
+          "verts": 288,
+          "polys": 304
+        },
+        {
+          "name": "Whl_FW_L_OuterHubCap",
+          "mesh": "MESH_Whl_FW_L_OuterHubCap",
+          "material": "MAT_Chrome",
+          "verts": 336,
+          "polys": 314
+        },
+        {
+          "name": "Whl_FW_L_RimBarrel",
+          "mesh": "MESH_Whl_FW_L_RimBarrel",
+          "material": "MAT_BrushedAluminum",
+          "verts": 352,
+          "polys": 352
+        },
+        {
+          "name": "Whl_FW_L_RimSpokes",
+          "mesh": "MESH_Whl_FW_L_RimSpokes",
+          "material": "MAT_BrushedAluminum",
+          "verts": 320,
+          "polys": 300
+        },
+        {
+          "name": "Whl_FW_L_TireShell",
+          "mesh": "MESH_Whl_FW_L_TireShell",
+          "material": "MAT_Rubber",
+          "verts": 672,
+          "polys": 672
+        },
+        {
+          "name": "Whl_FW_L_TreadLugs",
+          "mesh": "MESH_Whl_FW_L_TreadLugs",
+          "material": "MAT_Rubber",
+          "verts": 2176,
+          "polys": 2040
+        },
+        {
+          "name": "Whl_FW_L_ValveCap",
+          "mesh": "MESH_Whl_FW_L_ValveCap",
+          "material": "MAT_CharredJoint",
+          "verts": 86,
+          "polys": 96
+        }
+      ],
+      "material_zones": [
+        "MAT_BrushedAluminum",
+        "MAT_CharredJoint",
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_DarkSkeleton",
+        "MAT_MachinedSteel",
+        "MAT_Rubber"
+      ],
+      "mesh_child_count": 10,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-12",
+      "assembly_name": "ASM_12_FrontWheel_R",
+      "root_object": "ASM_12_FrontWheel_R",
+      "parent_joint": "JNT_Ankle_R",
+      "parent_joint_path": "JNT_Ankle_R -> JNT_Shin_R -> JNT_Knee_R -> JNT_Hip_R -> JNT_Hip -> JNT_RigRoot",
+      "system": "前轮R→右踝侧轮毂/足轮",
+      "reference_basis": "inferred_dual_use+designed_motion",
+      "reference_anchor": "Front wheel 2 from task list; ankle-side foot wheel role inferred",
+      "phase_window": "unlock 9.35-10.80; truck hold to 20.80; ankle seat 20.80-22.55",
+      "mesh_children": [
+        {
+          "name": "Whl_FW_R_AxleStub",
+          "mesh": "MESH_Whl_FW_R_AxleStub",
+          "material": "MAT_MachinedSteel",
+          "verts": 280,
+          "polys": 262
+        },
+        {
+          "name": "Whl_FW_R_BrakeDisc",
+          "mesh": "MESH_Whl_FW_R_BrakeDisc",
+          "material": "MAT_DarkSkeleton",
+          "verts": 392,
+          "polys": 366
+        },
+        {
+          "name": "Whl_FW_R_Caliper",
+          "mesh": "MESH_Whl_FW_R_Caliper",
+          "material": "MAT_Copper",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Whl_FW_R_HubBolts",
+          "mesh": "MESH_Whl_FW_R_HubBolts",
+          "material": "MAT_Chrome",
+          "verts": 288,
+          "polys": 304
+        },
+        {
+          "name": "Whl_FW_R_OuterHubCap",
+          "mesh": "MESH_Whl_FW_R_OuterHubCap",
+          "material": "MAT_Chrome",
+          "verts": 336,
+          "polys": 314
+        },
+        {
+          "name": "Whl_FW_R_RimBarrel",
+          "mesh": "MESH_Whl_FW_R_RimBarrel",
+          "material": "MAT_BrushedAluminum",
+          "verts": 352,
+          "polys": 352
+        },
+        {
+          "name": "Whl_FW_R_RimSpokes",
+          "mesh": "MESH_Whl_FW_R_RimSpokes",
+          "material": "MAT_BrushedAluminum",
+          "verts": 320,
+          "polys": 300
+        },
+        {
+          "name": "Whl_FW_R_TireShell",
+          "mesh": "MESH_Whl_FW_R_TireShell",
+          "material": "MAT_Rubber",
+          "verts": 672,
+          "polys": 672
+        },
+        {
+          "name": "Whl_FW_R_TreadLugs",
+          "mesh": "MESH_Whl_FW_R_TreadLugs",
+          "material": "MAT_Rubber",
+          "verts": 2176,
+          "polys": 2040
+        },
+        {
+          "name": "Whl_FW_R_ValveCap",
+          "mesh": "MESH_Whl_FW_R_ValveCap",
+          "material": "MAT_CharredJoint",
+          "verts": 86,
+          "polys": 96
+        }
+      ],
+      "material_zones": [
+        "MAT_BrushedAluminum",
+        "MAT_CharredJoint",
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_DarkSkeleton",
+        "MAT_MachinedSteel",
+        "MAT_Rubber"
+      ],
+      "mesh_child_count": 10,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-13",
+      "assembly_name": "ASM_13_RearWheel_L1",
+      "root_object": "ASM_13_RearWheel_L1",
+      "parent_joint": "JNT_Hip_L",
+      "parent_joint_path": "JNT_Hip_L -> JNT_Hip -> JNT_RigRoot",
+      "system": "后轮L1→左髋侧双联轮内轮",
+      "reference_basis": "inferred_dual_use+designed_motion",
+      "reference_anchor": "Rear running-gear wheel 1; hip-side dual rotor role inferred; folding/parked pose designed",
+      "phase_window": "fold/outboard stage 11.15-13.50; hold to 22.80; hip seat 22.80-24.00",
+      "mesh_children": [
+        {
+          "name": "Whl_RW_L1_AxleStub",
+          "mesh": "MESH_Whl_RW_L1_AxleStub",
+          "material": "MAT_MachinedSteel",
+          "verts": 280,
+          "polys": 262
+        },
+        {
+          "name": "Whl_RW_L1_BrakeDisc",
+          "mesh": "MESH_Whl_RW_L1_BrakeDisc",
+          "material": "MAT_DarkSkeleton",
+          "verts": 392,
+          "polys": 366
+        },
+        {
+          "name": "Whl_RW_L1_Caliper",
+          "mesh": "MESH_Whl_RW_L1_Caliper",
+          "material": "MAT_Copper",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Whl_RW_L1_HubBolts",
+          "mesh": "MESH_Whl_RW_L1_HubBolts",
+          "material": "MAT_Chrome",
+          "verts": 288,
+          "polys": 304
+        },
+        {
+          "name": "Whl_RW_L1_OuterHubCap",
+          "mesh": "MESH_Whl_RW_L1_OuterHubCap",
+          "material": "MAT_Chrome",
+          "verts": 336,
+          "polys": 314
+        },
+        {
+          "name": "Whl_RW_L1_RimBarrel",
+          "mesh": "MESH_Whl_RW_L1_RimBarrel",
+          "material": "MAT_BrushedAluminum",
+          "verts": 352,
+          "polys": 352
+        },
+        {
+          "name": "Whl_RW_L1_RimSpokes",
+          "mesh": "MESH_Whl_RW_L1_RimSpokes",
+          "material": "MAT_BrushedAluminum",
+          "verts": 320,
+          "polys": 300
+        },
+        {
+          "name": "Whl_RW_L1_TireShell",
+          "mesh": "MESH_Whl_RW_L1_TireShell",
+          "material": "MAT_Rubber",
+          "verts": 672,
+          "polys": 672
+        },
+        {
+          "name": "Whl_RW_L1_TreadLugs",
+          "mesh": "MESH_Whl_RW_L1_TreadLugs",
+          "material": "MAT_Rubber",
+          "verts": 2176,
+          "polys": 2040
+        },
+        {
+          "name": "Whl_RW_L1_ValveCap",
+          "mesh": "MESH_Whl_RW_L1_ValveCap",
+          "material": "MAT_CharredJoint",
+          "verts": 86,
+          "polys": 96
+        }
+      ],
+      "material_zones": [
+        "MAT_BrushedAluminum",
+        "MAT_CharredJoint",
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_DarkSkeleton",
+        "MAT_MachinedSteel",
+        "MAT_Rubber"
+      ],
+      "mesh_child_count": 10,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-14",
+      "assembly_name": "ASM_14_RearWheel_L2",
+      "root_object": "ASM_14_RearWheel_L2",
+      "parent_joint": "JNT_Hip_L",
+      "parent_joint_path": "JNT_Hip_L -> JNT_Hip -> JNT_RigRoot",
+      "system": "后轮L2→左髋侧双联轮外轮",
+      "reference_basis": "inferred_dual_use+designed_motion",
+      "reference_anchor": "Rear running-gear wheel 2; outer dual rotor role inferred",
+      "phase_window": "fold/outboard stage 11.15-13.50; hold to 22.80; hip seat 22.80-24.00",
+      "mesh_children": [
+        {
+          "name": "Whl_RW_L2_AxleStub",
+          "mesh": "MESH_Whl_RW_L2_AxleStub",
+          "material": "MAT_MachinedSteel",
+          "verts": 280,
+          "polys": 262
+        },
+        {
+          "name": "Whl_RW_L2_BrakeDisc",
+          "mesh": "MESH_Whl_RW_L2_BrakeDisc",
+          "material": "MAT_DarkSkeleton",
+          "verts": 392,
+          "polys": 366
+        },
+        {
+          "name": "Whl_RW_L2_Caliper",
+          "mesh": "MESH_Whl_RW_L2_Caliper",
+          "material": "MAT_Copper",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Whl_RW_L2_HubBolts",
+          "mesh": "MESH_Whl_RW_L2_HubBolts",
+          "material": "MAT_Chrome",
+          "verts": 288,
+          "polys": 304
+        },
+        {
+          "name": "Whl_RW_L2_OuterHubCap",
+          "mesh": "MESH_Whl_RW_L2_OuterHubCap",
+          "material": "MAT_Chrome",
+          "verts": 336,
+          "polys": 314
+        },
+        {
+          "name": "Whl_RW_L2_RimBarrel",
+          "mesh": "MESH_Whl_RW_L2_RimBarrel",
+          "material": "MAT_BrushedAluminum",
+          "verts": 352,
+          "polys": 352
+        },
+        {
+          "name": "Whl_RW_L2_RimSpokes",
+          "mesh": "MESH_Whl_RW_L2_RimSpokes",
+          "material": "MAT_BrushedAluminum",
+          "verts": 320,
+          "polys": 300
+        },
+        {
+          "name": "Whl_RW_L2_TireShell",
+          "mesh": "MESH_Whl_RW_L2_TireShell",
+          "material": "MAT_Rubber",
+          "verts": 672,
+          "polys": 672
+        },
+        {
+          "name": "Whl_RW_L2_TreadLugs",
+          "mesh": "MESH_Whl_RW_L2_TreadLugs",
+          "material": "MAT_Rubber",
+          "verts": 2176,
+          "polys": 2040
+        },
+        {
+          "name": "Whl_RW_L2_ValveCap",
+          "mesh": "MESH_Whl_RW_L2_ValveCap",
+          "material": "MAT_CharredJoint",
+          "verts": 86,
+          "polys": 96
+        }
+      ],
+      "material_zones": [
+        "MAT_BrushedAluminum",
+        "MAT_CharredJoint",
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_DarkSkeleton",
+        "MAT_MachinedSteel",
+        "MAT_Rubber"
+      ],
+      "mesh_child_count": 10,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-15",
+      "assembly_name": "ASM_15_RearWheel_R1",
+      "root_object": "ASM_15_RearWheel_R1",
+      "parent_joint": "JNT_Hip_R",
+      "parent_joint_path": "JNT_Hip_R -> JNT_Hip -> JNT_RigRoot",
+      "system": "后轮R1→右髋侧双联轮内轮",
+      "reference_basis": "inferred_dual_use+designed_motion",
+      "reference_anchor": "Rear running-gear wheel 3; hip-side dual rotor role inferred",
+      "phase_window": "fold/outboard stage 11.15-13.50; hold to 22.80; hip seat 22.80-24.00",
+      "mesh_children": [
+        {
+          "name": "Whl_RW_R1_AxleStub",
+          "mesh": "MESH_Whl_RW_R1_AxleStub",
+          "material": "MAT_MachinedSteel",
+          "verts": 280,
+          "polys": 262
+        },
+        {
+          "name": "Whl_RW_R1_BrakeDisc",
+          "mesh": "MESH_Whl_RW_R1_BrakeDisc",
+          "material": "MAT_DarkSkeleton",
+          "verts": 392,
+          "polys": 366
+        },
+        {
+          "name": "Whl_RW_R1_Caliper",
+          "mesh": "MESH_Whl_RW_R1_Caliper",
+          "material": "MAT_Copper",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Whl_RW_R1_HubBolts",
+          "mesh": "MESH_Whl_RW_R1_HubBolts",
+          "material": "MAT_Chrome",
+          "verts": 288,
+          "polys": 304
+        },
+        {
+          "name": "Whl_RW_R1_OuterHubCap",
+          "mesh": "MESH_Whl_RW_R1_OuterHubCap",
+          "material": "MAT_Chrome",
+          "verts": 336,
+          "polys": 314
+        },
+        {
+          "name": "Whl_RW_R1_RimBarrel",
+          "mesh": "MESH_Whl_RW_R1_RimBarrel",
+          "material": "MAT_BrushedAluminum",
+          "verts": 352,
+          "polys": 352
+        },
+        {
+          "name": "Whl_RW_R1_RimSpokes",
+          "mesh": "MESH_Whl_RW_R1_RimSpokes",
+          "material": "MAT_BrushedAluminum",
+          "verts": 320,
+          "polys": 300
+        },
+        {
+          "name": "Whl_RW_R1_TireShell",
+          "mesh": "MESH_Whl_RW_R1_TireShell",
+          "material": "MAT_Rubber",
+          "verts": 672,
+          "polys": 672
+        },
+        {
+          "name": "Whl_RW_R1_TreadLugs",
+          "mesh": "MESH_Whl_RW_R1_TreadLugs",
+          "material": "MAT_Rubber",
+          "verts": 2176,
+          "polys": 2040
+        },
+        {
+          "name": "Whl_RW_R1_ValveCap",
+          "mesh": "MESH_Whl_RW_R1_ValveCap",
+          "material": "MAT_CharredJoint",
+          "verts": 86,
+          "polys": 96
+        }
+      ],
+      "material_zones": [
+        "MAT_BrushedAluminum",
+        "MAT_CharredJoint",
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_DarkSkeleton",
+        "MAT_MachinedSteel",
+        "MAT_Rubber"
+      ],
+      "mesh_child_count": 10,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-16",
+      "assembly_name": "ASM_16_RearWheel_R2",
+      "root_object": "ASM_16_RearWheel_R2",
+      "parent_joint": "JNT_Hip_R",
+      "parent_joint_path": "JNT_Hip_R -> JNT_Hip -> JNT_RigRoot",
+      "system": "后轮R2→右髋侧双联轮外轮",
+      "reference_basis": "inferred_dual_use+designed_motion",
+      "reference_anchor": "Rear running-gear wheel 4; outer dual rotor role inferred",
+      "phase_window": "fold/outboard stage 11.15-13.50; hold to 22.80; hip seat 22.80-24.00",
+      "mesh_children": [
+        {
+          "name": "Whl_RW_R2_AxleStub",
+          "mesh": "MESH_Whl_RW_R2_AxleStub",
+          "material": "MAT_MachinedSteel",
+          "verts": 280,
+          "polys": 262
+        },
+        {
+          "name": "Whl_RW_R2_BrakeDisc",
+          "mesh": "MESH_Whl_RW_R2_BrakeDisc",
+          "material": "MAT_DarkSkeleton",
+          "verts": 392,
+          "polys": 366
+        },
+        {
+          "name": "Whl_RW_R2_Caliper",
+          "mesh": "MESH_Whl_RW_R2_Caliper",
+          "material": "MAT_Copper",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Whl_RW_R2_HubBolts",
+          "mesh": "MESH_Whl_RW_R2_HubBolts",
+          "material": "MAT_Chrome",
+          "verts": 288,
+          "polys": 304
+        },
+        {
+          "name": "Whl_RW_R2_OuterHubCap",
+          "mesh": "MESH_Whl_RW_R2_OuterHubCap",
+          "material": "MAT_Chrome",
+          "verts": 336,
+          "polys": 314
+        },
+        {
+          "name": "Whl_RW_R2_RimBarrel",
+          "mesh": "MESH_Whl_RW_R2_RimBarrel",
+          "material": "MAT_BrushedAluminum",
+          "verts": 352,
+          "polys": 352
+        },
+        {
+          "name": "Whl_RW_R2_RimSpokes",
+          "mesh": "MESH_Whl_RW_R2_RimSpokes",
+          "material": "MAT_BrushedAluminum",
+          "verts": 320,
+          "polys": 300
+        },
+        {
+          "name": "Whl_RW_R2_TireShell",
+          "mesh": "MESH_Whl_RW_R2_TireShell",
+          "material": "MAT_Rubber",
+          "verts": 672,
+          "polys": 672
+        },
+        {
+          "name": "Whl_RW_R2_TreadLugs",
+          "mesh": "MESH_Whl_RW_R2_TreadLugs",
+          "material": "MAT_Rubber",
+          "verts": 2176,
+          "polys": 2040
+        },
+        {
+          "name": "Whl_RW_R2_ValveCap",
+          "mesh": "MESH_Whl_RW_R2_ValveCap",
+          "material": "MAT_CharredJoint",
+          "verts": 86,
+          "polys": 96
+        }
+      ],
+      "material_zones": [
+        "MAT_BrushedAluminum",
+        "MAT_CharredJoint",
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_DarkSkeleton",
+        "MAT_MachinedSteel",
+        "MAT_Rubber"
+      ],
+      "mesh_child_count": 10,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-17",
+      "assembly_name": "ASM_17_FuelTank_L",
+      "root_object": "ASM_17_FuelTank_L",
+      "parent_joint": "JNT_Torso",
+      "parent_joint_path": "JNT_Torso -> JNT_RigRoot",
+      "system": "油箱L→左腹侧镀铬燃料筒",
+      "reference_basis": "inferred_dual_use+designed_motion",
+      "reference_anchor": "Left fuel tank from task list; vertical chrome side-fuel cell role inferred",
+      "phase_window": "tank_lift 14.40-22.75 (truck hold to 19.30; outboard 19.30-22.75)",
+      "mesh_children": [
+        {
+          "name": "Tank_L_BluePaintBands",
+          "mesh": "MESH_Tank_L_BluePaintBands",
+          "material": "MAT_Paint_Blue_Clean",
+          "verts": 448,
+          "polys": 420
+        },
+        {
+          "name": "Tank_L_Body",
+          "mesh": "MESH_Tank_L_Body",
+          "material": "MAT_BrushedAluminum",
+          "verts": 448,
+          "polys": 418
+        },
+        {
+          "name": "Tank_L_ChromeStraps",
+          "mesh": "MESH_Tank_L_ChromeStraps",
+          "material": "MAT_Chrome",
+          "verts": 448,
+          "polys": 420
+        },
+        {
+          "name": "Tank_L_EndBolts",
+          "mesh": "MESH_Tank_L_EndBolts",
+          "material": "MAT_Copper",
+          "verts": 288,
+          "polys": 304
+        },
+        {
+          "name": "Tank_L_EndCaps",
+          "mesh": "MESH_Tank_L_EndCaps",
+          "material": "MAT_MachinedSteel",
+          "verts": 448,
+          "polys": 420
+        }
+      ],
+      "material_zones": [
+        "MAT_BrushedAluminum",
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_MachinedSteel",
+        "MAT_Paint_Blue_Clean"
+      ],
+      "mesh_child_count": 5,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-18",
+      "assembly_name": "ASM_18_FuelTank_R",
+      "root_object": "ASM_18_FuelTank_R",
+      "parent_joint": "JNT_Torso",
+      "parent_joint_path": "JNT_Torso -> JNT_RigRoot",
+      "system": "油箱R→右腹侧镀铬燃料筒",
+      "reference_basis": "inferred_dual_use+designed_motion",
+      "reference_anchor": "Right fuel tank from task list; vertical chrome side-fuel cell role inferred",
+      "phase_window": "tank_lift 14.40-22.75 (truck hold to 19.30; outboard 19.30-22.75)",
+      "mesh_children": [
+        {
+          "name": "Tank_R_BluePaintBands",
+          "mesh": "MESH_Tank_R_BluePaintBands",
+          "material": "MAT_Paint_Blue_Clean",
+          "verts": 448,
+          "polys": 420
+        },
+        {
+          "name": "Tank_R_Body",
+          "mesh": "MESH_Tank_R_Body",
+          "material": "MAT_BrushedAluminum",
+          "verts": 448,
+          "polys": 418
+        },
+        {
+          "name": "Tank_R_ChromeStraps",
+          "mesh": "MESH_Tank_R_ChromeStraps",
+          "material": "MAT_Chrome",
+          "verts": 448,
+          "polys": 420
+        },
+        {
+          "name": "Tank_R_EndBolts",
+          "mesh": "MESH_Tank_R_EndBolts",
+          "material": "MAT_Copper",
+          "verts": 288,
+          "polys": 304
+        },
+        {
+          "name": "Tank_R_EndCaps",
+          "mesh": "MESH_Tank_R_EndCaps",
+          "material": "MAT_MachinedSteel",
+          "verts": 448,
+          "polys": 420
+        }
+      ],
+      "material_zones": [
+        "MAT_BrushedAluminum",
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_MachinedSteel",
+        "MAT_Paint_Blue_Clean"
+      ],
+      "mesh_child_count": 5,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-19",
+      "assembly_name": "ASM_19_HeadlightBank",
+      "root_object": "ASM_19_HeadlightBank",
+      "parent_joint": "JNT_Chest",
+      "parent_joint_path": "JNT_Chest -> JNT_Torso -> JNT_RigRoot",
+      "system": "前灯组→胸肩上缘琥珀灯对",
+      "reference_basis": "inferred_dual_use+designed_motion",
+      "reference_anchor": "Headlight pair from task list; upper-chest amber marker pair inferred; truck beams handled by LGT_Headlamp spots",
+      "phase_window": "headlights 14.60-20.00",
+      "mesh_children": [
+        {
+          "name": "Headlight_L_Bezel",
+          "mesh": "MESH_Headlight_L_Bezel",
+          "material": "MAT_Chrome",
+          "verts": 336,
+          "polys": 314
+        },
+        {
+          "name": "Headlight_L_Housing",
+          "mesh": "MESH_Headlight_L_Housing",
+          "material": "MAT_CharredJoint",
+          "verts": 308,
+          "polys": 288
+        },
+        {
+          "name": "Headlight_L_InnerRing",
+          "mesh": "MESH_Headlight_L_InnerRing",
+          "material": "MAT_GoldBrass",
+          "verts": 160,
+          "polys": 160
+        },
+        {
+          "name": "Headlight_L_Lens",
+          "mesh": "MESH_Headlight_L_Lens",
+          "material": "MAT_Headlight_WarmLens",
+          "verts": 336,
+          "polys": 314
+        },
+        {
+          "name": "Headlight_MountBridge",
+          "mesh": "MESH_Headlight_MountBridge",
+          "material": "MAT_DarkSkeleton",
+          "verts": 64,
+          "polys": 60
+        },
+        {
+          "name": "Headlight_R_Bezel",
+          "mesh": "MESH_Headlight_R_Bezel",
+          "material": "MAT_Chrome",
+          "verts": 336,
+          "polys": 314
+        },
+        {
+          "name": "Headlight_R_Housing",
+          "mesh": "MESH_Headlight_R_Housing",
+          "material": "MAT_CharredJoint",
+          "verts": 308,
+          "polys": 288
+        },
+        {
+          "name": "Headlight_R_InnerRing",
+          "mesh": "MESH_Headlight_R_InnerRing",
+          "material": "MAT_GoldBrass",
+          "verts": 160,
+          "polys": 160
+        },
+        {
+          "name": "Headlight_R_Lens",
+          "mesh": "MESH_Headlight_R_Lens",
+          "material": "MAT_Headlight_WarmLens",
+          "verts": 336,
+          "polys": 314
+        }
+      ],
+      "material_zones": [
+        "MAT_CharredJoint",
+        "MAT_Chrome",
+        "MAT_DarkSkeleton",
+        "MAT_GoldBrass",
+        "MAT_Headlight_WarmLens"
+      ],
+      "mesh_child_count": 9,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-20",
+      "assembly_name": "ASM_20_ChestCore",
+      "root_object": "ASM_20_ChestCore",
+      "parent_joint": "JNT_Chest",
+      "parent_joint_path": "JNT_Chest -> JNT_Torso -> JNT_RigRoot",
+      "system": "胸腔核心（车态为引擎舱余烬核）",
+      "reference_basis": "task_text_anchor+designed_lighting",
+      "reference_anchor": "Paramount 048s/123s stated mechanical torso; glowing blue core concept designed; truck engine-bay station inferred",
+      "phase_window": "core_rise 14.30-18.40 (ride cab front)",
+      "mesh_children": [
+        {
+          "name": "Core_CageBolts",
+          "mesh": "MESH_Core_CageBolts",
+          "material": "MAT_GoldBrass",
+          "verts": 288,
+          "polys": 304
+        },
+        {
+          "name": "Core_ChromeCageRing",
+          "mesh": "MESH_Core_ChromeCageRing",
+          "material": "MAT_Chrome",
+          "verts": 480,
+          "polys": 480
+        },
+        {
+          "name": "Core_CopperInnerRing",
+          "mesh": "MESH_Core_CopperInnerRing",
+          "material": "MAT_Copper",
+          "verts": 360,
+          "polys": 360
+        },
+        {
+          "name": "Core_DarkBacking",
+          "mesh": "MESH_Core_DarkBacking",
+          "material": "MAT_DarkSkeleton",
+          "verts": 336,
+          "polys": 314
+        },
+        {
+          "name": "Core_EmberOrb",
+          "mesh": "MESH_Core_EmberOrb",
+          "material": "MAT_Core_Ember_Blue",
+          "verts": 758,
+          "polys": 792
+        },
+        {
+          "name": "Core_SparkProngs",
+          "mesh": "MESH_Core_SparkProngs",
+          "material": "MAT_Chrome",
+          "verts": 128,
+          "polys": 120
+        },
+        {
+          "name": "Core_WhiteHotFilament",
+          "mesh": "MESH_Core_WhiteHotFilament",
+          "material": "MAT_Core_WhiteHot",
+          "verts": 314,
+          "polys": 336
+        }
+      ],
+      "material_zones": [
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_Core_Ember_Blue",
+        "MAT_Core_WhiteHot",
+        "MAT_DarkSkeleton",
+        "MAT_GoldBrass"
+      ],
+      "mesh_child_count": 7,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-21",
+      "assembly_name": "ASM_21_SpineCore",
+      "root_object": "ASM_21_SpineCore",
+      "parent_joint": "JNT_Abdomen",
+      "parent_joint_path": "JNT_Abdomen -> JNT_Chest -> JNT_Torso -> JNT_RigRoot",
+      "system": "腹脊/脊柱核心",
+      "reference_basis": "task_text_anchor+inferred_geometry",
+      "reference_anchor": "Paramount 048s stated exposed spine; dark rod + alternating copper/gold vertebra plates inferred",
+      "phase_window": "spine 12.40-18.40 (low slide 12.40-13.00; cab-front ride 13.80-18.40)",
+      "mesh_children": [
+        {
+          "name": "Spine_CentralStrut",
+          "mesh": "MESH_Spine_CentralStrut",
+          "material": "MAT_DarkSkeleton",
+          "verts": 336,
+          "polys": 314
+        },
+        {
+          "name": "Spine_CharredLinks",
+          "mesh": "MESH_Spine_CharredLinks",
+          "material": "MAT_CharredJoint",
+          "verts": 128,
+          "polys": 120
+        },
+        {
+          "name": "Spine_ChromeClamps",
+          "mesh": "MESH_Spine_ChromeClamps",
+          "material": "MAT_Chrome",
+          "verts": 64,
+          "polys": 60
+        },
+        {
+          "name": "Spine_CopperHydraulics",
+          "mesh": "MESH_Spine_CopperHydraulics",
+          "material": "MAT_Copper",
+          "verts": 448,
+          "polys": 420
+        },
+        {
+          "name": "Spine_CopperVertebrae",
+          "mesh": "MESH_Spine_CopperVertebrae",
+          "material": "MAT_Copper",
+          "verts": 128,
+          "polys": 120
+        },
+        {
+          "name": "Spine_GoldVertebrae",
+          "mesh": "MESH_Spine_GoldVertebrae",
+          "material": "MAT_GoldBrass",
+          "verts": 96,
+          "polys": 90
+        }
+      ],
+      "material_zones": [
+        "MAT_CharredJoint",
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_DarkSkeleton",
+        "MAT_GoldBrass"
+      ],
+      "mesh_child_count": 6,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-22",
+      "assembly_name": "ASM_22_AbdomenArmor",
+      "root_object": "ASM_22_AbdomenArmor",
+      "parent_joint": "JNT_Abdomen",
+      "parent_joint_path": "JNT_Abdomen -> JNT_Chest -> JNT_Torso -> JNT_RigRoot",
+      "system": "腹甲/金铜肋甲",
+      "reference_basis": "task_text_anchor+inferred_geometry",
+      "reference_anchor": "Paramount 048s stated exposed mechanical abdomen; copper/gold rib cage dimensions inferred",
+      "phase_window": "abdomen 14.40-18.20 (low slide 14.40-16.00; rise 17.20-18.20)",
+      "mesh_children": [
+        {
+          "name": "Abdomen_ChromeRibFasteners",
+          "mesh": "MESH_Abdomen_ChromeRibFasteners",
+          "material": "MAT_Chrome",
+          "verts": 480,
+          "polys": 440
+        },
+        {
+          "name": "Abdomen_CopperRibs",
+          "mesh": "MESH_Abdomen_CopperRibs",
+          "material": "MAT_Copper",
+          "verts": 144,
+          "polys": 150
+        },
+        {
+          "name": "Abdomen_CopperSidePistons",
+          "mesh": "MESH_Abdomen_CopperSidePistons",
+          "material": "MAT_Copper",
+          "verts": 448,
+          "polys": 420
+        },
+        {
+          "name": "Abdomen_DarkLinkRails",
+          "mesh": "MESH_Abdomen_DarkLinkRails",
+          "material": "MAT_DarkSkeleton",
+          "verts": 64,
+          "polys": 60
+        },
+        {
+          "name": "Abdomen_GoldRibs",
+          "mesh": "MESH_Abdomen_GoldRibs",
+          "material": "MAT_GoldBrass",
+          "verts": 96,
+          "polys": 100
+        },
+        {
+          "name": "Abdomen_VentGaps",
+          "mesh": "MESH_Abdomen_VentGaps",
+          "material": "MAT_CharredJoint",
+          "verts": 128,
+          "polys": 120
+        }
+      ],
+      "material_zones": [
+        "MAT_CharredJoint",
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_DarkSkeleton",
+        "MAT_GoldBrass"
+      ],
+      "mesh_child_count": 6,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-23",
+      "assembly_name": "ASM_23_Pelvis_Hip",
+      "root_object": "ASM_23_Pelvis_Hip",
+      "parent_joint": "JNT_Hip",
+      "parent_joint_path": "JNT_Hip -> JNT_RigRoot",
+      "system": "骨盆/髋总成（车态后桥差速壳体）",
+      "reference_basis": "inferred_dual_use+designed_motion",
+      "reference_anchor": "Pelvis/hip structure from task list; truck differential housing dual use inferred; hip sockets contact thighs by design",
+      "phase_window": "pelvis 16.80-21.20",
+      "mesh_children": [
+        {
+          "name": "Pelvis_BlueFrontSkirt",
+          "mesh": "MESH_Pelvis_BlueFrontSkirt",
+          "material": "MAT_Paint_Blue_Flame_B",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Pelvis_CopperActuatorPistons",
+          "mesh": "MESH_Pelvis_CopperActuatorPistons",
+          "material": "MAT_Copper",
+          "verts": 448,
+          "polys": 420
+        },
+        {
+          "name": "Pelvis_CopperEmberStrip",
+          "mesh": "MESH_Pelvis_CopperEmberStrip",
+          "material": "MAT_Copper",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Pelvis_CoreBolts",
+          "mesh": "MESH_Pelvis_CoreBolts",
+          "material": "MAT_Chrome",
+          "verts": 288,
+          "polys": 304
+        },
+        {
+          "name": "Pelvis_DarkCoreHousing",
+          "mesh": "MESH_Pelvis_DarkCoreHousing",
+          "material": "MAT_DarkSkeleton",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Pelvis_GoldValveCaps",
+          "mesh": "MESH_Pelvis_GoldValveCaps",
+          "material": "MAT_GoldBrass",
+          "verts": 448,
+          "polys": 420
+        },
+        {
+          "name": "Pelvis_L_HipSocketHub",
+          "mesh": "MESH_Pelvis_L_HipSocketHub",
+          "material": "MAT_BrushedAluminum",
+          "verts": 392,
+          "polys": 366
+        },
+        {
+          "name": "Pelvis_L_HipSocketRing",
+          "mesh": "MESH_Pelvis_L_HipSocketRing",
+          "material": "MAT_Chrome",
+          "verts": 240,
+          "polys": 240
+        },
+        {
+          "name": "Pelvis_L_SocketBolts",
+          "mesh": "MESH_Pelvis_L_SocketBolts",
+          "material": "MAT_Copper",
+          "verts": 288,
+          "polys": 304
+        },
+        {
+          "name": "Pelvis_L_SocketClamp",
+          "mesh": "MESH_Pelvis_L_SocketClamp",
+          "material": "MAT_GoldBrass",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Pelvis_R_HipSocketHub",
+          "mesh": "MESH_Pelvis_R_HipSocketHub",
+          "material": "MAT_BrushedAluminum",
+          "verts": 392,
+          "polys": 366
+        },
+        {
+          "name": "Pelvis_R_HipSocketRing",
+          "mesh": "MESH_Pelvis_R_HipSocketRing",
+          "material": "MAT_Chrome",
+          "verts": 240,
+          "polys": 240
+        },
+        {
+          "name": "Pelvis_R_SocketBolts",
+          "mesh": "MESH_Pelvis_R_SocketBolts",
+          "material": "MAT_Copper",
+          "verts": 288,
+          "polys": 304
+        },
+        {
+          "name": "Pelvis_R_SocketClamp",
+          "mesh": "MESH_Pelvis_R_SocketClamp",
+          "material": "MAT_GoldBrass",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Pelvis_RedRearSpinePlate",
+          "mesh": "MESH_Pelvis_RedRearSpinePlate",
+          "material": "MAT_Paint_Red_Clean",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Pelvis_VentRibs",
+          "mesh": "MESH_Pelvis_VentRibs",
+          "material": "MAT_CharredJoint",
+          "verts": 128,
+          "polys": 120
+        }
+      ],
+      "material_zones": [
+        "MAT_BrushedAluminum",
+        "MAT_CharredJoint",
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_DarkSkeleton",
+        "MAT_GoldBrass",
+        "MAT_Paint_Blue_Flame_B",
+        "MAT_Paint_Red_Clean"
+      ],
+      "mesh_child_count": 16,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-24",
+      "assembly_name": "ASM_24_CrownHelmet_Blue",
+      "root_object": "ASM_24_CrownHelmet_Blue",
+      "parent_joint": "JNT_Head",
+      "parent_joint_path": "JNT_Head -> JNT_Chest -> JNT_Torso -> JNT_RigRoot",
+      "system": "蓝冠盔（车态驾驶室顶整流冠）",
+      "reference_basis": "task_text_anchor+inferred_geometry",
+      "reference_anchor": "Paramount 029s/123s and ILM 088s stated blue crowned helmet; dome/fins/dimensions inferred; cab-roof stowage designed",
+      "phase_window": "roof ride 13.20-18.40; head lift 18.40-21.30",
+      "mesh_children": [
+        {
+          "name": "Crown_BlueDome",
+          "mesh": "MESH_Crown_BlueDome",
+          "material": "MAT_Paint_Blue_Crown",
+          "verts": 98,
+          "polys": 86
+        },
+        {
+          "name": "Crown_ChromeCenterRidge",
+          "mesh": "MESH_Crown_ChromeCenterRidge",
+          "material": "MAT_Chrome",
+          "verts": 64,
+          "polys": 60
+        },
+        {
+          "name": "Crown_CrestWearLines",
+          "mesh": "MESH_Crown_CrestWearLines",
+          "material": "MAT_MachinedSteel",
+          "verts": 64,
+          "polys": 60
+        },
+        {
+          "name": "Crown_EarBolts",
+          "mesh": "MESH_Crown_EarBolts",
+          "material": "MAT_Copper",
+          "verts": 192,
+          "polys": 176
+        },
+        {
+          "name": "Crown_FrontBrowRail",
+          "mesh": "MESH_Crown_FrontBrowRail",
+          "material": "MAT_Chrome",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Crown_L_FinChromeEdge",
+          "mesh": "MESH_Crown_L_FinChromeEdge",
+          "material": "MAT_Chrome",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Crown_L_SweptFin",
+          "mesh": "MESH_Crown_L_SweptFin",
+          "material": "MAT_Paint_Blue_Crown",
+          "verts": 20,
+          "polys": 18
+        },
+        {
+          "name": "Crown_R_FinChromeEdge",
+          "mesh": "MESH_Crown_R_FinChromeEdge",
+          "material": "MAT_Chrome",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Crown_R_SweptFin",
+          "mesh": "MESH_Crown_R_SweptFin",
+          "material": "MAT_Paint_Blue_Crown",
+          "verts": 20,
+          "polys": 18
+        },
+        {
+          "name": "Crown_SideEarCaps",
+          "mesh": "MESH_Crown_SideEarCaps",
+          "material": "MAT_MachinedSteel",
+          "verts": 64,
+          "polys": 60
+        }
+      ],
+      "material_zones": [
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_MachinedSteel",
+        "MAT_Paint_Blue_Crown"
+      ],
+      "mesh_child_count": 10,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-25",
+      "assembly_name": "ASM_25_SilverFaceplate",
+      "root_object": "ASM_25_SilverFaceplate",
+      "parent_joint": "JNT_Head",
+      "parent_joint_path": "JNT_Head -> JNT_Chest -> JNT_Torso -> JNT_RigRoot",
+      "system": "银面罩（车态车顶前银导流板）",
+      "reference_basis": "task_text_anchor+inferred_geometry",
+      "reference_anchor": "Paramount 029s/123s/ILM 088s stated silver faceplate; silver openings geometry inferred; roof-visor stowage designed",
+      "phase_window": "roof ride 13.20-18.40; face lift 18.40-21.30",
+      "mesh_children": [
+        {
+          "name": "Face_Brow",
+          "mesh": "MESH_Face_Brow",
+          "material": "MAT_SilverFace_Satin",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Face_BrowCrest",
+          "mesh": "MESH_Face_BrowCrest",
+          "material": "MAT_SilverFace_Satin",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Face_BrowGem",
+          "mesh": "MESH_Face_BrowGem",
+          "material": "MAT_Copper",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Face_BrowGrooves",
+          "mesh": "MESH_Face_BrowGrooves",
+          "material": "MAT_MachinedSteel",
+          "verts": 64,
+          "polys": 60
+        },
+        {
+          "name": "Face_Cheekbone_L",
+          "mesh": "MESH_Face_Cheekbone_L",
+          "material": "MAT_SilverFace_Satin",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Face_Cheekbone_R",
+          "mesh": "MESH_Face_Cheekbone_R",
+          "material": "MAT_SilverFace_Satin",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Face_ChromeEdgeStrips",
+          "mesh": "MESH_Face_ChromeEdgeStrips",
+          "material": "MAT_Chrome",
+          "verts": 64,
+          "polys": 60
+        },
+        {
+          "name": "Face_Jaw",
+          "mesh": "MESH_Face_Jaw",
+          "material": "MAT_SilverFace_Satin",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Face_JawRivets",
+          "mesh": "MESH_Face_JawRivets",
+          "material": "MAT_Chrome",
+          "verts": 192,
+          "polys": 176
+        },
+        {
+          "name": "Face_JawVentBars",
+          "mesh": "MESH_Face_JawVentBars",
+          "material": "MAT_DarkSkeleton",
+          "verts": 96,
+          "polys": 90
+        },
+        {
+          "name": "Face_NoseBridge",
+          "mesh": "MESH_Face_NoseBridge",
+          "material": "MAT_SilverFace_Satin",
+          "verts": 32,
+          "polys": 30
+        }
+      ],
+      "material_zones": [
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_DarkSkeleton",
+        "MAT_MachinedSteel",
+        "MAT_SilverFace_Satin"
+      ],
+      "mesh_child_count": 11,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-26",
+      "assembly_name": "ASM_26_Eyes_BluePair",
+      "root_object": "ASM_26_Eyes_BluePair",
+      "parent_joint": "JNT_Head",
+      "parent_joint_path": "JNT_Head -> JNT_Chest -> JNT_Torso -> JNT_RigRoot",
+      "system": "双眼蓝灯（车态车顶标记灯位）",
+      "reference_basis": "task_text_anchor+inferred_geometry",
+      "reference_anchor": "Paramount 123s stated blue eyes; lens slits & bezel geometry inferred; cab-roof blue marker stowage designed",
+      "phase_window": "roof ride 13.20-18.40; eye seat 18.40-21.30",
+      "mesh_children": [
+        {
+          "name": "Eyes_BrowShadowShield",
+          "mesh": "MESH_Eyes_BrowShadowShield",
+          "material": "MAT_Chrome",
+          "verts": 64,
+          "polys": 60
+        },
+        {
+          "name": "Eyes_CharredBezelFrames",
+          "mesh": "MESH_Eyes_CharredBezelFrames",
+          "material": "MAT_CharredJoint",
+          "verts": 256,
+          "polys": 240
+        },
+        {
+          "name": "Eyes_L_BlueLens",
+          "mesh": "MESH_Eyes_L_BlueLens",
+          "material": "MAT_Eyes_ElectricBlue",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Eyes_L_BlueSocketLiner",
+          "mesh": "MESH_Eyes_L_BlueSocketLiner",
+          "material": "MAT_DarkSkeleton",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Eyes_L_HotSlit",
+          "mesh": "MESH_Eyes_L_HotSlit",
+          "material": "MAT_Eyes_WhiteHot",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Eyes_R_BlueLens",
+          "mesh": "MESH_Eyes_R_BlueLens",
+          "material": "MAT_Eyes_ElectricBlue",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Eyes_R_BlueSocketLiner",
+          "mesh": "MESH_Eyes_R_BlueSocketLiner",
+          "material": "MAT_DarkSkeleton",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Eyes_R_HotSlit",
+          "mesh": "MESH_Eyes_R_HotSlit",
+          "material": "MAT_Eyes_WhiteHot",
+          "verts": 32,
+          "polys": 30
+        }
+      ],
+      "material_zones": [
+        "MAT_CharredJoint",
+        "MAT_Chrome",
+        "MAT_DarkSkeleton",
+        "MAT_Eyes_ElectricBlue",
+        "MAT_Eyes_WhiteHot"
+      ],
+      "mesh_child_count": 8,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-27",
+      "assembly_name": "ASM_27_ExhaustStack_L",
+      "root_object": "ASM_27_ExhaustStack_L",
+      "parent_joint": "JNT_Stack_L",
+      "parent_joint_path": "JNT_Stack_L -> JNT_Torso -> JNT_RigRoot",
+      "system": "左竖烟囱→左肩后竖烟囱",
+      "reference_basis": "task_text_anchor+inferred_geometry",
+      "reference_anchor": "Paramount 006s/102s stated twin vertical stacks; heat gradient/rings inferred; shoulder-back retention designed",
+      "phase_window": "stack_stage 17.40-21.10 (outboard 17.40-19.30; rise 19.30-20.70; close 21.10)",
+      "mesh_children": [
+        {
+          "name": "Stack_L_BaseBolts",
+          "mesh": "MESH_Stack_L_BaseBolts",
+          "material": "MAT_Copper",
+          "verts": 288,
+          "polys": 304
+        },
+        {
+          "name": "Stack_L_BaseFlange",
+          "mesh": "MESH_Stack_L_BaseFlange",
+          "material": "MAT_MachinedSteel",
+          "verts": 364,
+          "polys": 340
+        },
+        {
+          "name": "Stack_L_ClampRings",
+          "mesh": "MESH_Stack_L_ClampRings",
+          "material": "MAT_Chrome",
+          "verts": 672,
+          "polys": 630
+        },
+        {
+          "name": "Stack_L_EmberRing",
+          "mesh": "MESH_Stack_L_EmberRing",
+          "material": "MAT_Stack_EmberGlow",
+          "verts": 240,
+          "polys": 240
+        },
+        {
+          "name": "Stack_L_HeatScorchBands",
+          "mesh": "MESH_Stack_L_HeatScorchBands",
+          "material": "MAT_CharredJoint",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Stack_L_HeatShield",
+          "mesh": "MESH_Stack_L_HeatShield",
+          "material": "MAT_Chrome_Hot",
+          "verts": 448,
+          "polys": 418
+        },
+        {
+          "name": "Stack_L_TipCone",
+          "mesh": "MESH_Stack_L_TipCone",
+          "material": "MAT_Chrome",
+          "verts": 224,
+          "polys": 210
+        },
+        {
+          "name": "Stack_L_TipLip",
+          "mesh": "MESH_Stack_L_TipLip",
+          "material": "MAT_Chrome",
+          "verts": 240,
+          "polys": 240
+        },
+        {
+          "name": "Stack_L_Tube",
+          "mesh": "MESH_Stack_L_Tube",
+          "material": "MAT_Chrome_Hot",
+          "verts": 448,
+          "polys": 418
+        }
+      ],
+      "material_zones": [
+        "MAT_CharredJoint",
+        "MAT_Chrome",
+        "MAT_Chrome_Hot",
+        "MAT_Copper",
+        "MAT_MachinedSteel",
+        "MAT_Stack_EmberGlow"
+      ],
+      "mesh_child_count": 9,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-28",
+      "assembly_name": "ASM_28_ExhaustStack_R",
+      "root_object": "ASM_28_ExhaustStack_R",
+      "parent_joint": "JNT_Stack_R",
+      "parent_joint_path": "JNT_Stack_R -> JNT_Torso -> JNT_RigRoot",
+      "system": "右竖烟囱→右肩后竖烟囱",
+      "reference_basis": "task_text_anchor+inferred_geometry",
+      "reference_anchor": "Paramount 006s/102s stated twin vertical stacks; heat gradient/rings inferred",
+      "phase_window": "stack_stage 17.40-21.10 (outboard 17.40-19.30; rise 19.30-20.70; close 21.10)",
+      "mesh_children": [
+        {
+          "name": "Stack_R_BaseBolts",
+          "mesh": "MESH_Stack_R_BaseBolts",
+          "material": "MAT_Copper",
+          "verts": 288,
+          "polys": 304
+        },
+        {
+          "name": "Stack_R_BaseFlange",
+          "mesh": "MESH_Stack_R_BaseFlange",
+          "material": "MAT_MachinedSteel",
+          "verts": 364,
+          "polys": 340
+        },
+        {
+          "name": "Stack_R_ClampRings",
+          "mesh": "MESH_Stack_R_ClampRings",
+          "material": "MAT_Chrome",
+          "verts": 672,
+          "polys": 630
+        },
+        {
+          "name": "Stack_R_EmberRing",
+          "mesh": "MESH_Stack_R_EmberRing",
+          "material": "MAT_Stack_EmberGlow",
+          "verts": 240,
+          "polys": 240
+        },
+        {
+          "name": "Stack_R_HeatScorchBands",
+          "mesh": "MESH_Stack_R_HeatScorchBands",
+          "material": "MAT_CharredJoint",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Stack_R_HeatShield",
+          "mesh": "MESH_Stack_R_HeatShield",
+          "material": "MAT_Chrome_Hot",
+          "verts": 448,
+          "polys": 418
+        },
+        {
+          "name": "Stack_R_TipCone",
+          "mesh": "MESH_Stack_R_TipCone",
+          "material": "MAT_Chrome",
+          "verts": 224,
+          "polys": 210
+        },
+        {
+          "name": "Stack_R_TipLip",
+          "mesh": "MESH_Stack_R_TipLip",
+          "material": "MAT_Chrome",
+          "verts": 240,
+          "polys": 240
+        },
+        {
+          "name": "Stack_R_Tube",
+          "mesh": "MESH_Stack_R_Tube",
+          "material": "MAT_Chrome_Hot",
+          "verts": 448,
+          "polys": 418
+        }
+      ],
+      "material_zones": [
+        "MAT_CharredJoint",
+        "MAT_Chrome",
+        "MAT_Chrome_Hot",
+        "MAT_Copper",
+        "MAT_MachinedSteel",
+        "MAT_Stack_EmberGlow"
+      ],
+      "mesh_child_count": 9,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-29",
+      "assembly_name": "ASM_29_ShoulderArmor_L",
+      "root_object": "ASM_29_ShoulderArmor_L",
+      "parent_joint": "JNT_Shoulder_L",
+      "parent_joint_path": "JNT_Shoulder_L -> JNT_Chest -> JNT_Torso -> JNT_RigRoot",
+      "system": "左肩甲（车态蓝侧整流舱）",
+      "reference_basis": "task_text_anchor+inferred_geometry",
+      "reference_anchor": "ILM 080s stated shoulder material anchor; blue flame pauldron geometry/stowage inferred",
+      "phase_window": "unfold 15.80-19.50",
+      "mesh_children": [
+        {
+          "name": "Shoulder_L_ChromeGuardEdges",
+          "mesh": "MESH_Shoulder_L_ChromeGuardEdges",
+          "material": "MAT_Chrome",
+          "verts": 128,
+          "polys": 120
+        },
+        {
+          "name": "Shoulder_L_CopperEmberTabs",
+          "mesh": "MESH_Shoulder_L_CopperEmberTabs",
+          "material": "MAT_Copper",
+          "verts": 64,
+          "polys": 60
+        },
+        {
+          "name": "Shoulder_L_DarkVentSlats",
+          "mesh": "MESH_Shoulder_L_DarkVentSlats",
+          "material": "MAT_DarkSkeleton",
+          "verts": 96,
+          "polys": 90
+        },
+        {
+          "name": "Shoulder_L_MainShell",
+          "mesh": "MESH_Shoulder_L_MainShell",
+          "material": "MAT_Paint_Blue_Flame",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Shoulder_L_OuterCrest",
+          "mesh": "MESH_Shoulder_L_OuterCrest",
+          "material": "MAT_Paint_Blue_Crown",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Shoulder_L_RedFlamePlate",
+          "mesh": "MESH_Shoulder_L_RedFlamePlate",
+          "material": "MAT_Paint_Red_Flame_B",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Shoulder_L_RedLowerTrim",
+          "mesh": "MESH_Shoulder_L_RedLowerTrim",
+          "material": "MAT_Paint_Red_Clean",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Shoulder_L_SocketChromeRing",
+          "mesh": "MESH_Shoulder_L_SocketChromeRing",
+          "material": "MAT_Chrome",
+          "verts": 320,
+          "polys": 320
+        },
+        {
+          "name": "Shoulder_L_SocketHousing",
+          "mesh": "MESH_Shoulder_L_SocketHousing",
+          "material": "MAT_DarkSkeleton",
+          "verts": 392,
+          "polys": 366
+        },
+        {
+          "name": "Shoulder_L_SocketRingBolts",
+          "mesh": "MESH_Shoulder_L_SocketRingBolts",
+          "material": "MAT_Copper",
+          "verts": 288,
+          "polys": 304
+        }
+      ],
+      "material_zones": [
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_DarkSkeleton",
+        "MAT_Paint_Blue_Crown",
+        "MAT_Paint_Blue_Flame",
+        "MAT_Paint_Red_Clean",
+        "MAT_Paint_Red_Flame_B"
+      ],
+      "mesh_child_count": 10,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-30",
+      "assembly_name": "ASM_30_ShoulderAxle_L",
+      "root_object": "ASM_30_ShoulderAxle_L",
+      "parent_joint": "JNT_Shoulder_L",
+      "parent_joint_path": "JNT_Shoulder_L -> JNT_Chest -> JNT_Torso -> JNT_RigRoot",
+      "system": "左肩轴/关节鼓",
+      "reference_basis": "inferred_internal_joint+designed_motion",
+      "reference_anchor": "Joint axis, drum radii and socket contact inferred; socket↔axle contact is by design",
+      "phase_window": "unfold 15.80-19.00",
+      "mesh_children": [
+        {
+          "name": "ShAxle_L_ChromeFlanges",
+          "mesh": "MESH_ShAxle_L_ChromeFlanges",
+          "material": "MAT_Chrome",
+          "verts": 448,
+          "polys": 420
+        },
+        {
+          "name": "ShAxle_L_CopperBolts",
+          "mesh": "MESH_ShAxle_L_CopperBolts",
+          "material": "MAT_Copper",
+          "verts": 288,
+          "polys": 304
+        },
+        {
+          "name": "ShAxle_L_Drum",
+          "mesh": "MESH_ShAxle_L_Drum",
+          "material": "MAT_CharredJoint",
+          "verts": 420,
+          "polys": 392
+        },
+        {
+          "name": "ShAxle_L_InnerCopperRing",
+          "mesh": "MESH_ShAxle_L_InnerCopperRing",
+          "material": "MAT_GoldBrass",
+          "verts": 240,
+          "polys": 240
+        },
+        {
+          "name": "ShAxle_L_OuterHubCap",
+          "mesh": "MESH_ShAxle_L_OuterHubCap",
+          "material": "MAT_Chrome",
+          "verts": 336,
+          "polys": 314
+        }
+      ],
+      "material_zones": [
+        "MAT_CharredJoint",
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_GoldBrass"
+      ],
+      "mesh_child_count": 5,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-31",
+      "assembly_name": "ASM_31_UpperArm_L",
+      "root_object": "ASM_31_UpperArm_L",
+      "parent_joint": "JNT_Shoulder_L",
+      "parent_joint_path": "JNT_Shoulder_L -> JNT_Chest -> JNT_Torso -> JNT_RigRoot",
+      "system": "左上臂甲",
+      "reference_basis": "inferred_dual_use+designed_motion",
+      "reference_anchor": "Upper arm from task list; folded along cab/sleeper side role inferred; dimensions inferred",
+      "phase_window": "unfold 15.80-19.20",
+      "mesh_children": [
+        {
+          "name": "Upper_L_ActuatorRod",
+          "mesh": "MESH_Upper_L_ActuatorRod",
+          "material": "MAT_MachinedSteel",
+          "verts": 280,
+          "polys": 262
+        },
+        {
+          "name": "Upper_L_ArmorShell",
+          "mesh": "MESH_Upper_L_ArmorShell",
+          "material": "MAT_Paint_Blue_Clean",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Upper_L_ChromeElbowBand",
+          "mesh": "MESH_Upper_L_ChromeElbowBand",
+          "material": "MAT_Chrome",
+          "verts": 224,
+          "polys": 224
+        },
+        {
+          "name": "Upper_L_CollarBolts",
+          "mesh": "MESH_Upper_L_CollarBolts",
+          "material": "MAT_Copper",
+          "verts": 216,
+          "polys": 228
+        },
+        {
+          "name": "Upper_L_CopperHydraulicPipe",
+          "mesh": "MESH_Upper_L_CopperHydraulicPipe",
+          "material": "MAT_Copper",
+          "verts": 224,
+          "polys": 210
+        },
+        {
+          "name": "Upper_L_OuterRedFlamePanel",
+          "mesh": "MESH_Upper_L_OuterRedFlamePanel",
+          "material": "MAT_Paint_Red_Flame_B",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Upper_L_ShoulderCollar",
+          "mesh": "MESH_Upper_L_ShoulderCollar",
+          "material": "MAT_Chrome",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Upper_L_VentSlots",
+          "mesh": "MESH_Upper_L_VentSlots",
+          "material": "MAT_DarkSkeleton",
+          "verts": 96,
+          "polys": 90
+        }
+      ],
+      "material_zones": [
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_DarkSkeleton",
+        "MAT_MachinedSteel",
+        "MAT_Paint_Blue_Clean",
+        "MAT_Paint_Red_Flame_B"
+      ],
+      "mesh_child_count": 8,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-32",
+      "assembly_name": "ASM_32_Forearm_L",
+      "root_object": "ASM_32_Forearm_L",
+      "parent_joint": "JNT_Elbow_L",
+      "parent_joint_path": "JNT_Elbow_L -> JNT_Shoulder_L -> JNT_Chest -> JNT_Torso -> JNT_RigRoot",
+      "system": "左前臂（含两片滑动甲片与腕环）",
+      "reference_basis": "inferred_geometry+designed_articulation",
+      "reference_anchor": "Forearm, sliding armoured plates, wrist ring inferred/designed; plate slide 37.60-40.60",
+      "phase_window": "unfold 15.80-19.50; reveal 37.60-40.60",
+      "mesh_children": [
+        {
+          "name": "Forearm_L_ChromePistonRod",
+          "mesh": "MESH_Forearm_L_ChromePistonRod",
+          "material": "MAT_Chrome",
+          "verts": 280,
+          "polys": 262
+        },
+        {
+          "name": "Forearm_L_CopperTendonInner",
+          "mesh": "MESH_Forearm_L_CopperTendonInner",
+          "material": "MAT_Copper",
+          "verts": 196,
+          "polys": 184
+        },
+        {
+          "name": "Forearm_L_CopperTendonOuter",
+          "mesh": "MESH_Forearm_L_CopperTendonOuter",
+          "material": "MAT_Copper",
+          "verts": 196,
+          "polys": 184
+        },
+        {
+          "name": "Forearm_L_CoreHousing",
+          "mesh": "MESH_Forearm_L_CoreHousing",
+          "material": "MAT_MachinedSteel",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Forearm_L_ElbowCollar",
+          "mesh": "MESH_Forearm_L_ElbowCollar",
+          "material": "MAT_Chrome",
+          "verts": 336,
+          "polys": 314
+        },
+        {
+          "name": "Forearm_L_PlateInnerEdge",
+          "mesh": "MESH_Forearm_L_PlateInnerEdge",
+          "material": "MAT_GoldBrass",
+          "verts": 64,
+          "polys": 60
+        },
+        {
+          "name": "Forearm_L_PlateInnerRed",
+          "mesh": "MESH_Forearm_L_PlateInnerRed",
+          "material": "MAT_Paint_Red_Flame_B",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Forearm_L_PlateOuterBolts",
+          "mesh": "MESH_Forearm_L_PlateOuterBolts",
+          "material": "MAT_Copper",
+          "verts": 96,
+          "polys": 88
+        },
+        {
+          "name": "Forearm_L_PlateOuterFlame",
+          "mesh": "MESH_Forearm_L_PlateOuterFlame",
+          "material": "MAT_Paint_Blue_Flame",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Forearm_L_PlateOuterRidge",
+          "mesh": "MESH_Forearm_L_PlateOuterRidge",
+          "material": "MAT_Chrome",
+          "verts": 64,
+          "polys": 60
+        },
+        {
+          "name": "Forearm_L_WristBolts",
+          "mesh": "MESH_Forearm_L_WristBolts",
+          "material": "MAT_Copper",
+          "verts": 288,
+          "polys": 304
+        },
+        {
+          "name": "Forearm_L_WristCollar",
+          "mesh": "MESH_Forearm_L_WristCollar",
+          "material": "MAT_MachinedSteel",
+          "verts": 336,
+          "polys": 314
+        },
+        {
+          "name": "Forearm_L_WristRing",
+          "mesh": "MESH_Forearm_L_WristRing",
+          "material": "MAT_Chrome",
+          "verts": 300,
+          "polys": 300
+        }
+      ],
+      "material_zones": [
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_GoldBrass",
+        "MAT_MachinedSteel",
+        "MAT_Paint_Blue_Flame",
+        "MAT_Paint_Red_Flame_B"
+      ],
+      "mesh_child_count": 13,
+      "articulated_internal_joints": [
+        "JNT_Plate_Inner_L",
+        "JNT_Plate_Outer_L"
+      ],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-33",
+      "assembly_name": "ASM_33_Hand_L",
+      "root_object": "ASM_33_Hand_L",
+      "parent_joint": "JNT_Wrist_L",
+      "parent_joint_path": "JNT_Wrist_L -> JNT_Elbow_L -> JNT_Shoulder_L -> JNT_Chest -> JNT_Torso -> JNT_RigRoot",
+      "system": "左掌/指节（4指+拇指可动）",
+      "reference_basis": "inferred_geometry+designed_articulation",
+      "reference_anchor": "Palm geometry inferred; articulated finger rig original design; two-stage open 18.40-20.50 / 39.40-41.30",
+      "phase_window": "unfold 15.80-19.80; reveal 39.40-41.30",
+      "mesh_children": [
+        {
+          "name": "Hand_L_Finger0_ChromeTip",
+          "mesh": "MESH_Hand_L_Finger0_ChromeTip",
+          "material": "MAT_Chrome",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_L_Finger0_Distal",
+          "mesh": "MESH_Hand_L_Finger0_Distal",
+          "material": "MAT_MachinedSteel",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_L_Finger0_Knuckle",
+          "mesh": "MESH_Hand_L_Finger0_Knuckle",
+          "material": "MAT_Chrome",
+          "verts": 128,
+          "polys": 140
+        },
+        {
+          "name": "Hand_L_Finger0_Proximal",
+          "mesh": "MESH_Hand_L_Finger0_Proximal",
+          "material": "MAT_BrushedAluminum",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_L_Finger1_ChromeTip",
+          "mesh": "MESH_Hand_L_Finger1_ChromeTip",
+          "material": "MAT_Chrome",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_L_Finger1_Distal",
+          "mesh": "MESH_Hand_L_Finger1_Distal",
+          "material": "MAT_MachinedSteel",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_L_Finger1_Knuckle",
+          "mesh": "MESH_Hand_L_Finger1_Knuckle",
+          "material": "MAT_Chrome",
+          "verts": 128,
+          "polys": 140
+        },
+        {
+          "name": "Hand_L_Finger1_Proximal",
+          "mesh": "MESH_Hand_L_Finger1_Proximal",
+          "material": "MAT_BrushedAluminum",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_L_Finger2_ChromeTip",
+          "mesh": "MESH_Hand_L_Finger2_ChromeTip",
+          "material": "MAT_Chrome",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_L_Finger2_Distal",
+          "mesh": "MESH_Hand_L_Finger2_Distal",
+          "material": "MAT_MachinedSteel",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_L_Finger2_Knuckle",
+          "mesh": "MESH_Hand_L_Finger2_Knuckle",
+          "material": "MAT_Chrome",
+          "verts": 128,
+          "polys": 140
+        },
+        {
+          "name": "Hand_L_Finger2_Proximal",
+          "mesh": "MESH_Hand_L_Finger2_Proximal",
+          "material": "MAT_BrushedAluminum",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_L_Finger3_ChromeTip",
+          "mesh": "MESH_Hand_L_Finger3_ChromeTip",
+          "material": "MAT_Chrome",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_L_Finger3_Distal",
+          "mesh": "MESH_Hand_L_Finger3_Distal",
+          "material": "MAT_MachinedSteel",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_L_Finger3_Knuckle",
+          "mesh": "MESH_Hand_L_Finger3_Knuckle",
+          "material": "MAT_Chrome",
+          "verts": 128,
+          "polys": 140
+        },
+        {
+          "name": "Hand_L_Finger3_Proximal",
+          "mesh": "MESH_Hand_L_Finger3_Proximal",
+          "material": "MAT_BrushedAluminum",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_L_KnuckleBar",
+          "mesh": "MESH_Hand_L_KnuckleBar",
+          "material": "MAT_Chrome",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_L_PalmCore",
+          "mesh": "MESH_Hand_L_PalmCore",
+          "material": "MAT_BrushedAluminum",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Hand_L_PalmFlameBack",
+          "mesh": "MESH_Hand_L_PalmFlameBack",
+          "material": "MAT_Paint_Blue_Flame_B",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_L_PalmGripLines",
+          "mesh": "MESH_Hand_L_PalmGripLines",
+          "material": "MAT_CharredJoint",
+          "verts": 64,
+          "polys": 60
+        },
+        {
+          "name": "Hand_L_PalmSensor",
+          "mesh": "MESH_Hand_L_PalmSensor",
+          "material": "MAT_Copper",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_L_ThumbA_Body",
+          "mesh": "MESH_Hand_L_ThumbA_Body",
+          "material": "MAT_BrushedAluminum",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_L_ThumbA_Knuckle",
+          "mesh": "MESH_Hand_L_ThumbA_Knuckle",
+          "material": "MAT_GoldBrass",
+          "verts": 128,
+          "polys": 140
+        },
+        {
+          "name": "Hand_L_ThumbB_Body",
+          "mesh": "MESH_Hand_L_ThumbB_Body",
+          "material": "MAT_MachinedSteel",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_L_ThumbB_ChromeTip",
+          "mesh": "MESH_Hand_L_ThumbB_ChromeTip",
+          "material": "MAT_Chrome",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_L_WristCuff",
+          "mesh": "MESH_Hand_L_WristCuff",
+          "material": "MAT_MachinedSteel",
+          "verts": 364,
+          "polys": 340
+        },
+        {
+          "name": "Hand_L_WristCuffBolts",
+          "mesh": "MESH_Hand_L_WristCuffBolts",
+          "material": "MAT_Chrome",
+          "verts": 288,
+          "polys": 304
+        }
+      ],
+      "material_zones": [
+        "MAT_BrushedAluminum",
+        "MAT_CharredJoint",
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_GoldBrass",
+        "MAT_MachinedSteel",
+        "MAT_Paint_Blue_Flame_B"
+      ],
+      "mesh_child_count": 27,
+      "articulated_internal_joints": [
+        "JNT_Finger_L_0_A",
+        "JNT_Finger_L_0_B",
+        "JNT_Finger_L_1_A",
+        "JNT_Finger_L_1_B",
+        "JNT_Finger_L_2_A",
+        "JNT_Finger_L_2_B",
+        "JNT_Finger_L_3_A",
+        "JNT_Finger_L_3_B",
+        "JNT_Finger_L_thumb_A",
+        "JNT_Finger_L_thumb_B",
+        "JNT_Hand_Swivel_L"
+      ],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-34",
+      "assembly_name": "ASM_34_ShoulderArmor_R",
+      "root_object": "ASM_34_ShoulderArmor_R",
+      "parent_joint": "JNT_Shoulder_R",
+      "parent_joint_path": "JNT_Shoulder_R -> JNT_Chest -> JNT_Torso -> JNT_RigRoot",
+      "system": "右肩甲（车态蓝侧整流舱）",
+      "reference_basis": "task_text_anchor+inferred_geometry",
+      "reference_anchor": "ILM 080s stated shoulder material anchor; blue flame pauldron geometry/stowage inferred",
+      "phase_window": "unfold 15.80-19.50",
+      "mesh_children": [
+        {
+          "name": "Shoulder_R_ChromeGuardEdges",
+          "mesh": "MESH_Shoulder_R_ChromeGuardEdges",
+          "material": "MAT_Chrome",
+          "verts": 128,
+          "polys": 120
+        },
+        {
+          "name": "Shoulder_R_CopperEmberTabs",
+          "mesh": "MESH_Shoulder_R_CopperEmberTabs",
+          "material": "MAT_Copper",
+          "verts": 64,
+          "polys": 60
+        },
+        {
+          "name": "Shoulder_R_DarkVentSlats",
+          "mesh": "MESH_Shoulder_R_DarkVentSlats",
+          "material": "MAT_DarkSkeleton",
+          "verts": 96,
+          "polys": 90
+        },
+        {
+          "name": "Shoulder_R_MainShell",
+          "mesh": "MESH_Shoulder_R_MainShell",
+          "material": "MAT_Paint_Blue_Flame_B",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Shoulder_R_OuterCrest",
+          "mesh": "MESH_Shoulder_R_OuterCrest",
+          "material": "MAT_Paint_Blue_Crown",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Shoulder_R_RedFlamePlate",
+          "mesh": "MESH_Shoulder_R_RedFlamePlate",
+          "material": "MAT_Paint_Red_Flame_B",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Shoulder_R_RedLowerTrim",
+          "mesh": "MESH_Shoulder_R_RedLowerTrim",
+          "material": "MAT_Paint_Red_Clean",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Shoulder_R_SocketChromeRing",
+          "mesh": "MESH_Shoulder_R_SocketChromeRing",
+          "material": "MAT_Chrome",
+          "verts": 320,
+          "polys": 320
+        },
+        {
+          "name": "Shoulder_R_SocketHousing",
+          "mesh": "MESH_Shoulder_R_SocketHousing",
+          "material": "MAT_DarkSkeleton",
+          "verts": 392,
+          "polys": 366
+        },
+        {
+          "name": "Shoulder_R_SocketRingBolts",
+          "mesh": "MESH_Shoulder_R_SocketRingBolts",
+          "material": "MAT_Copper",
+          "verts": 288,
+          "polys": 304
+        }
+      ],
+      "material_zones": [
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_DarkSkeleton",
+        "MAT_Paint_Blue_Crown",
+        "MAT_Paint_Blue_Flame_B",
+        "MAT_Paint_Red_Clean",
+        "MAT_Paint_Red_Flame_B"
+      ],
+      "mesh_child_count": 10,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-35",
+      "assembly_name": "ASM_35_ShoulderAxle_R",
+      "root_object": "ASM_35_ShoulderAxle_R",
+      "parent_joint": "JNT_Shoulder_R",
+      "parent_joint_path": "JNT_Shoulder_R -> JNT_Chest -> JNT_Torso -> JNT_RigRoot",
+      "system": "右肩轴/关节鼓",
+      "reference_basis": "inferred_internal_joint+designed_motion",
+      "reference_anchor": "Joint axis, drum radii and socket contact inferred; socket↔axle contact by design",
+      "phase_window": "unfold 15.80-19.00",
+      "mesh_children": [
+        {
+          "name": "ShAxle_R_ChromeFlanges",
+          "mesh": "MESH_ShAxle_R_ChromeFlanges",
+          "material": "MAT_Chrome",
+          "verts": 448,
+          "polys": 420
+        },
+        {
+          "name": "ShAxle_R_CopperBolts",
+          "mesh": "MESH_ShAxle_R_CopperBolts",
+          "material": "MAT_Copper",
+          "verts": 288,
+          "polys": 304
+        },
+        {
+          "name": "ShAxle_R_Drum",
+          "mesh": "MESH_ShAxle_R_Drum",
+          "material": "MAT_CharredJoint",
+          "verts": 420,
+          "polys": 392
+        },
+        {
+          "name": "ShAxle_R_InnerCopperRing",
+          "mesh": "MESH_ShAxle_R_InnerCopperRing",
+          "material": "MAT_GoldBrass",
+          "verts": 240,
+          "polys": 240
+        },
+        {
+          "name": "ShAxle_R_OuterHubCap",
+          "mesh": "MESH_ShAxle_R_OuterHubCap",
+          "material": "MAT_Chrome",
+          "verts": 336,
+          "polys": 314
+        }
+      ],
+      "material_zones": [
+        "MAT_CharredJoint",
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_GoldBrass"
+      ],
+      "mesh_child_count": 5,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-36",
+      "assembly_name": "ASM_36_UpperArm_R",
+      "root_object": "ASM_36_UpperArm_R",
+      "parent_joint": "JNT_Shoulder_R",
+      "parent_joint_path": "JNT_Shoulder_R -> JNT_Chest -> JNT_Torso -> JNT_RigRoot",
+      "system": "右上臂甲",
+      "reference_basis": "inferred_dual_use+designed_motion",
+      "reference_anchor": "Upper arm from task list; folded along cab/sleeper side role inferred",
+      "phase_window": "unfold 15.80-19.20",
+      "mesh_children": [
+        {
+          "name": "Upper_R_ActuatorRod",
+          "mesh": "MESH_Upper_R_ActuatorRod",
+          "material": "MAT_MachinedSteel",
+          "verts": 280,
+          "polys": 262
+        },
+        {
+          "name": "Upper_R_ArmorShell",
+          "mesh": "MESH_Upper_R_ArmorShell",
+          "material": "MAT_Paint_Blue_Clean",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Upper_R_ChromeElbowBand",
+          "mesh": "MESH_Upper_R_ChromeElbowBand",
+          "material": "MAT_Chrome",
+          "verts": 224,
+          "polys": 224
+        },
+        {
+          "name": "Upper_R_CollarBolts",
+          "mesh": "MESH_Upper_R_CollarBolts",
+          "material": "MAT_Copper",
+          "verts": 216,
+          "polys": 228
+        },
+        {
+          "name": "Upper_R_CopperHydraulicPipe",
+          "mesh": "MESH_Upper_R_CopperHydraulicPipe",
+          "material": "MAT_Copper",
+          "verts": 224,
+          "polys": 210
+        },
+        {
+          "name": "Upper_R_OuterRedFlamePanel",
+          "mesh": "MESH_Upper_R_OuterRedFlamePanel",
+          "material": "MAT_Paint_Red_Flame_B",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Upper_R_ShoulderCollar",
+          "mesh": "MESH_Upper_R_ShoulderCollar",
+          "material": "MAT_Chrome",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Upper_R_VentSlots",
+          "mesh": "MESH_Upper_R_VentSlots",
+          "material": "MAT_DarkSkeleton",
+          "verts": 96,
+          "polys": 90
+        }
+      ],
+      "material_zones": [
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_DarkSkeleton",
+        "MAT_MachinedSteel",
+        "MAT_Paint_Blue_Clean",
+        "MAT_Paint_Red_Flame_B"
+      ],
+      "mesh_child_count": 8,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-37",
+      "assembly_name": "ASM_37_Forearm_R",
+      "root_object": "ASM_37_Forearm_R",
+      "parent_joint": "JNT_Elbow_R",
+      "parent_joint_path": "JNT_Elbow_R -> JNT_Shoulder_R -> JNT_Chest -> JNT_Torso -> JNT_RigRoot",
+      "system": "右前臂（含两片滑动甲片与腕环）",
+      "reference_basis": "inferred_geometry+designed_articulation",
+      "reference_anchor": "Forearm and sliding armour plates/wrist ring; reveal camera-side arm",
+      "phase_window": "unfold 15.80-19.50; reveal 37.60-40.60",
+      "mesh_children": [
+        {
+          "name": "Forearm_R_ChromePistonRod",
+          "mesh": "MESH_Forearm_R_ChromePistonRod",
+          "material": "MAT_Chrome",
+          "verts": 280,
+          "polys": 262
+        },
+        {
+          "name": "Forearm_R_CopperTendonInner",
+          "mesh": "MESH_Forearm_R_CopperTendonInner",
+          "material": "MAT_Copper",
+          "verts": 196,
+          "polys": 184
+        },
+        {
+          "name": "Forearm_R_CopperTendonOuter",
+          "mesh": "MESH_Forearm_R_CopperTendonOuter",
+          "material": "MAT_Copper",
+          "verts": 196,
+          "polys": 184
+        },
+        {
+          "name": "Forearm_R_CoreHousing",
+          "mesh": "MESH_Forearm_R_CoreHousing",
+          "material": "MAT_MachinedSteel",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Forearm_R_ElbowCollar",
+          "mesh": "MESH_Forearm_R_ElbowCollar",
+          "material": "MAT_Chrome",
+          "verts": 336,
+          "polys": 314
+        },
+        {
+          "name": "Forearm_R_PlateInnerEdge",
+          "mesh": "MESH_Forearm_R_PlateInnerEdge",
+          "material": "MAT_GoldBrass",
+          "verts": 64,
+          "polys": 60
+        },
+        {
+          "name": "Forearm_R_PlateInnerRed",
+          "mesh": "MESH_Forearm_R_PlateInnerRed",
+          "material": "MAT_Paint_Red_Flame_B",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Forearm_R_PlateOuterBolts",
+          "mesh": "MESH_Forearm_R_PlateOuterBolts",
+          "material": "MAT_Copper",
+          "verts": 96,
+          "polys": 88
+        },
+        {
+          "name": "Forearm_R_PlateOuterFlame",
+          "mesh": "MESH_Forearm_R_PlateOuterFlame",
+          "material": "MAT_Paint_Blue_Flame_B",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Forearm_R_PlateOuterRidge",
+          "mesh": "MESH_Forearm_R_PlateOuterRidge",
+          "material": "MAT_Chrome",
+          "verts": 64,
+          "polys": 60
+        },
+        {
+          "name": "Forearm_R_WristBolts",
+          "mesh": "MESH_Forearm_R_WristBolts",
+          "material": "MAT_Copper",
+          "verts": 288,
+          "polys": 304
+        },
+        {
+          "name": "Forearm_R_WristCollar",
+          "mesh": "MESH_Forearm_R_WristCollar",
+          "material": "MAT_MachinedSteel",
+          "verts": 336,
+          "polys": 314
+        },
+        {
+          "name": "Forearm_R_WristRing",
+          "mesh": "MESH_Forearm_R_WristRing",
+          "material": "MAT_Chrome",
+          "verts": 300,
+          "polys": 300
+        }
+      ],
+      "material_zones": [
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_GoldBrass",
+        "MAT_MachinedSteel",
+        "MAT_Paint_Blue_Flame_B",
+        "MAT_Paint_Red_Flame_B"
+      ],
+      "mesh_child_count": 13,
+      "articulated_internal_joints": [
+        "JNT_Plate_Inner_R",
+        "JNT_Plate_Outer_R"
+      ],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-38",
+      "assembly_name": "ASM_38_Hand_R",
+      "root_object": "ASM_38_Hand_R",
+      "parent_joint": "JNT_Wrist_R",
+      "parent_joint_path": "JNT_Wrist_R -> JNT_Elbow_R -> JNT_Shoulder_R -> JNT_Chest -> JNT_Torso -> JNT_RigRoot",
+      "system": "右掌/指节（4指+拇指可动）",
+      "reference_basis": "inferred_geometry+designed_articulation",
+      "reference_anchor": "Palm/finger rig original design; close-up reveal on right hand",
+      "phase_window": "unfold 15.80-19.80; reveal 39.40-41.30",
+      "mesh_children": [
+        {
+          "name": "Hand_R_Finger0_ChromeTip",
+          "mesh": "MESH_Hand_R_Finger0_ChromeTip",
+          "material": "MAT_Chrome",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_R_Finger0_Distal",
+          "mesh": "MESH_Hand_R_Finger0_Distal",
+          "material": "MAT_MachinedSteel",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_R_Finger0_Knuckle",
+          "mesh": "MESH_Hand_R_Finger0_Knuckle",
+          "material": "MAT_Chrome",
+          "verts": 128,
+          "polys": 140
+        },
+        {
+          "name": "Hand_R_Finger0_Proximal",
+          "mesh": "MESH_Hand_R_Finger0_Proximal",
+          "material": "MAT_BrushedAluminum",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_R_Finger1_ChromeTip",
+          "mesh": "MESH_Hand_R_Finger1_ChromeTip",
+          "material": "MAT_Chrome",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_R_Finger1_Distal",
+          "mesh": "MESH_Hand_R_Finger1_Distal",
+          "material": "MAT_MachinedSteel",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_R_Finger1_Knuckle",
+          "mesh": "MESH_Hand_R_Finger1_Knuckle",
+          "material": "MAT_Chrome",
+          "verts": 128,
+          "polys": 140
+        },
+        {
+          "name": "Hand_R_Finger1_Proximal",
+          "mesh": "MESH_Hand_R_Finger1_Proximal",
+          "material": "MAT_BrushedAluminum",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_R_Finger2_ChromeTip",
+          "mesh": "MESH_Hand_R_Finger2_ChromeTip",
+          "material": "MAT_Chrome",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_R_Finger2_Distal",
+          "mesh": "MESH_Hand_R_Finger2_Distal",
+          "material": "MAT_MachinedSteel",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_R_Finger2_Knuckle",
+          "mesh": "MESH_Hand_R_Finger2_Knuckle",
+          "material": "MAT_Chrome",
+          "verts": 128,
+          "polys": 140
+        },
+        {
+          "name": "Hand_R_Finger2_Proximal",
+          "mesh": "MESH_Hand_R_Finger2_Proximal",
+          "material": "MAT_BrushedAluminum",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_R_Finger3_ChromeTip",
+          "mesh": "MESH_Hand_R_Finger3_ChromeTip",
+          "material": "MAT_Chrome",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_R_Finger3_Distal",
+          "mesh": "MESH_Hand_R_Finger3_Distal",
+          "material": "MAT_MachinedSteel",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_R_Finger3_Knuckle",
+          "mesh": "MESH_Hand_R_Finger3_Knuckle",
+          "material": "MAT_Chrome",
+          "verts": 128,
+          "polys": 140
+        },
+        {
+          "name": "Hand_R_Finger3_Proximal",
+          "mesh": "MESH_Hand_R_Finger3_Proximal",
+          "material": "MAT_BrushedAluminum",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_R_KnuckleBar",
+          "mesh": "MESH_Hand_R_KnuckleBar",
+          "material": "MAT_Chrome",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_R_PalmCore",
+          "mesh": "MESH_Hand_R_PalmCore",
+          "material": "MAT_BrushedAluminum",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Hand_R_PalmFlameBack",
+          "mesh": "MESH_Hand_R_PalmFlameBack",
+          "material": "MAT_Paint_Blue_Flame_B",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_R_PalmGripLines",
+          "mesh": "MESH_Hand_R_PalmGripLines",
+          "material": "MAT_CharredJoint",
+          "verts": 64,
+          "polys": 60
+        },
+        {
+          "name": "Hand_R_PalmSensor",
+          "mesh": "MESH_Hand_R_PalmSensor",
+          "material": "MAT_Copper",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_R_ThumbA_Body",
+          "mesh": "MESH_Hand_R_ThumbA_Body",
+          "material": "MAT_BrushedAluminum",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_R_ThumbA_Knuckle",
+          "mesh": "MESH_Hand_R_ThumbA_Knuckle",
+          "material": "MAT_GoldBrass",
+          "verts": 128,
+          "polys": 140
+        },
+        {
+          "name": "Hand_R_ThumbB_Body",
+          "mesh": "MESH_Hand_R_ThumbB_Body",
+          "material": "MAT_MachinedSteel",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_R_ThumbB_ChromeTip",
+          "mesh": "MESH_Hand_R_ThumbB_ChromeTip",
+          "material": "MAT_Chrome",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Hand_R_WristCuff",
+          "mesh": "MESH_Hand_R_WristCuff",
+          "material": "MAT_MachinedSteel",
+          "verts": 364,
+          "polys": 340
+        },
+        {
+          "name": "Hand_R_WristCuffBolts",
+          "mesh": "MESH_Hand_R_WristCuffBolts",
+          "material": "MAT_Chrome",
+          "verts": 288,
+          "polys": 304
+        }
+      ],
+      "material_zones": [
+        "MAT_BrushedAluminum",
+        "MAT_CharredJoint",
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_GoldBrass",
+        "MAT_MachinedSteel",
+        "MAT_Paint_Blue_Flame_B"
+      ],
+      "mesh_child_count": 27,
+      "articulated_internal_joints": [
+        "JNT_Finger_R_0_A",
+        "JNT_Finger_R_0_B",
+        "JNT_Finger_R_1_A",
+        "JNT_Finger_R_1_B",
+        "JNT_Finger_R_2_A",
+        "JNT_Finger_R_2_B",
+        "JNT_Finger_R_3_A",
+        "JNT_Finger_R_3_B",
+        "JNT_Finger_R_thumb_A",
+        "JNT_Finger_R_thumb_B",
+        "JNT_Hand_Swivel_R"
+      ],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-39",
+      "assembly_name": "ASM_39_Thigh_L",
+      "root_object": "ASM_39_Thigh_L",
+      "parent_joint": "JNT_Hip_L",
+      "parent_joint_path": "JNT_Hip_L -> JNT_Hip -> JNT_RigRoot",
+      "system": "左大腿（车态后悬架纵梁）",
+      "reference_basis": "inferred_dual_use+designed_motion",
+      "reference_anchor": "Thigh from task list; folded rear suspension boom role inferred; hip socket contact by design",
+      "phase_window": "leg_build 16.80-20.80",
+      "mesh_children": [
+        {
+          "name": "Thigh_L_CalfBolts",
+          "mesh": "MESH_Thigh_L_CalfBolts",
+          "material": "MAT_Copper",
+          "verts": 288,
+          "polys": 304
+        },
+        {
+          "name": "Thigh_L_ChromeCalfBand",
+          "mesh": "MESH_Thigh_L_ChromeCalfBand",
+          "material": "MAT_Chrome",
+          "verts": 300,
+          "polys": 300
+        },
+        {
+          "name": "Thigh_L_ChromeRearRod",
+          "mesh": "MESH_Thigh_L_ChromeRearRod",
+          "material": "MAT_Chrome",
+          "verts": 224,
+          "polys": 210
+        },
+        {
+          "name": "Thigh_L_CopperPiston",
+          "mesh": "MESH_Thigh_L_CopperPiston",
+          "material": "MAT_Copper",
+          "verts": 224,
+          "polys": 210
+        },
+        {
+          "name": "Thigh_L_CoreStrut",
+          "mesh": "MESH_Thigh_L_CoreStrut",
+          "material": "MAT_DarkSkeleton",
+          "verts": 308,
+          "polys": 288
+        },
+        {
+          "name": "Thigh_L_FrontFlange",
+          "mesh": "MESH_Thigh_L_FrontFlange",
+          "material": "MAT_GoldBrass",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Thigh_L_LowerArmorCollar",
+          "mesh": "MESH_Thigh_L_LowerArmorCollar",
+          "material": "MAT_MachinedSteel",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Thigh_L_MainArmor",
+          "mesh": "MESH_Thigh_L_MainArmor",
+          "material": "MAT_Paint_Blue_Clean",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Thigh_L_OuterRedFlamePlate",
+          "mesh": "MESH_Thigh_L_OuterRedFlamePlate",
+          "material": "MAT_Paint_Red_Flame_B",
+          "verts": 32,
+          "polys": 30
+        }
+      ],
+      "material_zones": [
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_DarkSkeleton",
+        "MAT_GoldBrass",
+        "MAT_MachinedSteel",
+        "MAT_Paint_Blue_Clean",
+        "MAT_Paint_Red_Flame_B"
+      ],
+      "mesh_child_count": 9,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-40",
+      "assembly_name": "ASM_40_Thigh_R",
+      "root_object": "ASM_40_Thigh_R",
+      "parent_joint": "JNT_Hip_R",
+      "parent_joint_path": "JNT_Hip_R -> JNT_Hip -> JNT_RigRoot",
+      "system": "右大腿（车态后悬架纵梁）",
+      "reference_basis": "inferred_dual_use+designed_motion",
+      "reference_anchor": "Thigh from task list; folded rear suspension boom role inferred",
+      "phase_window": "leg_build 16.80-20.80",
+      "mesh_children": [
+        {
+          "name": "Thigh_R_CalfBolts",
+          "mesh": "MESH_Thigh_R_CalfBolts",
+          "material": "MAT_Copper",
+          "verts": 288,
+          "polys": 304
+        },
+        {
+          "name": "Thigh_R_ChromeCalfBand",
+          "mesh": "MESH_Thigh_R_ChromeCalfBand",
+          "material": "MAT_Chrome",
+          "verts": 300,
+          "polys": 300
+        },
+        {
+          "name": "Thigh_R_ChromeRearRod",
+          "mesh": "MESH_Thigh_R_ChromeRearRod",
+          "material": "MAT_Chrome",
+          "verts": 224,
+          "polys": 210
+        },
+        {
+          "name": "Thigh_R_CopperPiston",
+          "mesh": "MESH_Thigh_R_CopperPiston",
+          "material": "MAT_Copper",
+          "verts": 224,
+          "polys": 210
+        },
+        {
+          "name": "Thigh_R_CoreStrut",
+          "mesh": "MESH_Thigh_R_CoreStrut",
+          "material": "MAT_DarkSkeleton",
+          "verts": 308,
+          "polys": 288
+        },
+        {
+          "name": "Thigh_R_FrontFlange",
+          "mesh": "MESH_Thigh_R_FrontFlange",
+          "material": "MAT_GoldBrass",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Thigh_R_LowerArmorCollar",
+          "mesh": "MESH_Thigh_R_LowerArmorCollar",
+          "material": "MAT_MachinedSteel",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Thigh_R_MainArmor",
+          "mesh": "MESH_Thigh_R_MainArmor",
+          "material": "MAT_Paint_Blue_Clean",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Thigh_R_OuterRedFlamePlate",
+          "mesh": "MESH_Thigh_R_OuterRedFlamePlate",
+          "material": "MAT_Paint_Red_Flame_B",
+          "verts": 32,
+          "polys": 30
+        }
+      ],
+      "material_zones": [
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_DarkSkeleton",
+        "MAT_GoldBrass",
+        "MAT_MachinedSteel",
+        "MAT_Paint_Blue_Clean",
+        "MAT_Paint_Red_Flame_B"
+      ],
+      "mesh_child_count": 9,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-41",
+      "assembly_name": "ASM_41_Knee_L",
+      "root_object": "ASM_41_Knee_L",
+      "parent_joint": "JNT_Knee_L",
+      "parent_joint_path": "JNT_Knee_L -> JNT_Hip_L -> JNT_Hip -> JNT_RigRoot",
+      "system": "左膝关节总成",
+      "reference_basis": "inferred_internal_joint+designed_motion",
+      "reference_anchor": "Knee joint radii/hub geometry inferred; knee↔thigh/shin socket contact by design",
+      "phase_window": "leg_build 16.80-20.86",
+      "mesh_children": [
+        {
+          "name": "Knee_L_ChromeFlanges",
+          "mesh": "MESH_Knee_L_ChromeFlanges",
+          "material": "MAT_Chrome",
+          "verts": 448,
+          "polys": 420
+        },
+        {
+          "name": "Knee_L_CopperGearRing",
+          "mesh": "MESH_Knee_L_CopperGearRing",
+          "material": "MAT_Copper",
+          "verts": 320,
+          "polys": 320
+        },
+        {
+          "name": "Knee_L_CoverBolts",
+          "mesh": "MESH_Knee_L_CoverBolts",
+          "material": "MAT_Chrome",
+          "verts": 288,
+          "polys": 304
+        },
+        {
+          "name": "Knee_L_FrontJointFin",
+          "mesh": "MESH_Knee_L_FrontJointFin",
+          "material": "MAT_GoldBrass",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Knee_L_Hub",
+          "mesh": "MESH_Knee_L_Hub",
+          "material": "MAT_MachinedSteel",
+          "verts": 392,
+          "polys": 366
+        }
+      ],
+      "material_zones": [
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_GoldBrass",
+        "MAT_MachinedSteel"
+      ],
+      "mesh_child_count": 5,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-42",
+      "assembly_name": "ASM_42_Knee_R",
+      "root_object": "ASM_42_Knee_R",
+      "parent_joint": "JNT_Knee_R",
+      "parent_joint_path": "JNT_Knee_R -> JNT_Hip_R -> JNT_Hip -> JNT_RigRoot",
+      "system": "右膝关节总成",
+      "reference_basis": "inferred_internal_joint+designed_motion",
+      "reference_anchor": "Knee joint radii/hub geometry inferred; socket contact by design",
+      "phase_window": "leg_build 16.80-20.86",
+      "mesh_children": [
+        {
+          "name": "Knee_R_ChromeFlanges",
+          "mesh": "MESH_Knee_R_ChromeFlanges",
+          "material": "MAT_Chrome",
+          "verts": 448,
+          "polys": 420
+        },
+        {
+          "name": "Knee_R_CopperGearRing",
+          "mesh": "MESH_Knee_R_CopperGearRing",
+          "material": "MAT_Copper",
+          "verts": 320,
+          "polys": 320
+        },
+        {
+          "name": "Knee_R_CoverBolts",
+          "mesh": "MESH_Knee_R_CoverBolts",
+          "material": "MAT_Chrome",
+          "verts": 288,
+          "polys": 304
+        },
+        {
+          "name": "Knee_R_FrontJointFin",
+          "mesh": "MESH_Knee_R_FrontJointFin",
+          "material": "MAT_GoldBrass",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Knee_R_Hub",
+          "mesh": "MESH_Knee_R_Hub",
+          "material": "MAT_MachinedSteel",
+          "verts": 392,
+          "polys": 366
+        }
+      ],
+      "material_zones": [
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_GoldBrass",
+        "MAT_MachinedSteel"
+      ],
+      "mesh_child_count": 5,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-43",
+      "assembly_name": "ASM_43_Shin_L",
+      "root_object": "ASM_43_Shin_L",
+      "parent_joint": "JNT_Shin_L",
+      "parent_joint_path": "JNT_Shin_L -> JNT_Knee_L -> JNT_Hip_L -> JNT_Hip -> JNT_RigRoot",
+      "system": "左胫/小腿主甲",
+      "reference_basis": "inferred_dual_use+designed_motion",
+      "reference_anchor": "Shin/leg structure from task list; folded rear chassis outrigger role inferred",
+      "phase_window": "leg_build 16.80-21.60",
+      "mesh_children": [
+        {
+          "name": "Shin_L_AnkleCuff",
+          "mesh": "MESH_Shin_L_AnkleCuff",
+          "material": "MAT_DarkSkeleton",
+          "verts": 308,
+          "polys": 288
+        },
+        {
+          "name": "Shin_L_ChromeAnkleBand",
+          "mesh": "MESH_Shin_L_ChromeAnkleBand",
+          "material": "MAT_Chrome",
+          "verts": 224,
+          "polys": 224
+        },
+        {
+          "name": "Shin_L_CopperHydraulicPipe",
+          "mesh": "MESH_Shin_L_CopperHydraulicPipe",
+          "material": "MAT_Copper",
+          "verts": 196,
+          "polys": 184
+        },
+        {
+          "name": "Shin_L_CoreStrut",
+          "mesh": "MESH_Shin_L_CoreStrut",
+          "material": "MAT_MachinedSteel",
+          "verts": 280,
+          "polys": 262
+        },
+        {
+          "name": "Shin_L_ForeBolts",
+          "mesh": "MESH_Shin_L_ForeBolts",
+          "material": "MAT_Copper",
+          "verts": 288,
+          "polys": 304
+        },
+        {
+          "name": "Shin_L_FrontChromeRidge",
+          "mesh": "MESH_Shin_L_FrontChromeRidge",
+          "material": "MAT_Chrome",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Shin_L_FrontVentSlats",
+          "mesh": "MESH_Shin_L_FrontVentSlats",
+          "material": "MAT_DarkSkeleton",
+          "verts": 96,
+          "polys": 90
+        },
+        {
+          "name": "Shin_L_MainArmor",
+          "mesh": "MESH_Shin_L_MainArmor",
+          "material": "MAT_Paint_Blue_Clean",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Shin_L_OuterRedFlamePanel",
+          "mesh": "MESH_Shin_L_OuterRedFlamePanel",
+          "material": "MAT_Paint_Red_Flame_B",
+          "verts": 32,
+          "polys": 30
+        }
+      ],
+      "material_zones": [
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_DarkSkeleton",
+        "MAT_MachinedSteel",
+        "MAT_Paint_Blue_Clean",
+        "MAT_Paint_Red_Flame_B"
+      ],
+      "mesh_child_count": 9,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-44",
+      "assembly_name": "ASM_44_Shin_R",
+      "root_object": "ASM_44_Shin_R",
+      "parent_joint": "JNT_Shin_R",
+      "parent_joint_path": "JNT_Shin_R -> JNT_Knee_R -> JNT_Hip_R -> JNT_Hip -> JNT_RigRoot",
+      "system": "右胫/小腿主甲",
+      "reference_basis": "inferred_dual_use+designed_motion",
+      "reference_anchor": "Shin/leg structure from task list; folded rear chassis outrigger role inferred",
+      "phase_window": "leg_build 16.80-21.60",
+      "mesh_children": [
+        {
+          "name": "Shin_R_AnkleCuff",
+          "mesh": "MESH_Shin_R_AnkleCuff",
+          "material": "MAT_DarkSkeleton",
+          "verts": 308,
+          "polys": 288
+        },
+        {
+          "name": "Shin_R_ChromeAnkleBand",
+          "mesh": "MESH_Shin_R_ChromeAnkleBand",
+          "material": "MAT_Chrome",
+          "verts": 224,
+          "polys": 224
+        },
+        {
+          "name": "Shin_R_CopperHydraulicPipe",
+          "mesh": "MESH_Shin_R_CopperHydraulicPipe",
+          "material": "MAT_Copper",
+          "verts": 196,
+          "polys": 184
+        },
+        {
+          "name": "Shin_R_CoreStrut",
+          "mesh": "MESH_Shin_R_CoreStrut",
+          "material": "MAT_MachinedSteel",
+          "verts": 280,
+          "polys": 262
+        },
+        {
+          "name": "Shin_R_ForeBolts",
+          "mesh": "MESH_Shin_R_ForeBolts",
+          "material": "MAT_Copper",
+          "verts": 288,
+          "polys": 304
+        },
+        {
+          "name": "Shin_R_FrontChromeRidge",
+          "mesh": "MESH_Shin_R_FrontChromeRidge",
+          "material": "MAT_Chrome",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Shin_R_FrontVentSlats",
+          "mesh": "MESH_Shin_R_FrontVentSlats",
+          "material": "MAT_DarkSkeleton",
+          "verts": 96,
+          "polys": 90
+        },
+        {
+          "name": "Shin_R_MainArmor",
+          "mesh": "MESH_Shin_R_MainArmor",
+          "material": "MAT_Paint_Blue_Clean",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Shin_R_OuterRedFlamePanel",
+          "mesh": "MESH_Shin_R_OuterRedFlamePanel",
+          "material": "MAT_Paint_Red_Flame_B",
+          "verts": 32,
+          "polys": 30
+        }
+      ],
+      "material_zones": [
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_DarkSkeleton",
+        "MAT_MachinedSteel",
+        "MAT_Paint_Blue_Clean",
+        "MAT_Paint_Red_Flame_B"
+      ],
+      "mesh_child_count": 9,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-45",
+      "assembly_name": "ASM_45_GreaveArmor_L",
+      "root_object": "ASM_45_GreaveArmor_L",
+      "parent_joint": "JNT_Shin_L",
+      "parent_joint_path": "JNT_Shin_L -> JNT_Knee_L -> JNT_Hip_L -> JNT_Hip -> JNT_RigRoot",
+      "system": "左腿甲/胫甲护板",
+      "reference_basis": "inferred_dual_use+designed_motion",
+      "reference_anchor": "Greave armor from task list; rear wheel-arch skirt stowage inferred",
+      "phase_window": "greave hold 15.80-21.60; low slide 21.60-22.20; stand 22.20-22.90; seat 22.90-23.20",
+      "mesh_children": [
+        {
+          "name": "Greave_L_BackMountWeb",
+          "mesh": "MESH_Greave_L_BackMountWeb",
+          "material": "MAT_DarkSkeleton",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Greave_L_ChromeFrameRails",
+          "mesh": "MESH_Greave_L_ChromeFrameRails",
+          "material": "MAT_Chrome",
+          "verts": 128,
+          "polys": 120
+        },
+        {
+          "name": "Greave_L_CopperBolts",
+          "mesh": "MESH_Greave_L_CopperBolts",
+          "material": "MAT_Copper",
+          "verts": 192,
+          "polys": 176
+        },
+        {
+          "name": "Greave_L_DarkVentSlats",
+          "mesh": "MESH_Greave_L_DarkVentSlats",
+          "material": "MAT_DarkSkeleton",
+          "verts": 96,
+          "polys": 90
+        },
+        {
+          "name": "Greave_L_EmberSealStrip",
+          "mesh": "MESH_Greave_L_EmberSealStrip",
+          "material": "MAT_Paint_Red_Clean",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Greave_L_MainArmorPlate",
+          "mesh": "MESH_Greave_L_MainArmorPlate",
+          "material": "MAT_Paint_Blue_Flame",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Greave_L_RedFlamePanel",
+          "mesh": "MESH_Greave_L_RedFlamePanel",
+          "material": "MAT_Paint_Red_Flame_B",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Greave_L_UpperLipPlate",
+          "mesh": "MESH_Greave_L_UpperLipPlate",
+          "material": "MAT_Paint_Blue_Crown",
+          "verts": 32,
+          "polys": 30
+        }
+      ],
+      "material_zones": [
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_DarkSkeleton",
+        "MAT_Paint_Blue_Crown",
+        "MAT_Paint_Blue_Flame",
+        "MAT_Paint_Red_Clean",
+        "MAT_Paint_Red_Flame_B"
+      ],
+      "mesh_child_count": 8,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-46",
+      "assembly_name": "ASM_46_GreaveArmor_R",
+      "root_object": "ASM_46_GreaveArmor_R",
+      "parent_joint": "JNT_Shin_R",
+      "parent_joint_path": "JNT_Shin_R -> JNT_Knee_R -> JNT_Hip_R -> JNT_Hip -> JNT_RigRoot",
+      "system": "右腿甲/胫甲护板",
+      "reference_basis": "inferred_dual_use+designed_motion",
+      "reference_anchor": "Greave armor from task list; rear wheel-arch skirt stowage inferred",
+      "phase_window": "greave hold 15.80-21.60; low slide 21.60-22.20; stand 22.20-22.90; seat 22.90-23.20",
+      "mesh_children": [
+        {
+          "name": "Greave_R_BackMountWeb",
+          "mesh": "MESH_Greave_R_BackMountWeb",
+          "material": "MAT_DarkSkeleton",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Greave_R_ChromeFrameRails",
+          "mesh": "MESH_Greave_R_ChromeFrameRails",
+          "material": "MAT_Chrome",
+          "verts": 128,
+          "polys": 120
+        },
+        {
+          "name": "Greave_R_CopperBolts",
+          "mesh": "MESH_Greave_R_CopperBolts",
+          "material": "MAT_Copper",
+          "verts": 192,
+          "polys": 176
+        },
+        {
+          "name": "Greave_R_DarkVentSlats",
+          "mesh": "MESH_Greave_R_DarkVentSlats",
+          "material": "MAT_DarkSkeleton",
+          "verts": 96,
+          "polys": 90
+        },
+        {
+          "name": "Greave_R_EmberSealStrip",
+          "mesh": "MESH_Greave_R_EmberSealStrip",
+          "material": "MAT_Paint_Red_Clean",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Greave_R_MainArmorPlate",
+          "mesh": "MESH_Greave_R_MainArmorPlate",
+          "material": "MAT_Paint_Blue_Flame_B",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Greave_R_RedFlamePanel",
+          "mesh": "MESH_Greave_R_RedFlamePanel",
+          "material": "MAT_Paint_Red_Flame_B",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Greave_R_UpperLipPlate",
+          "mesh": "MESH_Greave_R_UpperLipPlate",
+          "material": "MAT_Paint_Blue_Crown",
+          "verts": 32,
+          "polys": 30
+        }
+      ],
+      "material_zones": [
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_DarkSkeleton",
+        "MAT_Paint_Blue_Crown",
+        "MAT_Paint_Blue_Flame_B",
+        "MAT_Paint_Red_Clean",
+        "MAT_Paint_Red_Flame_B"
+      ],
+      "mesh_child_count": 8,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-47",
+      "assembly_name": "ASM_47_Foot_L",
+      "root_object": "ASM_47_Foot_L",
+      "parent_joint": "JNT_Ankle_L",
+      "parent_joint_path": "JNT_Ankle_L -> JNT_Shin_L -> JNT_Knee_L -> JNT_Hip_L -> JNT_Hip -> JNT_RigRoot",
+      "system": "左靴足（车态后尾稳定靴块）",
+      "reference_basis": "inferred_dual_use+designed_motion",
+      "reference_anchor": "Boot/tread foot from task list; folded rear skid-block stowage inferred; ground contact at 23.05 by design",
+      "phase_window": "foot_left_drop 21.60-23.05; lock 24.25",
+      "mesh_children": [
+        {
+          "name": "Foot_L_HeelArmor",
+          "mesh": "MESH_Foot_L_HeelArmor",
+          "material": "MAT_Paint_Blue_Crown",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Foot_L_HeelBridgeBlock",
+          "mesh": "MESH_Foot_L_HeelBridgeBlock",
+          "material": "MAT_MachinedSteel",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Foot_L_InstepArmor",
+          "mesh": "MESH_Foot_L_InstepArmor",
+          "material": "MAT_Paint_Blue_Clean",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Foot_L_InstepBolts",
+          "mesh": "MESH_Foot_L_InstepBolts",
+          "material": "MAT_Copper",
+          "verts": 288,
+          "polys": 304
+        },
+        {
+          "name": "Foot_L_RubberTreadPad",
+          "mesh": "MESH_Foot_L_RubberTreadPad",
+          "material": "MAT_Rubber",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Foot_L_SideArmorRail",
+          "mesh": "MESH_Foot_L_SideArmorRail",
+          "material": "MAT_Chrome",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Foot_L_SoleChassis",
+          "mesh": "MESH_Foot_L_SoleChassis",
+          "material": "MAT_DarkSkeleton",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Foot_L_SoleGrooves",
+          "mesh": "MESH_Foot_L_SoleGrooves",
+          "material": "MAT_CharredJoint",
+          "verts": 128,
+          "polys": 120
+        },
+        {
+          "name": "Foot_L_ToeCapArmor",
+          "mesh": "MESH_Foot_L_ToeCapArmor",
+          "material": "MAT_Paint_Red_Clean",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Foot_L_ToeCrestTrim",
+          "mesh": "MESH_Foot_L_ToeCrestTrim",
+          "material": "MAT_Chrome",
+          "verts": 32,
+          "polys": 30
+        }
+      ],
+      "material_zones": [
+        "MAT_CharredJoint",
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_DarkSkeleton",
+        "MAT_MachinedSteel",
+        "MAT_Paint_Blue_Clean",
+        "MAT_Paint_Blue_Crown",
+        "MAT_Paint_Red_Clean",
+        "MAT_Rubber"
+      ],
+      "mesh_child_count": 10,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-48",
+      "assembly_name": "ASM_48_Foot_R",
+      "root_object": "ASM_48_Foot_R",
+      "parent_joint": "JNT_Ankle_R",
+      "parent_joint_path": "JNT_Ankle_R -> JNT_Shin_R -> JNT_Knee_R -> JNT_Hip_R -> JNT_Hip -> JNT_RigRoot",
+      "system": "右靴足（车态后尾稳定靴块）",
+      "reference_basis": "inferred_dual_use+designed_motion",
+      "reference_anchor": "Boot/tread foot from task list; folded rear skid-block stowage inferred; ground contact at 23.60 by design",
+      "phase_window": "foot_right_drop 21.80-23.60; lock 24.25",
+      "mesh_children": [
+        {
+          "name": "Foot_R_HeelArmor",
+          "mesh": "MESH_Foot_R_HeelArmor",
+          "material": "MAT_Paint_Blue_Crown",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Foot_R_HeelBridgeBlock",
+          "mesh": "MESH_Foot_R_HeelBridgeBlock",
+          "material": "MAT_MachinedSteel",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Foot_R_InstepArmor",
+          "mesh": "MESH_Foot_R_InstepArmor",
+          "material": "MAT_Paint_Blue_Clean",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Foot_R_InstepBolts",
+          "mesh": "MESH_Foot_R_InstepBolts",
+          "material": "MAT_Copper",
+          "verts": 288,
+          "polys": 304
+        },
+        {
+          "name": "Foot_R_RubberTreadPad",
+          "mesh": "MESH_Foot_R_RubberTreadPad",
+          "material": "MAT_Rubber",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Foot_R_SideArmorRail",
+          "mesh": "MESH_Foot_R_SideArmorRail",
+          "material": "MAT_Chrome",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Foot_R_SoleChassis",
+          "mesh": "MESH_Foot_R_SoleChassis",
+          "material": "MAT_DarkSkeleton",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Foot_R_SoleGrooves",
+          "mesh": "MESH_Foot_R_SoleGrooves",
+          "material": "MAT_CharredJoint",
+          "verts": 128,
+          "polys": 120
+        },
+        {
+          "name": "Foot_R_ToeCapArmor",
+          "mesh": "MESH_Foot_R_ToeCapArmor",
+          "material": "MAT_Paint_Red_Clean",
+          "verts": 48,
+          "polys": 50
+        },
+        {
+          "name": "Foot_R_ToeCrestTrim",
+          "mesh": "MESH_Foot_R_ToeCrestTrim",
+          "material": "MAT_Chrome",
+          "verts": 32,
+          "polys": 30
+        }
+      ],
+      "material_zones": [
+        "MAT_CharredJoint",
+        "MAT_Chrome",
+        "MAT_Copper",
+        "MAT_DarkSkeleton",
+        "MAT_MachinedSteel",
+        "MAT_Paint_Blue_Clean",
+        "MAT_Paint_Blue_Crown",
+        "MAT_Paint_Red_Clean",
+        "MAT_Rubber"
+      ],
+      "mesh_child_count": 10,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    },
+    {
+      "assembly_id": "ASM-49",
+      "assembly_name": "ASM_49_MarkerLamps_Amber",
+      "root_object": "ASM_49_MarkerLamps_Amber",
+      "parent_joint": "JNT_Torso",
+      "parent_joint_path": "JNT_Torso -> JNT_RigRoot",
+      "system": "琥珀示廓灯组→颈后琥珀余烬灯",
+      "reference_basis": "inferred_dual_use+designed_lighting",
+      "reference_anchor": "Amber marker light pair from task list; cab-roof edge marker -> neck ember lamps inferred/designed",
+      "phase_window": "roof ride 13.20-18.40; remain above chest roof",
+      "mesh_children": [
+        {
+          "name": "Markers_BaseMountBar",
+          "mesh": "MESH_Markers_BaseMountBar",
+          "material": "MAT_DarkSkeleton",
+          "verts": 64,
+          "polys": 60
+        },
+        {
+          "name": "Markers_L_AmberLens",
+          "mesh": "MESH_Markers_L_AmberLens",
+          "material": "MAT_Marker_Amber",
+          "verts": 222,
+          "polys": 240
+        },
+        {
+          "name": "Markers_L_ChromeBezel",
+          "mesh": "MESH_Markers_L_ChromeBezel",
+          "material": "MAT_Chrome",
+          "verts": 160,
+          "polys": 160
+        },
+        {
+          "name": "Markers_L_DarkHousing",
+          "mesh": "MESH_Markers_L_DarkHousing",
+          "material": "MAT_CharredJoint",
+          "verts": 32,
+          "polys": 30
+        },
+        {
+          "name": "Markers_R_AmberLens",
+          "mesh": "MESH_Markers_R_AmberLens",
+          "material": "MAT_Marker_Amber",
+          "verts": 222,
+          "polys": 240
+        },
+        {
+          "name": "Markers_R_ChromeBezel",
+          "mesh": "MESH_Markers_R_ChromeBezel",
+          "material": "MAT_Chrome",
+          "verts": 160,
+          "polys": 160
+        },
+        {
+          "name": "Markers_R_DarkHousing",
+          "mesh": "MESH_Markers_R_DarkHousing",
+          "material": "MAT_CharredJoint",
+          "verts": 32,
+          "polys": 30
+        }
+      ],
+      "material_zones": [
+        "MAT_CharredJoint",
+        "MAT_Chrome",
+        "MAT_DarkSkeleton",
+        "MAT_Marker_Amber"
+      ],
+      "mesh_child_count": 7,
+      "articulated_internal_joints": [],
+      "root_properties": {
+        "rigid_scale_lock": 1.0,
+        "state_evaluator": "scripts/ember_rig.py::stateAt(t)",
+        "geometry_set": "EMBER dual-use 49-assembly set; no swap/hide/scale"
+      }
+    }
+  ],
+  "joint_hierarchy": {
+    "JNT_RigRoot": null,
+    "JNT_Torso": "JNT_RigRoot",
+    "JNT_Chest": "JNT_Torso",
+    "JNT_Abdomen": "JNT_Chest",
+    "JNT_Backbone": "JNT_Torso",
+    "JNT_BackYoke": "JNT_Backbone",
+    "JNT_Head": "JNT_Chest",
+    "JNT_Stack_L": "JNT_Torso",
+    "JNT_Stack_R": "JNT_Torso",
+    "JNT_Hip": "JNT_RigRoot",
+    "JNT_Hip_L": "JNT_Hip",
+    "JNT_Hip_R": "JNT_Hip",
+    "JNT_Knee_L": "JNT_Hip_L",
+    "JNT_Knee_R": "JNT_Hip_R",
+    "JNT_Shin_L": "JNT_Knee_L",
+    "JNT_Shin_R": "JNT_Knee_R",
+    "JNT_Ankle_L": "JNT_Shin_L",
+    "JNT_Ankle_R": "JNT_Shin_R",
+    "JNT_Shoulder_L": "JNT_Chest",
+    "JNT_Shoulder_R": "JNT_Chest",
+    "JNT_Elbow_L": "JNT_Shoulder_L",
+    "JNT_Elbow_R": "JNT_Shoulder_R",
+    "JNT_Wrist_L": "JNT_Elbow_L",
+    "JNT_Wrist_R": "JNT_Elbow_R"
+  },
+  "allowed_intended_contacts": [
+    [
+      "ASM_10_FrontAxle",
+      "ASM_11_FrontWheel_L"
+    ],
+    [
+      "ASM_10_FrontAxle",
+      "ASM_12_FrontWheel_R"
+    ],
+    [
+      "ASM_29_ShoulderArmor_L",
+      "ASM_30_ShoulderAxle_L"
+    ],
+    [
+      "ASM_29_ShoulderArmor_L",
+      "ASM_31_UpperArm_L"
+    ],
+    [
+      "ASM_34_ShoulderArmor_R",
+      "ASM_35_ShoulderAxle_R"
+    ],
+    [
+      "ASM_34_ShoulderArmor_R",
+      "ASM_36_UpperArm_R"
+    ],
+    [
+      "ASM_30_ShoulderAxle_L",
+      "ASM_31_UpperArm_L"
+    ],
+    [
+      "ASM_35_ShoulderAxle_R",
+      "ASM_36_UpperArm_R"
+    ],
+    [
+      "ASM_31_UpperArm_L",
+      "ASM_32_Forearm_L"
+    ],
+    [
+      "ASM_36_UpperArm_R",
+      "ASM_37_Forearm_R"
+    ],
+    [
+      "ASM_32_Forearm_L",
+      "ASM_33_Hand_L"
+    ],
+    [
+      "ASM_37_Forearm_R",
+      "ASM_38_Hand_R"
+    ],
+    [
+      "ASM_23_Pelvis_Hip",
+      "ASM_39_Thigh_L"
+    ],
+    [
+      "ASM_23_Pelvis_Hip",
+      "ASM_40_Thigh_R"
+    ],
+    [
+      "ASM_23_Pelvis_Hip",
+      "ASM_41_Knee_L"
+    ],
+    [
+      "ASM_23_Pelvis_Hip",
+      "ASM_42_Knee_R"
+    ],
+    [
+      "ASM_39_Thigh_L",
+      "ASM_41_Knee_L"
+    ],
+    [
+      "ASM_40_Thigh_R",
+      "ASM_42_Knee_R"
+    ],
+    [
+      "ASM_41_Knee_L",
+      "ASM_43_Shin_L"
+    ],
+    [
+      "ASM_42_Knee_R",
+      "ASM_44_Shin_R"
+    ],
+    [
+      "ASM_43_Shin_L",
+      "ASM_45_GreaveArmor_L"
+    ],
+    [
+      "ASM_44_Shin_R",
+      "ASM_46_GreaveArmor_R"
+    ],
+    [
+      "ASM_43_Shin_L",
+      "ASM_47_Foot_L"
+    ],
+    [
+      "ASM_44_Shin_R",
+      "ASM_48_Foot_R"
+    ],
+    [
+      "ASM_23_Pelvis_Hip",
+      "ASM_10_FrontAxle"
+    ],
+    [
+      "ASM_30_ShoulderAxle_L",
+      "ASM_29_ShoulderArmor_L"
+    ],
+    [
+      "ASM_35_ShoulderAxle_R",
+      "ASM_34_ShoulderArmor_R"
+    ],
+    [
+      "ASM_27_ExhaustStack_L",
+      "ASM_29_ShoulderArmor_L"
+    ],
+    [
+      "ASM_28_ExhaustStack_R",
+      "ASM_34_ShoulderArmor_R"
+    ],
+    [
+      "ASM_36_UpperArm_R",
+      "ASM_17_FuelTank_L"
+    ],
+    [
+      "ASM_31_UpperArm_L",
+      "ASM_18_FuelTank_R"
+    ]
+  ],
+  "materials": {
+    "MAT_BrushedAluminum": {
+      "name": "MAT_BrushedAluminum",
+      "factory": "ember_pbr",
+      "decal_source": null,
+      "Metallic": 1.0,
+      "Roughness": 0.2800000011920929,
+      "Coat Weight": 0.0,
+      "Coat Roughness": 0.07999999821186066,
+      "Emission Strength": 0.0
+    },
+    "MAT_CharredJoint": {
+      "name": "MAT_CharredJoint",
+      "factory": "ember_pbr",
+      "decal_source": null,
+      "Metallic": 0.44999998807907104,
+      "Roughness": 0.6600000262260437,
+      "Coat Weight": 0.0,
+      "Coat Roughness": 0.07999999821186066,
+      "Emission Strength": 0.0
+    },
+    "MAT_Chrome": {
+      "name": "MAT_Chrome",
+      "factory": "ember_pbr",
+      "decal_source": null,
+      "Metallic": 1.0,
+      "Roughness": 0.15000000596046448,
+      "Coat Weight": 0.0,
+      "Coat Roughness": 0.07999999821186066,
+      "Emission Strength": 0.0
+    },
+    "MAT_Chrome_Hot": {
+      "name": "MAT_Chrome_Hot",
+      "factory": "chrome_heat_gradient",
+      "decal_source": null,
+      "Metallic": 1.0,
+      "Roughness": 0.22499999403953552,
+      "Coat Weight": 0.0,
+      "Coat Roughness": 0.07999999821186066,
+      "Emission Strength": 0.0
+    },
+    "MAT_Cone_Orange": {
+      "name": "MAT_Cone_Orange",
+      "factory": "ember_pbr",
+      "decal_source": null,
+      "Metallic": 0.15000000596046448,
+      "Roughness": 0.36000001430511475,
+      "Coat Weight": 0.6000000238418579,
+      "Coat Roughness": 0.07999999821186066,
+      "Emission Strength": 0.0
+    },
+    "MAT_Cone_ReflectiveBand": {
+      "name": "MAT_Cone_ReflectiveBand",
+      "factory": "emissive_pbr",
+      "decal_source": null,
+      "Metallic": 0.0,
+      "Roughness": 0.30000001192092896,
+      "Coat Weight": 0.4000000059604645,
+      "Coat Roughness": 0.029999999329447746,
+      "Emission Strength": 0.550000011920929
+    },
+    "MAT_Container_Navy": {
+      "name": "MAT_Container_Navy",
+      "factory": "ember_pbr",
+      "decal_source": null,
+      "Metallic": 0.4000000059604645,
+      "Roughness": 0.47999998927116394,
+      "Coat Weight": 0.15000000596046448,
+      "Coat Roughness": 0.07999999821186066,
+      "Emission Strength": 0.0
+    },
+    "MAT_Container_Rust": {
+      "name": "MAT_Container_Rust",
+      "factory": "ember_pbr",
+      "decal_source": null,
+      "Metallic": 0.44999998807907104,
+      "Roughness": 0.5099999904632568,
+      "Coat Weight": 0.11999999731779099,
+      "Coat Roughness": 0.07999999821186066,
+      "Emission Strength": 0.0
+    },
+    "MAT_Container_Teal": {
+      "name": "MAT_Container_Teal",
+      "factory": "ember_pbr",
+      "decal_source": null,
+      "Metallic": 0.41999998688697815,
+      "Roughness": 0.4650000035762787,
+      "Coat Weight": 0.15000000596046448,
+      "Coat Roughness": 0.07999999821186066,
+      "Emission Strength": 0.0
+    },
+    "MAT_Copper": {
+      "name": "MAT_Copper",
+      "factory": "ember_pbr",
+      "decal_source": null,
+      "Metallic": 1.0,
+      "Roughness": 0.30000001192092896,
+      "Coat Weight": 0.0,
+      "Coat Roughness": 0.07999999821186066,
+      "Emission Strength": 0.0
+    },
+    "MAT_Core_Ember_Blue": {
+      "name": "MAT_Core_Ember_Blue",
+      "factory": "emissive_pbr",
+      "decal_source": null,
+      "Metallic": 0.0,
+      "Roughness": 0.10000000149011612,
+      "Coat Weight": 0.3499999940395355,
+      "Coat Roughness": 0.029999999329447746,
+      "Emission Strength": 4.199999809265137
+    },
+    "MAT_Core_WhiteHot": {
+      "name": "MAT_Core_WhiteHot",
+      "factory": "pure_emission",
+      "decal_source": null
+    },
+    "MAT_CyanTube_Glow": {
+      "name": "MAT_CyanTube_Glow",
+      "factory": "emissive_pbr",
+      "decal_source": null,
+      "Metallic": 0.0,
+      "Roughness": 0.10000000149011612,
+      "Coat Weight": 0.10000000149011612,
+      "Coat Roughness": 0.029999999329447746,
+      "Emission Strength": 3.200000047683716
+    },
+    "MAT_DarkSkeleton": {
+      "name": "MAT_DarkSkeleton",
+      "factory": "ember_pbr",
+      "decal_source": null,
+      "Metallic": 0.6499999761581421,
+      "Roughness": 0.5199999809265137,
+      "Coat Weight": 0.0,
+      "Coat Roughness": 0.07999999821186066,
+      "Emission Strength": 0.0
+    },
+    "MAT_Eyes_ElectricBlue": {
+      "name": "MAT_Eyes_ElectricBlue",
+      "factory": "emissive_pbr",
+      "decal_source": null,
+      "Metallic": 0.0,
+      "Roughness": 0.10000000149011612,
+      "Coat Weight": 0.4000000059604645,
+      "Coat Roughness": 0.029999999329447746,
+      "Emission Strength": 4.800000190734863
+    },
+    "MAT_Eyes_WhiteHot": {
+      "name": "MAT_Eyes_WhiteHot",
+      "factory": "pure_emission",
+      "decal_source": null
+    },
+    "MAT_FloorPaint_Amber": {
+      "name": "MAT_FloorPaint_Amber",
+      "factory": "ember_pbr",
+      "decal_source": null,
+      "Metallic": 0.05000000074505806,
+      "Roughness": 0.4399999976158142,
+      "Coat Weight": 0.0,
+      "Coat Roughness": 0.07999999821186066,
+      "Emission Strength": 0.0
+    },
+    "MAT_Fog_Foreground_Low": {
+      "name": "MAT_Fog_Foreground_Low",
+      "factory": "volume_scatter",
+      "decal_source": null
+    },
+    "MAT_Fog_Hall_Main": {
+      "name": "MAT_Fog_Hall_Main",
+      "factory": "volume_scatter",
+      "decal_source": null
+    },
+    "MAT_Gate_Dock_Glow": {
+      "name": "MAT_Gate_Dock_Glow",
+      "factory": "emissive_pbr",
+      "decal_source": null,
+      "Metallic": 0.0,
+      "Roughness": 0.25,
+      "Coat Weight": 0.20000000298023224,
+      "Coat Roughness": 0.029999999329447746,
+      "Emission Strength": 1.25
+    },
+    "MAT_GlassCabSide": {
+      "name": "MAT_GlassCabSide",
+      "factory": "ember_pbr",
+      "decal_source": null,
+      "Metallic": 0.10000000149011612,
+      "Roughness": 0.20499999821186066,
+      "Coat Weight": 0.75,
+      "Coat Roughness": 0.11999999731779099,
+      "Emission Strength": 0.18000000715255737
+    },
+    "MAT_GlassDark": {
+      "name": "MAT_GlassDark",
+      "factory": "ember_pbr",
+      "decal_source": null,
+      "Metallic": 0.10000000149011612,
+      "Roughness": 0.2199999988079071,
+      "Coat Weight": 0.75,
+      "Coat Roughness": 0.11999999731779099,
+      "Emission Strength": 0.2199999988079071
+    },
+    "MAT_GoldBrass": {
+      "name": "MAT_GoldBrass",
+      "factory": "ember_pbr",
+      "decal_source": null,
+      "Metallic": 1.0,
+      "Roughness": 0.2800000011920929,
+      "Coat Weight": 0.0,
+      "Coat Roughness": 0.07999999821186066,
+      "Emission Strength": 0.0
+    },
+    "MAT_Headlight_WarmLens": {
+      "name": "MAT_Headlight_WarmLens",
+      "factory": "emissive_pbr",
+      "decal_source": null,
+      "Metallic": 0.0,
+      "Roughness": 0.10000000149011612,
+      "Coat Weight": 0.30000001192092896,
+      "Coat Roughness": 0.029999999329447746,
+      "Emission Strength": 5.199999809265137
+    },
+    "MAT_MachinedSteel": {
+      "name": "MAT_MachinedSteel",
+      "factory": "ember_pbr",
+      "decal_source": null,
+      "Metallic": 0.8600000143051147,
+      "Roughness": 0.3700000047683716,
+      "Coat Weight": 0.0,
+      "Coat Roughness": 0.07999999821186066,
+      "Emission Strength": 0.0
+    },
+    "MAT_Marker_Amber": {
+      "name": "MAT_Marker_Amber",
+      "factory": "emissive_pbr",
+      "decal_source": null,
+      "Metallic": 0.0,
+      "Roughness": 0.10000000149011612,
+      "Coat Weight": 0.3499999940395355,
+      "Coat Roughness": 0.029999999329447746,
+      "Emission Strength": 4.800000190734863
+    },
+    "MAT_Paint_Blue_Clean": {
+      "name": "MAT_Paint_Blue_Clean",
+      "factory": "ember_pbr",
+      "decal_source": null,
+      "Metallic": 0.5199999809265137,
+      "Roughness": 0.23000000417232513,
+      "Coat Weight": 1.0,
+      "Coat Roughness": 0.11999999731779099,
+      "Emission Strength": 0.0
+    },
+    "MAT_Paint_Blue_Crown": {
+      "name": "MAT_Paint_Blue_Crown",
+      "factory": "ember_pbr",
+      "decal_source": null,
+      "Metallic": 0.5,
+      "Roughness": 0.23000000417232513,
+      "Coat Weight": 0.75,
+      "Coat Roughness": 0.12999999523162842,
+      "Emission Strength": 0.0
+    },
+    "MAT_Paint_Blue_Flame": {
+      "name": "MAT_Paint_Blue_Flame",
+      "factory": "ember_pbr",
+      "decal_source": "assets/flame_livery.png (procedural numpy/Pillow)",
+      "Metallic": 0.5199999809265137,
+      "Roughness": 0.2199999988079071,
+      "Coat Weight": 1.0,
+      "Coat Roughness": 0.11999999731779099,
+      "Emission Strength": 0.0
+    },
+    "MAT_Paint_Blue_Flame_B": {
+      "name": "MAT_Paint_Blue_Flame_B",
+      "factory": "ember_pbr",
+      "decal_source": "assets/flame_livery.png (procedural numpy/Pillow)",
+      "Metallic": 0.5199999809265137,
+      "Roughness": 0.2199999988079071,
+      "Coat Weight": 1.0,
+      "Coat Roughness": 0.11999999731779099,
+      "Emission Strength": 0.0
+    },
+    "MAT_Paint_Red_Clean": {
+      "name": "MAT_Paint_Red_Clean",
+      "factory": "ember_pbr",
+      "decal_source": null,
+      "Metallic": 0.5199999809265137,
+      "Roughness": 0.23000000417232513,
+      "Coat Weight": 1.0,
+      "Coat Roughness": 0.11999999731779099,
+      "Emission Strength": 0.0
+    },
+    "MAT_Paint_Red_Flame": {
+      "name": "MAT_Paint_Red_Flame",
+      "factory": "ember_pbr",
+      "decal_source": "assets/flame_livery.png (procedural numpy/Pillow)",
+      "Metallic": 0.47999998927116394,
+      "Roughness": 0.2199999988079071,
+      "Coat Weight": 1.0,
+      "Coat Roughness": 0.11999999731779099,
+      "Emission Strength": 0.0
+    },
+    "MAT_Paint_Red_Flame_B": {
+      "name": "MAT_Paint_Red_Flame_B",
+      "factory": "ember_pbr",
+      "decal_source": "assets/flame_livery.png (procedural numpy/Pillow)",
+      "Metallic": 0.47999998927116394,
+      "Roughness": 0.2199999988079071,
+      "Coat Weight": 1.0,
+      "Coat Roughness": 0.11999999731779099,
+      "Emission Strength": 0.0
+    },
+    "MAT_Puddle_Gloss": {
+      "name": "MAT_Puddle_Gloss",
+      "factory": "ember_pbr",
+      "decal_source": null,
+      "Metallic": 0.11999999731779099,
+      "Roughness": 0.03999999910593033,
+      "Coat Weight": 1.0,
+      "Coat Roughness": 0.019999999552965164,
+      "Emission Strength": 0.0
+    },
+    "MAT_Rubber": {
+      "name": "MAT_Rubber",
+      "factory": "ember_pbr",
+      "decal_source": null,
+      "Metallic": 0.0,
+      "Roughness": 0.6899999976158142,
+      "Coat Weight": 0.0,
+      "Coat Roughness": 0.07999999821186066,
+      "Emission Strength": 0.0
+    },
+    "MAT_Sign_Terminal_Emission": {
+      "name": "MAT_Sign_Terminal_Emission",
+      "factory": "image_texture_alpha_emission",
+      "decal_source": null,
+      "Metallic": 0.0,
+      "Roughness": 0.44999998807907104,
+      "Coat Weight": 0.0,
+      "Coat Roughness": 0.029999999329447746,
+      "Emission Strength": 0.800000011920929
+    },
+    "MAT_SilverFace_Satin": {
+      "name": "MAT_SilverFace_Satin",
+      "factory": "ember_pbr",
+      "decal_source": null,
+      "Metallic": 0.7799999713897705,
+      "Roughness": 0.35499998927116394,
+      "Coat Weight": 0.18000000715255737,
+      "Coat Roughness": 0.1599999964237213,
+      "Emission Strength": 0.0
+    },
+    "MAT_Stack_EmberGlow": {
+      "name": "MAT_Stack_EmberGlow",
+      "factory": "emissive_pbr",
+      "decal_source": null,
+      "Metallic": 0.0,
+      "Roughness": 0.10000000149011612,
+      "Coat Weight": 0.20000000298023224,
+      "Coat Roughness": 0.029999999329447746,
+      "Emission Strength": 3.0
+    },
+    "MAT_Stencil_EMBER_Emission": {
+      "name": "MAT_Stencil_EMBER_Emission",
+      "factory": "image_texture_alpha_emission",
+      "decal_source": null,
+      "Metallic": 0.0,
+      "Roughness": 0.44999998807907104,
+      "Coat Weight": 0.0,
+      "Coat Roughness": 0.029999999329447746,
+      "Emission Strength": 0.3400000035762787
+    },
+    "MAT_Stencil_HWT_Emission": {
+      "name": "MAT_Stencil_HWT_Emission",
+      "factory": "image_texture_alpha_emission",
+      "decal_source": null,
+      "Metallic": 0.0,
+      "Roughness": 0.44999998807907104,
+      "Coat Weight": 0.0,
+      "Coat Roughness": 0.029999999329447746,
+      "Emission Strength": 0.36000001430511475
+    },
+    "MAT_Warehouse_Concrete": {
+      "name": "MAT_Warehouse_Concrete",
+      "factory": "ember_pbr",
+      "decal_source": null,
+      "Metallic": 0.0,
+      "Roughness": 0.6299999952316284,
+      "Coat Weight": 0.0,
+      "Coat Roughness": 0.07999999821186066,
+      "Emission Strength": 0.0
+    },
+    "MAT_Warehouse_Steel": {
+      "name": "MAT_Warehouse_Steel",
+      "factory": "ember_pbr",
+      "decal_source": null,
+      "Metallic": 0.7200000286102295,
+      "Roughness": 0.4000000059604645,
+      "Coat Weight": 0.0,
+      "Coat Roughness": 0.07999999821186066,
+      "Emission Strength": 0.0
+    },
+    "MAT_WetConcrete": {
+      "name": "MAT_WetConcrete",
+      "factory": "wet_concrete",
+      "decal_source": null,
+      "Metallic": 0.0,
+      "Roughness": 0.5,
+      "Coat Weight": 0.0,
+      "Coat Roughness": 0.029999999329447746,
+      "Emission Strength": 0.0
+    },
+    "MAT_Window_Grid_Glow": {
+      "name": "MAT_Window_Grid_Glow",
+      "factory": "emissive_pbr",
+      "decal_source": null,
+      "Metallic": 0.0,
+      "Roughness": 0.15000000596046448,
+      "Coat Weight": 0.5,
+      "Coat Roughness": 0.029999999329447746,
+      "Emission Strength": 1.350000023841858
+    }
+  }
+}
