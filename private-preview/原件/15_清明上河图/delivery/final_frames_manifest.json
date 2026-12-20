@@ -1,0 +1,20 @@
+{
+  "assembled_at": "2026-12-20 20:31:04",
+  "candidate_master": "/Users/yang/Downloads/清明上河图/tests/realism_r5_master.blend",
+  "raw_chunks": [
+    "/Users/yang/Downloads/清明上河图/renders/final_raw/w1",
+    "/Users/yang/Downloads/清明上河图/renders/final_raw/w2",
+    "/Users/yang/Downloads/清明上河图/renders/final_raw/w3",
+    "/Users/yang/Downloads/清明上河图/renders/final_raw/w4"
+  ],
+  "graded_chunks": [
+    "/Users/yang/Downloads/清明上河图/renders/final_graded/w1",
+    "/Users/yang/Downloads/清明上河图/renders/final_graded/w2",
+    "/Users/yang/Downloads/清明上河图/renders/final_graded/w3",
+    "/Users/yang/Downloads/清明上河图/renders/final_graded/w4"
+  ],
+  "frames": 1440,
+  "missing": 0,
+  "total_bytes": 19858838027,
+  "grade_seconds": 302.2
+}
