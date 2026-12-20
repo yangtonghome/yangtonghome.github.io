@@ -1,0 +1,2539 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060b16">
+<title>外滩 · 昼夜与日全食</title>
+<style>
+  :root {
+    --ink: #f7f1e5;
+    --paper: #fff3dc;
+    --ui-accent: #f2d6a5;
+    --bg-deep: #050912;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    color: var(--ink);
+    background: var(--bg-deep);
+  }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+    background:
+      radial-gradient(1100px 720px at 50% 45%, #192a43 0%, #0a1424 52%, #040911 100%);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .viewport {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 0;
+  }
+
+  .cinema {
+    position: relative;
+    width: min(100vw, calc(100vh * 1.6));
+    width: min(100vw, calc(100dvh * 1.6));
+    aspect-ratio: 16 / 10;
+  }
+
+  .frame {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #07101f;
+    isolation: isolate;
+    box-shadow:
+      0 34px 90px rgba(0, 0, 0, .55),
+      0 9px 26px rgba(2, 7, 16, .45);
+  }
+
+  .frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow:
+      inset 0 0 100px rgba(2, 6, 14, .5),
+      inset 0 0 0 1px rgba(255, 235, 198, .14);
+  }
+
+  #scene {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ---------------- HUD ---------------- */
+  .hud {
+    position: absolute;
+    z-index: 5;
+    top: 14px;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 9px 18px 10px;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 238, 210, .17);
+    background: linear-gradient(180deg, rgba(7, 14, 28, .9), rgba(7, 14, 28, .72));
+    -webkit-backdrop-filter: blur(18px) saturate(1.12);
+    backdrop-filter: blur(18px) saturate(1.12);
+    box-shadow:
+      0 12px 38px rgba(0, 0, 0, .35),
+      inset 0 1px 0 rgba(255, 246, 226, .09);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    flex: 1 1 360px;
+    min-width: 0;
+  }
+
+  .emblem {
+    flex: none;
+    width: 43px;
+    height: 43px;
+    display: block;
+  }
+
+  .brand-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .kicker {
+    margin: 0;
+    font-family: "Avenir Next", "Helvetica Neue", "PingFang SC", sans-serif;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: .24em;
+    text-transform: uppercase;
+    color: var(--ui-accent);
+    opacity: .92;
+    white-space: nowrap;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
+    font-size: clamp(18px, 2vw, 25px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: .07em;
+    color: #f9f3e7;
+    white-space: nowrap;
+  }
+
+  .sub {
+    margin: 2px 0 0;
+    font-size: 10.5px;
+    line-height: 1.35;
+    letter-spacing: .03em;
+    color: rgba(245, 237, 225, .65);
+    white-space: nowrap;
+  }
+
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1 1 400px;
+    min-width: 0;
+    max-width: 560px;
+  }
+
+  .phase-chips {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .chip {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border: 1px solid rgba(255, 239, 212, .18);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .035);
+    color: rgba(247, 241, 229, .68);
+    font: 600 11px/1.2 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    letter-spacing: .05em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color .25s ease, border-color .25s ease, background-color .25s ease, box-shadow .25s ease;
+  }
+
+  .chip::before {
+    content: "";
+    width: 4.5px;
+    height: 4.5px;
+    border-radius: 50%;
+    background: rgba(255, 239, 212, .28);
+    transition: background-color .25s ease, box-shadow .25s ease;
+  }
+
+  .chip:hover {
+    color: #fff4e1;
+    border-color: rgba(255, 236, 204, .5);
+  }
+
+  .chip.active {
+    color: var(--ui-accent);
+    border-color: var(--ui-accent);
+    background: rgba(255, 236, 204, .13);
+    box-shadow: 0 0 16px rgba(255, 209, 148, .12);
+  }
+
+  .chip.active::before {
+    background: var(--ui-accent);
+    box-shadow: 0 0 7px var(--ui-accent);
+  }
+
+  .chip:focus-visible,
+  .toggle:focus-visible,
+  .rail:focus-visible {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: 2px;
+  }
+
+  .transport {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .toggle {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 31px;
+    height: 31px;
+    padding: 0;
+    border: 1px solid rgba(255, 239, 212, .28);
+    border-radius: 50%;
+    background: rgba(255, 236, 204, .08);
+    color: var(--ui-accent);
+    cursor: pointer;
+    transition: background-color .2s ease, border-color .2s ease, transform .2s ease;
+  }
+
+  .toggle:hover {
+    background: rgba(255, 236, 204, .17);
+    border-color: var(--ui-accent);
+  }
+
+  .toggle:active { transform: scale(.94); }
+
+  .toggle svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  .toggle .ico-play { display: none; }
+  .is-paused .toggle .ico-play { display: block; }
+  .is-paused .toggle .ico-pause { display: none; }
+
+  .clock {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: ui-monospace, "SF Mono", "Menlo", "Consolas", monospace;
+    font-size: 11px;
+    letter-spacing: .04em;
+    color: rgba(247, 241, 229, .82);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .clock-label {
+    font-family: "PingFang SC", sans-serif;
+    font-size: 9px;
+    letter-spacing: .12em;
+    color: rgba(247, 241, 229, .45);
+  }
+
+  .rail {
+    position: relative;
+    flex: 1 1 180px;
+    min-width: 100px;
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .13);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05);
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  .rail-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--ui-accent), #fff4e0);
+    pointer-events: none;
+  }
+
+  .rail .tick {
+    position: absolute;
+    top: -3px;
+    width: 2px;
+    height: 16px;
+    margin-left: -1px;
+    border-radius: 2px;
+    background: rgba(255, 241, 219, .43);
+    pointer-events: none;
+  }
+
+  .thumb {
+    position: absolute;
+    top: 50%;
+    left: 0%;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border: 2px solid #fff4e0;
+    border-radius: 50%;
+    background: var(--ui-accent);
+    box-shadow:
+      0 0 0 3px rgba(7, 14, 28, .9),
+      0 0 12px rgba(255, 219, 168, .5);
+    pointer-events: none;
+  }
+
+  .hint {
+    flex: none;
+    font-size: 9px;
+    letter-spacing: .04em;
+    color: rgba(247, 241, 229, .47);
+    white-space: nowrap;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .page-foot { display: none; }
+
+  /* ---------------- SVG paint classes ---------------- */
+  .stone   { fill: var(--stone); }
+  .stone-d { fill: var(--stone-deep); }
+  .stone-l { fill: var(--stone-light); }
+  .brick   { fill: var(--brick); }
+  .brick-d { fill: var(--brick-deep); }
+  .copper  { fill: var(--copper); }
+  .trim    { fill: none; stroke: var(--trim); }
+  .trim-f  { fill: var(--trim); }
+  .gold-f  { fill: var(--gold); }
+  .glass-a { fill: var(--glass-a); }
+  .glass-b { fill: var(--glass-b); }
+  .glass-d { fill: var(--glass-deep); }
+  .glint   { fill: none; stroke: var(--glass-b); }
+  .metal   { fill: none; stroke: var(--glass-b); }
+  .win-base { fill: var(--window-base); }
+  .floor-line { fill: none; stroke: var(--floor-line); }
+  .cloudShape { fill: var(--cloud); }
+  .hazeShape  { fill: var(--haze); }
+  .fg-fill    { fill: var(--foreground); }
+  .land-fill  { fill: var(--land); }
+  .rail-line  { fill: none; stroke: var(--rail); }
+  .rail-post  { fill: var(--trim); opacity: .5; }
+  .rail-mark  { fill: none; stroke: var(--rail); }
+  .lane-line  { fill: none; stroke: var(--rail); stroke-dasharray: 22 17; stroke-linecap: round; opacity: .55; }
+  .sunRay     { fill: none; stroke: var(--sun-edge); stroke-linecap: round; }
+  .rippleGlint { fill: none; stroke: var(--ripple); stroke-linecap: round; }
+  .art-caption {
+    font-family: "Avenir Next", "Optima", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    font-size: 9.6px;
+    letter-spacing: .23em;
+    fill: #f5e8d3;
+    opacity: .8;
+  }
+  .art-caption .cn {
+    font-family: "Songti SC", "STSong", "PingFang SC", serif;
+    letter-spacing: .18em;
+  }
+  .clock-face { fill: #162333; }
+
+  .reflectionLayer { mix-blend-mode: screen; }
+  .screenGlow { mix-blend-mode: screen; }
+
+  .bundLights { filter: drop-shadow(0 0 2.4px rgba(255, 190, 108, .45)); }
+  .pudongLights { filter: drop-shadow(0 0 2px rgba(92, 205, 255, .32)); }
+  .beaconLayer { filter: drop-shadow(0 0 3px rgba(255, 80, 64, .6)); }
+  .lampLayer { filter: drop-shadow(0 0 3px rgba(255, 195, 115, .55)); }
+
+  /* ---------------- continuous motion ---------------- */
+  .vehicle.drive-right {
+    animation-name: driveRight;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+  .vehicle.drive-left {
+    animation-name: driveLeft;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+  @keyframes driveRight {
+    from { transform: translateX(-140px); }
+    to   { transform: translateX(1580px); }
+  }
+  @keyframes driveLeft {
+    from { transform: translateX(1580px); }
+    to   { transform: translateX(-140px); }
+  }
+
+  .cloud-a { animation: cloudDriftA 42s ease-in-out infinite alternate; }
+  .cloud-b { animation: cloudDriftB 31s ease-in-out infinite alternate; animation-delay: -8s; }
+  .cloud-c { animation: cloudDriftA 38s ease-in-out infinite alternate-reverse; animation-delay: -5s; }
+  .cloud-d { animation: cloudDriftB 36s ease-in-out infinite alternate; animation-delay: -11s; }
+  @keyframes cloudDriftA {
+    from { transform: translate(-22px, 2px); }
+    to   { transform: translate(18px, -3px); }
+  }
+  @keyframes cloudDriftB {
+    from { transform: translate(16px, 0); }
+    to   { transform: translate(-14px, 3px); }
+  }
+
+  .birdFlock { animation: flockDrift 27s ease-in-out infinite alternate; }
+  @keyframes flockDrift {
+    from { transform: translate(-24px, 4px); }
+    to   { transform: translate(26px, -5px); }
+  }
+
+  .boat-a { animation: boatSwayA 26s ease-in-out infinite alternate; animation-delay: -4s; }
+  .boat-b { animation: boatSwayB 20s ease-in-out infinite alternate; animation-delay: -7s; }
+  @keyframes boatSwayA {
+    from { transform: translateX(-14px); }
+    to   { transform: translateX(16px); }
+  }
+  @keyframes boatSwayB {
+    from { transform: translateX(12px); }
+    to   { transform: translateX(-10px); }
+  }
+
+  .star, .sparkStar {
+    animation-name: twinkle;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: .35; }
+    42%      { opacity: .95; }
+    70%      { opacity: .55; }
+  }
+
+  .rippleGlint {
+    animation-name: rippleDrift;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+  }
+  @keyframes rippleDrift {
+    from { transform: translateX(-3.5px); }
+    to   { transform: translateX(4px); }
+  }
+
+  .beacon {
+    animation-name: beaconPulse;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+  }
+  @keyframes beaconPulse {
+    from { opacity: .32; }
+    to   { opacity: 1; }
+  }
+
+  .lampBulb {
+    animation-name: lampFlicker;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+  }
+  @keyframes lampFlicker {
+    from { opacity: .8; }
+    to   { opacity: 1; }
+  }
+
+  .coronaBreath {
+    animation-name: coronaBreath;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+  }
+  @keyframes coronaBreath {
+    from { opacity: .78; }
+    to   { opacity: 1; }
+  }
+
+  .is-paused .vehicle,
+  .is-paused .cloud,
+  .is-paused .birdFlock,
+  .is-paused .boat-a,
+  .is-paused .boat-b,
+  .is-paused .star,
+  .is-paused .sparkStar,
+  .is-paused .rippleGlint,
+  .is-paused .beacon,
+  .is-paused .lampBulb,
+  .is-paused .coronaBreath {
+    animation-play-state: paused;
+  }
+
+  /* ---------------- responsive ---------------- */
+  @media (max-width: 1120px) and (orientation: landscape) {
+    .hint { display: none; }
+    .sub { display: none; }
+    .brand { flex: 1 1 260px; }
+    .brand h1 { font-size: 21px; }
+    .controls { max-width: 540px; }
+  }
+
+  @media (max-width: 850px) and (orientation: landscape) {
+    .hud { top: 10px; left: 14px; right: 14px; padding: 8px 14px 9px; gap: 14px; }
+    .kicker { display: none; }
+    .brand { flex: 1 1 210px; }
+    .brand h1 { font-size: 19px; }
+    .brand-copy { gap: 0; }
+    .chip { padding: 4px 8px; font-size: 10.5px; }
+    .clock { font-size: 10px; }
+    .toggle { width: 28px; height: 28px; }
+    .controls { flex: 1 1 360px; max-width: none; gap: 5px; }
+    .rail { min-width: 80px; }
+  }
+
+  @media (orientation: portrait), (max-width: 640px) {
+    .viewport {
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 0;
+      padding: 16px 12px 24px;
+    }
+    .cinema {
+      width: min(calc(100vw - 24px), 760px);
+      height: auto;
+      aspect-ratio: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .frame {
+      position: relative;
+      inset: auto;
+      order: 2;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 10;
+      border-radius: 16px;
+    }
+    .hud {
+      position: static;
+      top: auto;
+      left: auto;
+      right: auto;
+      order: 1;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 11px;
+      padding: 13px 14px 14px;
+      border-radius: 14px;
+    }
+    .brand { flex: 0 0 auto; gap: 11px; }
+    .emblem { width: 38px; height: 38px; }
+    .kicker { font-size: 7.5px; letter-spacing: .18em; white-space: normal; }
+    .brand h1 { font-size: clamp(20px, 5.2vw, 24px); white-space: normal; }
+    .sub { font-size: 10.5px; white-space: normal; }
+    .controls { flex: 0 0 auto; width: 100%; max-width: none; gap: 8px; }
+    .chip { font-size: 11px; padding: 5px 9px; }
+    .transport { flex-wrap: wrap; gap: 8px; }
+    .rail { flex: 1 1 140px; min-width: 100px; }
+    .hint { display: none; }
+    .page-foot {
+      display: block;
+      width: 100%;
+      max-width: 760px;
+      margin: 8px 0 0;
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.8;
+      letter-spacing: .05em;
+      color: rgba(241, 233, 218, .55);
+    }
+    .page-foot strong {
+      color: var(--ui-accent);
+      font-weight: 600;
+      letter-spacing: .12em;
+    }
+  }
+
+  @media (orientation: portrait) {
+    .viewport { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+<div class="viewport" id="app">
+  <div class="cinema">
+    <div class="frame">
+      <svg id="scene" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="sceneTitle sceneDesc">
+        <title id="sceneTitle">外滩昼夜与日全食动态插画</title>
+        <desc id="sceneDesc">左侧是外滩万国建筑群（汇丰银行大楼、江海关大楼、和平饭店、中国银行大楼、上海大厦）与滨江大道，中央是黄浦江，右侧是陆家嘴天际线，包括东方明珠、金茂大厦、上海中心、环球金融中心与 IFC 双子塔。画面随时间从白昼转为黄昏、夜色，在破晓时分进入日全食，最后复明回到白昼。</desc>
+
+        <defs>
+          <!-- sky / light -->
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop id="skyStop0" offset="0" stop-color="#68b6e6"/>
+            <stop id="skyStop1" offset="0.56" stop-color="#b3dff1"/>
+            <stop id="skyStop2" offset="0.82" stop-color="#f5e8d2"/>
+            <stop id="skyStop3" offset="1" stop-color="#ffe3b6"/>
+          </linearGradient>
+          <radialGradient id="horizonRad" cx="50%" cy="50%" r="50%">
+            <stop id="hzStop0" offset="0" stop-color="#ffe3b6" stop-opacity=".9"/>
+            <stop id="hzStop1" offset="0.55" stop-color="#ffe3b6" stop-opacity=".35"/>
+            <stop id="hzStop2" offset="1" stop-color="#ffe3b6" stop-opacity="0"/>
+          </radialGradient>
+
+          <radialGradient id="sunCoreGrad" cx="50%" cy="50%" r="50%">
+            <stop id="sunStop0" offset="0" stop-color="#fff8dc"/>
+            <stop id="sunStop1" offset="0.6" stop-color="#fff0c4"/>
+            <stop id="sunStop2" offset="1" stop-color="#ffe29a"/>
+          </radialGradient>
+          <radialGradient id="sunHaloGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0" style="stop-color: var(--sun-edge)" stop-opacity=".72"/>
+            <stop offset="0.38" style="stop-color: var(--sun-edge)" stop-opacity=".24"/>
+            <stop offset="1" stop-color="#fff4d1" stop-opacity="0"/>
+          </radialGradient>
+
+          <radialGradient id="moonHaloGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#fff4e4" stop-opacity=".55"/>
+            <stop offset="0.42" stop-color="#f2e1cc" stop-opacity=".17"/>
+            <stop offset="1" stop-color="#f2e1cc" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="moonGrad" cx="42%" cy="34%" r="72%">
+            <stop offset="0" stop-color="#fffdf6"/>
+            <stop offset="0.55" stop-color="#f5e7d2"/>
+            <stop offset="1" stop-color="#c9b9a6"/>
+          </radialGradient>
+
+          <radialGradient id="coronaGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#fff3de" stop-opacity="0"/>
+            <stop offset="0.35" stop-color="#fff3de" stop-opacity="0"/>
+            <stop offset="0.40" stop-color="#fff5e2" stop-opacity=".72"/>
+            <stop offset="0.47" stop-color="#fff2dd" stop-opacity=".95"/>
+            <stop offset="0.56" stop-color="#f7d8d4" stop-opacity=".64"/>
+            <stop offset="0.68" stop-color="#e2b8d9" stop-opacity=".34"/>
+            <stop offset="0.84" stop-color="#b998e6" stop-opacity=".13"/>
+            <stop offset="1" stop-color="#9e88df" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="diskGrad" cx="45%" cy="40%" r="68%">
+            <stop offset="0" stop-color="#17141f"/>
+            <stop offset="0.62" stop-color="#1f1b2b"/>
+            <stop offset="1" stop-color="#332c3e"/>
+          </radialGradient>
+          <radialGradient id="beadGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#fff6e2" stop-opacity=".95"/>
+            <stop offset="0.35" stop-color="#ffd9c7" stop-opacity=".5"/>
+            <stop offset="1" stop-color="#ffd9c7" stop-opacity="0"/>
+          </radialGradient>
+
+          <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#ffe1a8" stop-opacity=".9"/>
+            <stop offset="0.45" stop-color="#ffcb86" stop-opacity=".45"/>
+            <stop offset="1" stop-color="#ffcb86" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="beaconHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#ff6e5a" stop-opacity=".8"/>
+            <stop offset="0.45" stop-color="#ff6e5a" stop-opacity=".3"/>
+            <stop offset="1" stop-color="#ff6e5a" stop-opacity="0"/>
+          </radialGradient>
+
+          <!-- atmospheric glows -->
+          <radialGradient id="auraPink" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#ff86c8" stop-opacity=".5"/>
+            <stop offset="0.48" stop-color="#ff86c8" stop-opacity=".22"/>
+            <stop offset="1" stop-color="#ff86c8" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="auraCyan" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#78e8ff" stop-opacity=".45"/>
+            <stop offset="0.5" stop-color="#78e8ff" stop-opacity=".18"/>
+            <stop offset="1" stop-color="#78e8ff" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="auraGold" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#ffd27d" stop-opacity=".42"/>
+            <stop offset="0.5" stop-color="#ffd27d" stop-opacity=".16"/>
+            <stop offset="1" stop-color="#ffd27d" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="auraBlue" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#6eaaff" stop-opacity=".38"/>
+            <stop offset="0.5" stop-color="#6eaaff" stop-opacity=".14"/>
+            <stop offset="1" stop-color="#6eaaff" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="auraViolet" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#b58fff" stop-opacity=".34"/>
+            <stop offset="0.5" stop-color="#b58fff" stop-opacity=".12"/>
+            <stop offset="1" stop-color="#b58fff" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="auraAmber" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#ffcc83" stop-opacity=".5"/>
+            <stop offset="0.46" stop-color="#ffc181" stop-opacity=".2"/>
+            <stop offset="1" stop-color="#ffc181" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="milkyGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#b7a0ff" stop-opacity="0"/>
+            <stop offset="0.32" stop-color="#d0aeff" stop-opacity=".26"/>
+            <stop offset="0.58" stop-color="#ffe8de" stop-opacity=".3"/>
+            <stop offset="0.84" stop-color="#d0b4f2" stop-opacity=".18"/>
+            <stop offset="1" stop-color="#d0b4f2" stop-opacity="0"/>
+          </linearGradient>
+
+          <!-- river -->
+          <linearGradient id="riverGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop id="rivStop0" offset="0" stop-color="#9abfc0"/>
+            <stop id="rivStop1" offset="0.55" stop-color="#4e93a0"/>
+            <stop id="rivStop2" offset="1" stop-color="#223f57"/>
+          </linearGradient>
+          <linearGradient id="riverSheen" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff8ec" stop-opacity=".35"/>
+            <stop offset="0.22" stop-color="#ffe6d0" stop-opacity=".12"/>
+            <stop offset="0.55" stop-color="#fff8ec" stop-opacity="0"/>
+          </linearGradient>
+
+          <linearGradient id="refPink" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ff8cc6" stop-opacity=".9"/>
+            <stop offset="0.3" stop-color="#ff8cc6" stop-opacity=".58"/>
+            <stop offset="0.7" stop-color="#ff77b4" stop-opacity=".22"/>
+            <stop offset="1" stop-color="#ff77b4" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="refGold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffd27a" stop-opacity=".9"/>
+            <stop offset="0.3" stop-color="#ffc56a" stop-opacity=".58"/>
+            <stop offset="0.7" stop-color="#ffb85b" stop-opacity=".22"/>
+            <stop offset="1" stop-color="#ffb85b" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="refCyan" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#7ce7f1" stop-opacity=".9"/>
+            <stop offset="0.3" stop-color="#66d7e8" stop-opacity=".58"/>
+            <stop offset="0.7" stop-color="#56bfdf" stop-opacity=".22"/>
+            <stop offset="1" stop-color="#56bfdf" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="refBlue" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#6ba9f3" stop-opacity=".9"/>
+            <stop offset="0.3" stop-color="#5a98e6" stop-opacity=".58"/>
+            <stop offset="0.7" stop-color="#4b80d3" stop-opacity=".22"/>
+            <stop offset="1" stop-color="#4b80d3" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="refViolet" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#b18af4" stop-opacity=".86"/>
+            <stop offset="0.3" stop-color="#9e7de2" stop-opacity=".54"/>
+            <stop offset="0.7" stop-color="#8c70cd" stop-opacity=".2"/>
+            <stop offset="1" stop-color="#8c70cd" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="refWarm" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffd9a0" stop-opacity=".82"/>
+            <stop offset="0.3" stop-color="#ffcb8f" stop-opacity=".5"/>
+            <stop offset="0.7" stop-color="#ffbe7e" stop-opacity=".2"/>
+            <stop offset="1" stop-color="#ffbe7e" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="refWhite" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff2dd" stop-opacity=".9"/>
+            <stop offset="0.3" stop-color="#ffe8c8" stop-opacity=".55"/>
+            <stop offset="0.7" stop-color="#ffddb0" stop-opacity=".2"/>
+            <stop offset="1" stop-color="#ffddb0" stop-opacity="0"/>
+          </linearGradient>
+
+          <linearGradient id="sunRefGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop id="srefA0" offset="0" stop-color="#fff6d0" stop-opacity=".9"/>
+            <stop id="srefA1" offset="0.42" stop-color="#ffd184" stop-opacity=".5"/>
+            <stop id="srefA2" offset="1" stop-color="#ffd184" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="sunRefCore" x1="0" y1="0" x2="0" y2="1">
+            <stop id="srefB0" offset="0" stop-color="#fff6d0" stop-opacity="1"/>
+            <stop id="srefB1" offset="0.55" stop-color="#ffe1a0" stop-opacity=".7"/>
+            <stop id="srefB2" offset="1" stop-color="#ffe1a0" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="moonRefGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffe9d4" stop-opacity=".8"/>
+            <stop offset="0.45" stop-color="#ffd6bd" stop-opacity=".4"/>
+            <stop offset="1" stop-color="#ffd6bd" stop-opacity="0"/>
+          </linearGradient>
+
+          <!-- ground / architecture / glass -->
+          <linearGradient id="quayGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" style="stop-color: var(--quay)"/>
+            <stop offset="1" style="stop-color: var(--quay)" stop-opacity=".82"/>
+          </linearGradient>
+          <linearGradient id="roadGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" style="stop-color: var(--road)"/>
+            <stop offset="1" style="stop-color: var(--road-deep)"/>
+          </linearGradient>
+          <linearGradient id="fgGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" style="stop-color: var(--foreground)"/>
+            <stop offset="1" style="stop-color: var(--foreground)" stop-opacity=".86"/>
+          </linearGradient>
+
+          <radialGradient id="domeGrad" cx="42%" cy="30%" r="70%">
+            <stop offset="0" style="stop-color: var(--stone-light)"/>
+            <stop offset="0.55" style="stop-color: var(--stone)"/>
+            <stop offset="1" style="stop-color: var(--stone-deep)"/>
+          </radialGradient>
+          <radialGradient id="pearlGrad" cx="38%" cy="32%" r="72%">
+            <stop offset="0" style="stop-color: var(--pearl-c)"/>
+            <stop offset="0.48" style="stop-color: var(--pearl-a)"/>
+            <stop offset="1" style="stop-color: var(--pearl-b)"/>
+          </radialGradient>
+          <linearGradient id="shanghaiGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" style="stop-color: var(--glass-a)"/>
+            <stop offset="0.34" style="stop-color: var(--glass-b)"/>
+            <stop offset="0.7" style="stop-color: var(--glass-a)"/>
+            <stop offset="1" style="stop-color: var(--glass-deep)"/>
+          </linearGradient>
+          <linearGradient id="jinmaoGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" style="stop-color: var(--glass-b)"/>
+            <stop offset="0.38" style="stop-color: var(--gold)"/>
+            <stop offset="1" style="stop-color: var(--glass-deep)"/>
+          </linearGradient>
+          <linearGradient id="swfcGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" style="stop-color: var(--glass-b)"/>
+            <stop offset="0.4" style="stop-color: var(--glass-a)"/>
+            <stop offset="1" style="stop-color: var(--glass-deep)"/>
+          </linearGradient>
+          <linearGradient id="ifcGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" style="stop-color: var(--glass-b)"/>
+            <stop offset="0.4" style="stop-color: var(--glass-a)"/>
+            <stop offset="1" style="stop-color: var(--glass-deep)"/>
+          </linearGradient>
+          <linearGradient id="backGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" style="stop-color: var(--glass-a)"/>
+            <stop offset="0.6" style="stop-color: var(--glass-deep)"/>
+            <stop offset="1" style="stop-color: var(--glass-shadow)"/>
+          </linearGradient>
+
+          <!-- traffic lights -->
+          <linearGradient id="headBeam" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#fff3cb" stop-opacity=".85"/>
+            <stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="tailTrail" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#ff5a55" stop-opacity="0"/>
+            <stop offset="1" stop-color="#ff5a55" stop-opacity=".8"/>
+          </linearGradient>
+
+          <!-- silhouettes -->
+          <path id="shapeB1" d="M 584 628 L 584 586 L 590 578 L 616 578 L 622 586 L 622 628 Z"/>
+          <path id="shapeB2" d="M 630 628 L 630 602 L 642 580 L 650 580 L 662 602 L 662 628 Z"/>
+          <path id="shapeLD" d="M 688 628 L 688 606 L 692 600 L 734 600 L 738 606 L 738 628 Z"/>
+          <path id="shapeB4" d="M 826 628 L 826 466 L 834 458 L 834 394 L 846 388 L 846 344 L 852 328 L 864 344 L 864 388 L 874 394 L 874 458 L 878 466 L 878 628 Z"/>
+          <path id="shapeB5" d="M 884 628 L 884 420 L 890 404 L 910 404 L 916 420 L 916 628 Z"/>
+          <path id="shapeB6" d="M 984 628 L 984 426 L 990 408 L 1006 408 L 1012 426 L 1012 628 Z"/>
+          <path id="shapeB7" d="M 1150 628 L 1150 408 L 1156 392 L 1168 392 L 1174 408 L 1174 628 Z"/>
+          <path id="shapeB8" d="M 1266 628 L 1266 416 L 1272 400 L 1280 400 L 1286 416 L 1286 628 Z"/>
+          <path id="shapeJinmao" d="M 904 628 L 904 572 L 910 572 L 910 534 L 917 534 L 917 496 L 924 496 L 924 460 L 930 460 L 930 426 L 935 426 L 935 386 L 937.5 386 L 940 254 L 942.5 386 L 945 386 L 945 426 L 950 426 L 950 460 L 956 460 L 956 496 L 963 496 L 963 534 L 970 534 L 970 572 L 976 572 L 976 628 Z"/>
+          <path id="shapeSh" d="M 1018 628 C 1018 592 1012 552 1020 508 C 1026 476 1032 438 1042 394 C 1052 348 1064 282 1076 208 C 1078 190 1082 168 1084 157 L 1088 162 C 1094 186 1099 220 1108 268 C 1120 330 1136 382 1140 444 C 1144 498 1138 556 1136 592 C 1134 612 1132 622 1132 628 Z"/>
+          <path id="shapeSwfc" fill-rule="evenodd" d="M 1176 628 L 1176 256 L 1190 242 L 1202 218 L 1236 218 L 1248 242 L 1262 256 L 1262 628 Z M 1192 318 L 1202 240 L 1236 240 L 1244 318 Z"/>
+          <path id="shapeIfcA" d="M 1288 628 L 1288 318 L 1292 300 L 1318 300 L 1322 318 L 1322 628 Z"/>
+          <path id="shapeIfcB" d="M 1326 628 L 1326 326 L 1332 286 L 1352 298 L 1360 326 L 1360 628 Z"/>
+          <path id="shapeTowerC" d="M 1362 628 L 1362 350 L 1366 334 L 1380 324 L 1390 334 L 1396 350 L 1396 628 Z"/>
+          <path id="shapeTowerD" d="M 1402 628 L 1402 402 L 1408 384 L 1422 380 L 1430 386 L 1436 402 L 1436 628 Z"/>
+          <path id="riverShape" d="M 548 636 L 1440 636 L 1440 800 L 512 800 C 522 760 536 700 548 636 Z"/>
+
+          <clipPath id="clipRiver">
+            <use href="#riverShape"/>
+          </clipPath>
+          <clipPath id="clipPudong">
+            <use href="#shapeB1"/>
+            <use href="#shapeB2"/>
+            <use href="#shapeLD"/>
+            <use href="#shapeB4"/>
+            <use href="#shapeB5"/>
+            <use href="#shapeB6"/>
+            <use href="#shapeB7"/>
+            <use href="#shapeB8"/>
+            <use href="#shapeJinmao"/>
+            <use href="#shapeSh"/>
+            <use href="#shapeSwfc"/>
+            <use href="#shapeIfcA"/>
+            <use href="#shapeIfcB"/>
+            <use href="#shapeTowerC"/>
+            <use href="#shapeTowerD"/>
+          </clipPath>
+          <clipPath id="clipPearlLower">
+            <circle cx="786" cy="482" r="35"/>
+          </clipPath>
+          <clipPath id="clipPearlUpper">
+            <circle cx="786" cy="371" r="18"/>
+          </clipPath>
+
+          <filter id="hazeBlur" x="-30%" y="-60%" width="160%" height="220%">
+            <feGaussianBlur stdDeviation="14"/>
+          </filter>
+          <filter id="riverBlur" x="-15%" y="-5%" width="130%" height="115%">
+            <feGaussianBlur stdDeviation="1.5 6.5"/>
+          </filter>
+          <filter id="coronaBlur" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="2.6"/>
+          </filter>
+        </defs>
+
+        <!-- ============ 01 · SKY & CELESTIAL ============ -->
+        <g id="skyLayer">
+          <rect x="0" y="0" width="1440" height="900" fill="url(#skyGrad)"/>
+          <ellipse cx="720" cy="610" rx="790" ry="112" fill="url(#horizonRad)" class="screenGlow" style="opacity: var(--flare-op)"/>
+
+          <!-- thin Milky Way ribbon, visible only at night / totality -->
+          <g id="milky" class="screenGlow" filter="url(#hazeBlur)" style="opacity: var(--milky-op)">
+            <ellipse cx="330" cy="255" rx="235" ry="60" transform="rotate(-25 330 255)" fill="url(#milkyGrad)" opacity=".85"/>
+            <ellipse cx="440" cy="300" rx="120" ry="35" transform="rotate(18 440 300)" fill="url(#milkyGrad)" opacity=".55"/>
+          </g>
+          <g id="milkyStars" style="opacity: var(--milky-op)"></g>
+          <g id="stars" style="opacity: var(--stars-op)"></g>
+
+          <!-- moon: rises with nightfall and fades before the eclipse -->
+          <g id="moonGroup" transform="translate(1150 145)" style="opacity: var(--moon-op)">
+            <circle cx="0" cy="0" r="100" fill="url(#moonHaloGrad)"/>
+            <circle cx="0" cy="0" r="27" fill="url(#moonGrad)"/>
+            <circle cx="0" cy="0" r="27" fill="none" stroke="#efe2d0" stroke-width="1" opacity=".35"/>
+            <circle cx="-9" cy="-7" r="4.2" fill="#c9baa6" opacity=".22"/>
+            <circle cx="8" cy="10" r="6.2" fill="#c5b6a2" opacity=".2"/>
+            <circle cx="12" cy="-10" r="2.8" fill="#c9baa6" opacity=".2"/>
+            <circle cx="-13" cy="11" r="2.4" fill="#c5b6a2" opacity=".18"/>
+            <circle cx="-3" cy="18" r="1.7" fill="#c9baa6" opacity=".2"/>
+            <path d="M -14 4 Q -8 14 3 18" fill="none" stroke="#fff9eb" stroke-width="1.3" opacity=".22"/>
+          </g>
+
+          <!-- soft clouds -->
+          <g id="cloudLayer" class="cloudShape" style="opacity: var(--cloud-op)">
+            <g class="cloud cloud-a">
+              <rect x="86" y="146" width="170" height="30" rx="15"/>
+              <ellipse cx="118" cy="134" rx="26" ry="24"/>
+              <ellipse cx="154" cy="112" rx="34" ry="30"/>
+              <ellipse cx="201" cy="132" rx="30" ry="27"/>
+              <ellipse cx="242" cy="146" rx="20" ry="16"/>
+            </g>
+            <g class="cloud cloud-b">
+              <rect x="372" y="150" width="158" height="28" rx="14"/>
+              <ellipse cx="402" cy="138" rx="24" ry="22"/>
+              <ellipse cx="440" cy="118" rx="31" ry="27"/>
+              <ellipse cx="480" cy="134" rx="28" ry="24"/>
+              <ellipse cx="527" cy="148" rx="18" ry="15"/>
+            </g>
+            <g class="cloud cloud-c">
+              <rect x="1166" y="250" width="164" height="28" rx="14"/>
+              <ellipse cx="1198" cy="238" rx="26" ry="22"/>
+              <ellipse cx="1235" cy="216" rx="32" ry="28"/>
+              <ellipse cx="1278" cy="234" rx="28" ry="24"/>
+              <ellipse cx="1318" cy="248" rx="18" ry="14"/>
+            </g>
+            <g class="cloud cloud-d">
+              <rect x="858" y="122" width="132" height="26" rx="13"/>
+              <ellipse cx="884" cy="112" rx="22" ry="20"/>
+              <ellipse cx="915" cy="96" rx="27" ry="23"/>
+              <ellipse cx="948" cy="112" rx="24" ry="21"/>
+              <ellipse cx="978" cy="124" rx="16" ry="13"/>
+            </g>
+          </g>
+
+          <!-- horizon mist -->
+          <g id="hazeLayer" class="hazeShape" style="opacity: var(--haze-op)" filter="url(#hazeBlur)">
+            <ellipse cx="720" cy="590" rx="420" ry="30" opacity=".58"/>
+            <ellipse cx="1110" cy="606" rx="265" ry="22" opacity=".68"/>
+            <ellipse cx="510" cy="598" rx="150" ry="17" opacity=".45"/>
+            <ellipse cx="1345" cy="585" rx="160" ry="22" opacity=".45"/>
+            <ellipse cx="900" cy="612" rx="180" ry="18" opacity=".4"/>
+          </g>
+
+          <!-- sun / moon occluder / corona, all sharing one local origin -->
+          <g id="sunSystem" transform="translate(680 150)">
+            <g class="sunHaloGroup" style="opacity: var(--sun-halo-op)">
+              <circle cx="0" cy="0" r="172" fill="url(#sunHaloGrad)"/>
+            </g>
+            <g class="sunRaysGroup" style="opacity: var(--sun-rays-op)">
+              <path class="sunRay" d="M 0 -68 L 0 -124" stroke-width="5.5" opacity=".55"/>
+              <path class="sunRay" d="M 36 -62 L 70 -102" stroke-width="4.2" opacity=".45"/>
+              <path class="sunRay" d="M 62 -36 L 112 -64" stroke-width="4.4" opacity=".45"/>
+              <path class="sunRay" d="M 70 0 L 132 0" stroke-width="5" opacity=".5"/>
+              <path class="sunRay" d="M 62 36 L 114 64" stroke-width="4.2" opacity=".45"/>
+              <path class="sunRay" d="M 36 62 L 72 104" stroke-width="4" opacity=".4"/>
+              <path class="sunRay" d="M 0 68 L 0 120" stroke-width="5" opacity=".45"/>
+              <path class="sunRay" d="M -36 62 L -72 102" stroke-width="4" opacity=".4"/>
+              <path class="sunRay" d="M -62 36 L -112 64" stroke-width="4.2" opacity=".45"/>
+              <path class="sunRay" d="M -70 0 L -130 0" stroke-width="5" opacity=".5"/>
+              <path class="sunRay" d="M -62 -36 L -110 -62" stroke-width="4.2" opacity=".45"/>
+              <path class="sunRay" d="M -36 -62 L -70 -100" stroke-width="4" opacity=".45"/>
+            </g>
+            <g class="sunDiscGroup" style="opacity: var(--sun-op)">
+              <circle cx="0" cy="0" r="50" fill="url(#sunCoreGrad)"/>
+              <circle cx="0" cy="0" r="50" fill="none" stroke="#fff5dd" stroke-width="1.4" opacity=".5"/>
+              <circle cx="-13" cy="-13" r="17" fill="#fffaf0" opacity=".16"/>
+            </g>
+            <g class="coronaGroup" style="opacity: var(--corona-op)">
+              <circle class="coronaBreath" cx="0" cy="0" r="150" fill="url(#coronaGrad)"/>
+              <g filter="url(#coronaBlur)" fill="none" stroke-linecap="round">
+                <path d="M 0 -63 L 0 -130" stroke="#fff4e0" stroke-width="2.4" opacity=".55"/>
+                <path d="M 31 -56 L 69 -93" stroke="#ffe1c5" stroke-width="2" opacity=".5"/>
+                <path d="M 59 -29 L 111 -55" stroke="#f4cddd" stroke-width="2.2" opacity=".5"/>
+                <path d="M 63 0 L 134 0" stroke="#fff4e0" stroke-width="2.6" opacity=".6"/>
+                <path d="M 59 29 L 116 55" stroke="#cfaae9" stroke-width="2" opacity=".48"/>
+                <path d="M 31 56 L 74 93" stroke="#ffe1c5" stroke-width="2.2" opacity=".5"/>
+                <path d="M 0 63 L 0 128" stroke="#f4cddd" stroke-width="2.4" opacity=".5"/>
+                <path d="M -31 56 L -70 93" stroke="#cfaae9" stroke-width="2" opacity=".48"/>
+                <path d="M -59 29 L -116 55" stroke="#ffe1c5" stroke-width="2.2" opacity=".5"/>
+                <path d="M -63 0 L -134 0" stroke="#fff4e0" stroke-width="2.6" opacity=".6"/>
+                <path d="M -59 -29 L -111 -55" stroke="#f4cddd" stroke-width="2.2" opacity=".5"/>
+                <path d="M -31 -56 L -72 -93" stroke="#ffe1c5" stroke-width="2" opacity=".5"/>
+                <path d="M 26 -54 L 100 -103" stroke="#fff7eb" stroke-width="3.6" opacity=".5"/>
+                <path d="M -28 -55 L -96 -101" stroke="#d9b8f0" stroke-width="3.2" opacity=".4"/>
+                <path d="M 72 21 L 142 40" stroke="#f8e2d2" stroke-width="2.8" opacity=".42"/>
+                <path d="M -72 -21 L -142 -40" stroke="#f8e2d2" stroke-width="2.8" opacity=".42"/>
+              </g>
+              <circle cx="0" cy="0" r="98" fill="none" stroke="#ffe7dd" stroke-width="1" opacity=".24" stroke-dasharray="2 7"/>
+            </g>
+            <circle id="eclipseDisk" cx="0" cy="0" r="54" fill="url(#diskGrad)" stroke="#60495d" stroke-width="1.4" style="opacity: var(--disk-op)" transform="translate(0 0)"/>
+            <g id="beadGroup" transform="translate(56 -8)" style="opacity: var(--bead-op)">
+              <circle cx="0" cy="0" r="18" fill="url(#beadGlow)"/>
+              <circle cx="0" cy="0" r="3.4" fill="#fff6e4"/>
+              <path d="M 0 -7 L 0 -4 M 0 7 L 0 4 M -7 0 L -4 0 M 7 0 L 4 0" fill="none" stroke="#fff2db" stroke-width="1.2" opacity=".75"/>
+            </g>
+          </g>
+
+          <!-- a few gulls, gone once night and the eclipse settle in -->
+          <g id="birds" class="birdFlock" fill="#243140" style="opacity: var(--bird-op)">
+            <g transform="translate(392 252) rotate(-4) scale(1.35)">
+              <path d="M -10 0 Q -5 -7 -1 -2 Q 0 -1 1 -2 Q 5 -7 10 0 Q 5 -2 1 0 Q 0 1 -1 0 Q -5 -2 -10 0 Z"/>
+            </g>
+            <g transform="translate(425 238) rotate(3) scale(1.15)">
+              <path d="M -10 0 Q -5 -7 -1 -2 Q 0 -1 1 -2 Q 5 -7 10 0 Q 5 -2 1 0 Q 0 1 -1 0 Q -5 -2 -10 0 Z"/>
+            </g>
+            <g transform="translate(465 264) rotate(-2) scale(1.2)">
+              <path d="M -10 0 Q -5 -7 -1 -2 Q 0 -1 1 -2 Q 5 -7 10 0 Q 5 -2 1 0 Q 0 1 -1 0 Q -5 -2 -10 0 Z"/>
+            </g>
+            <g transform="translate(498 244) rotate(4) scale(.9)">
+              <path d="M -10 0 Q -5 -7 -1 -2 Q 0 -1 1 -2 Q 5 -7 10 0 Q 5 -2 1 0 Q 0 1 -1 0 Q -5 -2 -10 0 Z"/>
+            </g>
+            <g transform="translate(530 274) rotate(-3) scale(1.05)">
+              <path d="M -10 0 Q -5 -7 -1 -2 Q 0 -1 1 -2 Q 5 -7 10 0 Q 5 -2 1 0 Q 0 1 -1 0 Q -5 -2 -10 0 Z"/>
+            </g>
+            <g transform="translate(355 286) rotate(5) scale(.7)" opacity=".65">
+              <path d="M -10 0 Q -5 -7 -1 -2 Q 0 -1 1 -2 Q 5 -7 10 0 Q 5 -2 1 0 Q 0 1 -1 0 Q -5 -2 -10 0 Z"/>
+            </g>
+          </g>
+        </g>
+
+        <g id="idleLayer"></g>
+
+        <!-- ============ 02 · LUJIAZUI — FAR BANK ============ -->
+        <g id="pudongBank">
+          <rect x="548" y="625" width="892" height="11" class="land-fill"/>
+          <rect x="548" y="625" width="892" height="1.4" class="trim-f" opacity=".38"/>
+        </g>
+
+        <!-- rear skyline / low-rise blocks -->
+        <g id="pudongBack">
+          <use href="#shapeB1" fill="url(#backGrad)"/>
+          <use href="#shapeB2" fill="url(#backGrad)"/>
+          <use href="#shapeLD" fill="url(#backGrad)"/>
+          <use href="#shapeB4" fill="url(#backGrad)"/>
+          <use href="#shapeB5" fill="url(#backGrad)"/>
+          <use href="#shapeB6" fill="url(#backGrad)"/>
+          <use href="#shapeB7" fill="url(#backGrad)"/>
+          <use href="#shapeB8" fill="url(#backGrad)"/>
+          <g class="trim" stroke-width="1.2" opacity=".42">
+            <path d="M 584 586 L 590 578 L 616 578 L 622 586"/>
+            <path d="M 630 602 L 642 580 L 650 580 L 662 602"/>
+            <path d="M 688 606 L 692 600 L 734 600 L 738 606"/>
+            <path d="M 826 466 L 834 458 L 834 394 L 846 388 L 846 344 L 852 328 L 864 344 L 864 388 L 874 394 L 874 458 L 878 466"/>
+            <path d="M 884 420 L 890 404 L 910 404 L 916 420"/>
+            <path d="M 984 426 L 990 408 L 1006 408 L 1012 426"/>
+            <path d="M 1150 408 L 1156 392 L 1168 392 L 1174 408"/>
+            <path d="M 1266 416 L 1272 400 L 1280 400 L 1286 416"/>
+          </g>
+          <g class="trim" stroke-width="1.4" opacity=".7" stroke-linecap="round">
+            <path d="M 852 328 V 304"/>
+            <path d="M 900 404 V 386"/>
+            <path d="M 998 408 V 386"/>
+            <path d="M 1162 392 V 374"/>
+            <path d="M 1276 400 V 382"/>
+            <path d="M 692 600 V 590"/>
+            <path d="M 734 600 V 590"/>
+          </g>
+        </g>
+
+        <!-- landmark towers -->
+        <g id="pudongLandmarks">
+          <!-- 东方明珠 · Oriental Pearl -->
+          <g id="orientalPearl">
+            <path d="M 762 628 L 762 614 L 770 610 L 802 610 L 810 614 L 810 628 Z" fill="url(#backGrad)"/>
+            <path class="trim" d="M 762 614 L 770 610 L 802 610 L 810 614" stroke-width="1.4" opacity=".5"/>
+            <g class="metal" fill="none" stroke-linecap="round">
+              <path d="M 768 625 C 762 592 758 552 764 522" stroke-width="5"/>
+              <line x1="786" y1="628" x2="786" y2="520" stroke-width="5.5"/>
+              <path d="M 804 625 C 810 592 814 552 808 522" stroke-width="5"/>
+              <line x1="763" y1="598" x2="810" y2="598" stroke-width="1.4" opacity=".5"/>
+              <line x1="760" y1="572" x2="813" y2="572" stroke-width="1.4" opacity=".5"/>
+            </g>
+            <rect x="781" y="388" width="10" height="68" rx="3" fill="url(#pearlGrad)"/>
+            <rect x="784" y="320" width="4" height="36" rx="2" fill="url(#pearlGrad)"/>
+            <circle cx="786" cy="482" r="35" fill="url(#pearlGrad)"/>
+            <circle cx="786" cy="371" r="18" fill="url(#pearlGrad)"/>
+            <circle cx="786" cy="314" r="6.5" fill="url(#pearlGrad)"/>
+            <g clip-path="url(#clipPearlLower)" class="trim" stroke-width="1.2" opacity=".5">
+              <path d="M 752 468 Q 786 476 820 468"/>
+              <path d="M 754 487 Q 786 496 818 487"/>
+              <path d="M 760 501 Q 786 506 812 501"/>
+              <path d="M 770 450 Q 762 482 771 514"/>
+              <path d="M 802 450 Q 810 482 801 514"/>
+            </g>
+            <g clip-path="url(#clipPearlUpper)" class="trim" stroke-width="1" opacity=".5">
+              <path d="M 768 361 Q 786 366 804 361"/>
+              <path d="M 770 382 Q 786 387 802 382"/>
+              <path d="M 780 353 Q 774 371 780 389"/>
+            </g>
+            <path class="trim" d="M 786 307 V 250" stroke-width="1.8" opacity=".7"/>
+          </g>
+
+          <!-- 金茂大厦 · Jin Mao Tower -->
+          <g id="jinmaoTower">
+            <use href="#shapeJinmao" fill="url(#jinmaoGrad)"/>
+            <g class="trim" stroke-width="1.2" opacity=".5">
+              <path d="M 904 572 H 976"/>
+              <path d="M 910 534 H 970"/>
+              <path d="M 917 496 H 963"/>
+              <path d="M 924 460 H 956"/>
+              <path d="M 930 426 H 950"/>
+              <path d="M 935 386 H 945"/>
+            </g>
+            <g clip-path="url(#clipPudong)" class="trim" stroke-width="1" opacity=".24">
+              <path d="M 921 590 V 466"/>
+              <path d="M 959 590 V 466"/>
+              <path d="M 936 426 V 396"/>
+            </g>
+            <g class="trim" stroke-width="1" opacity=".6">
+              <path d="M 938.2 345 H 941.8"/>
+              <path d="M 938.6 320 H 941.4"/>
+              <path d="M 939 294 H 941"/>
+            </g>
+            <path class="trim" d="M 940 254 V 232" stroke-width="1.6" opacity=".72"/>
+          </g>
+
+          <!-- 上海中心 · Shanghai Tower -->
+          <g id="shanghaiTower">
+            <use href="#shapeSh" fill="url(#shanghaiGrad)"/>
+            <g clip-path="url(#clipPudong)">
+              <path class="glint" d="M 1032 612 C 1044 550 1018 494 1062 364 C 1090 298 1078 240 1084 162" stroke-width="5" opacity=".45"/>
+              <path class="glint" d="M 1056 606 C 1078 552 1048 466 1092 350 C 1116 300 1098 238 1084 162" stroke-width="2.4" opacity=".35"/>
+              <path class="trim" d="M 1028 208 H 1124" stroke-width="1.2" opacity=".32"/>
+            </g>
+            <path class="trim" d="M 1084 157 V 124" stroke-width="1.4" opacity=".72"/>
+          </g>
+
+          <!-- 环球金融中心 · SWFC -->
+          <g id="swfcTower">
+            <use href="#shapeSwfc" fill="url(#swfcGrad)" fill-rule="evenodd"/>
+            <g clip-path="url(#clipPudong)">
+              <path class="glint" d="M 1219 218 V 622" stroke-width="2" opacity=".24"/>
+              <path class="glint" d="M 1290 320 L 1298 224" stroke-width="2.4" opacity=".18"/>
+            </g>
+            <g class="trim" stroke-width="1.2" opacity=".5">
+              <path d="M 1176 256 L 1190 242 L 1202 218 L 1236 218 L 1248 242 L 1262 256"/>
+              <path d="M 1192 318 L 1202 240 H 1236 L 1244 318"/>
+            </g>
+            <path class="trim" d="M 1219 218 V 204" stroke-width="1.3" opacity=".7"/>
+          </g>
+
+          <!-- IFC twin towers -->
+          <g id="ifcTwinTowers">
+            <use href="#shapeIfcA" fill="url(#ifcGrad)"/>
+            <use href="#shapeIfcB" fill="url(#ifcGrad)"/>
+            <g clip-path="url(#clipPudong)">
+              <path class="glint" d="M 1305 300 V 612" stroke-width="3" opacity=".3"/>
+              <path class="glint" d="M 1344 300 V 612" stroke-width="3" opacity=".3"/>
+            </g>
+            <g class="trim" stroke-width="1.2" opacity=".5">
+              <path d="M 1288 318 L 1292 300 H 1318 L 1322 318"/>
+              <path d="M 1326 326 L 1332 286 L 1352 298 L 1360 326"/>
+            </g>
+            <path class="trim" d="M 1305 300 V 280" stroke-width="1.3" opacity=".7"/>
+            <path class="trim" d="M 1332 286 V 270" stroke-width="1.3" opacity=".7"/>
+          </g>
+
+          <!-- right-hand glass towers -->
+          <g id="towerTail">
+            <use href="#shapeTowerC" fill="url(#ifcGrad)"/>
+            <use href="#shapeTowerD" fill="url(#backGrad)"/>
+            <g clip-path="url(#clipPudong)">
+              <path class="glint" d="M 1380 324 V 612" stroke-width="2.4" opacity=".3"/>
+              <path class="glint" d="M 1422 380 V 612" stroke-width="2.4" opacity=".25"/>
+            </g>
+            <g class="trim" stroke-width="1.2" opacity=".5">
+              <path d="M 1362 350 L 1366 334 L 1380 324 L 1390 334 L 1396 350"/>
+              <path d="M 1402 402 L 1408 384 L 1422 380 L 1430 386 L 1436 402"/>
+            </g>
+            <path class="trim" d="M 1380 324 V 302" stroke-width="1.3" opacity=".7"/>
+            <path class="trim" d="M 1422 380 V 360" stroke-width="1.3" opacity=".7"/>
+          </g>
+        </g>
+
+        <!-- dark glazing bars, generated by JS under the master skyline clip -->
+        <g clip-path="url(#clipPudong)">
+          <g id="pudongBaseBands"></g>
+        </g>
+
+        <!-- light bloom over Lujiazui -->
+        <g id="pudongAura" class="screenGlow" style="opacity: var(--city-glow-op)">
+          <ellipse cx="786" cy="480" rx="170" ry="130" fill="url(#auraPink)"/>
+          <ellipse cx="940" cy="470" rx="140" ry="120" fill="url(#auraGold)"/>
+          <ellipse cx="1084" cy="340" rx="150" ry="200" fill="url(#auraCyan)"/>
+          <ellipse cx="1219" cy="440" rx="120" ry="150" fill="url(#auraBlue)"/>
+          <ellipse cx="1300" cy="440" rx="90" ry="160" fill="url(#auraViolet)"/>
+          <ellipse cx="1380" cy="450" rx="80" ry="150" fill="url(#auraViolet)" opacity=".8"/>
+        </g>
+
+        <!-- illuminated floor bands + neon edges -->
+        <g id="pudongLit" class="pudongLights" style="opacity: var(--pudong-lit-op)">
+          <g clip-path="url(#clipPudong)">
+            <g id="pudongLitBands"></g>
+            <path d="M 1032 612 C 1044 550 1018 494 1062 364 C 1090 298 1078 240 1084 162" fill="none" stroke="#8eeeff" stroke-width="2.8" opacity=".85"/>
+            <path d="M 1056 606 C 1078 552 1048 466 1092 350 C 1116 300 1098 238 1084 162" fill="none" stroke="#ffd59b" stroke-width="1.8" opacity=".7"/>
+            <path d="M 1025 208 H 1127" fill="none" stroke="#7fe6f4" stroke-width="1.5" opacity=".65"/>
+            <path d="M 1176 256 L 1190 242 L 1202 218 L 1236 218 L 1248 242 L 1262 256" fill="none" stroke="#77e3f4" stroke-width="2.4" opacity=".9"/>
+            <path d="M 1192 318 L 1202 240 L 1236 240 L 1244 318" fill="none" stroke="#ffd59b" stroke-width="1.5" opacity=".72"/>
+            <path d="M 1288 318 L 1292 300 H 1318 L 1322 318" fill="none" stroke="#8fe9ff" stroke-width="2" opacity=".8"/>
+            <path d="M 1326 326 L 1332 286 L 1352 298 L 1360 326" fill="none" stroke="#ffd8a2" stroke-width="1.8" opacity=".75"/>
+            <path d="M 1362 350 L 1366 334 L 1380 324 L 1390 334 L 1396 350" fill="none" stroke="#8fe5fb" stroke-width="1.2" opacity=".5"/>
+            <path d="M 1402 402 L 1408 384 L 1422 380 L 1430 386 L 1436 402" fill="none" stroke="#8fe5fb" stroke-width="1.2" opacity=".5"/>
+            <path d="M 920 590 V 466" fill="none" stroke="#ffce87" stroke-width="1.5" opacity=".65"/>
+            <path d="M 960 590 V 466" fill="none" stroke="#ffce87" stroke-width="1.5" opacity=".65"/>
+            <path d="M 940 386 V 256" fill="none" stroke="#ffe0ae" stroke-width="1.6" opacity=".55"/>
+            <path d="M 1186 250 V 320" fill="none" stroke="#8fe6f5" stroke-width="1.2" opacity=".6"/>
+            <path d="M 1219 220 V 320" fill="none" stroke="#8fe6f5" stroke-width="1.2" opacity=".45"/>
+          </g>
+
+          <!-- Oriental Pearl neon rims and latticed highlights -->
+          <g>
+            <circle cx="786" cy="482" r="35" fill="none" stroke="#ff9bc8" stroke-width="2.2" opacity=".75"/>
+            <circle cx="786" cy="371" r="18" fill="none" stroke="#ffc5dc" stroke-width="1.8" opacity=".75"/>
+            <circle cx="786" cy="314" r="6.5" fill="none" stroke="#ffe9c8" stroke-width="1.5" opacity=".9"/>
+            <circle cx="786" cy="482" r="20" fill="none" stroke="#ffd7e6" stroke-width="1.2" opacity=".5"/>
+            <path d="M 768 625 C 762 592 758 552 764 522" fill="none" stroke="#ffa6cf" stroke-width="2" opacity=".62" stroke-linecap="round"/>
+            <path d="M 804 625 C 810 592 814 552 808 522" fill="none" stroke="#ffa6cf" stroke-width="2" opacity=".62" stroke-linecap="round"/>
+            <line x1="786" y1="628" x2="786" y2="520" stroke="#ffcfdd" stroke-width="2" opacity=".6"/>
+            <path d="M 784 322 V 353" fill="none" stroke="#ffe3c4" stroke-width="1.6" opacity=".75"/>
+            <line x1="786" y1="250" x2="786" y2="307" stroke="#ffd5e3" stroke-width="1.2" opacity=".55"/>
+          </g>
+          <g clip-path="url(#clipPearlLower)">
+            <path d="M 752 478 Q 786 486 820 478" fill="none" stroke="#ffd8e8" stroke-width="2" opacity=".9"/>
+            <path d="M 755 496 Q 786 506 817 496" fill="none" stroke="#8fe9ff" stroke-width="1.6" opacity=".72"/>
+            <path d="M 762 456 Q 774 480 762 508" fill="none" stroke="#fff4dc" stroke-width="1.5" opacity=".6"/>
+          </g>
+          <g clip-path="url(#clipPearlUpper)">
+            <path d="M 768 364 Q 786 370 804 364" fill="none" stroke="#ffeedb" stroke-width="1.4" opacity=".8"/>
+            <path d="M 770 381 Q 786 387 802 381" fill="none" stroke="#8fe9ff" stroke-width="1.2" opacity=".6"/>
+          </g>
+        </g>
+
+        <!-- aviation beacons on Pudong rooftops -->
+        <g id="pudongBeacons" class="beaconLayer" style="opacity: var(--beacon-op)">
+          <g class="beacon" transform="translate(786 248)" style="animation-duration:2.4s;animation-delay:-.2s"><circle r="8" fill="url(#beaconHalo)"/><circle r="2.4" fill="#ff8b76"/></g>
+          <g class="beacon" transform="translate(940 230)" style="animation-duration:2.9s;animation-delay:-1.1s"><circle r="8" fill="url(#beaconHalo)"/><circle r="2.2" fill="#ff8b76"/></g>
+          <g class="beacon" transform="translate(1084 122)" style="animation-duration:2.2s;animation-delay:-.6s"><circle r="9" fill="url(#beaconHalo)"/><circle r="2.6" fill="#ff8b76"/></g>
+          <g class="beacon" transform="translate(1219 202)" style="animation-duration:3.1s;animation-delay:-1.8s"><circle r="7" fill="url(#beaconHalo)"/><circle r="2" fill="#ff8b76"/></g>
+          <g class="beacon" transform="translate(852 304)" style="animation-duration:3.4s;animation-delay:-.9s"><circle r="6" fill="url(#beaconHalo)"/><circle r="1.8" fill="#ff8b76"/></g>
+          <g class="beacon" transform="translate(900 386)" style="animation-duration:2.7s;animation-delay:-2.0s"><circle r="6" fill="url(#beaconHalo)"/><circle r="1.8" fill="#ff8b76"/></g>
+          <g class="beacon" transform="translate(998 386)" style="animation-duration:3.2s;animation-delay:-1.3s"><circle r="6" fill="url(#beaconHalo)"/><circle r="1.8" fill="#ff8b76"/></g>
+          <g class="beacon" transform="translate(1162 374)" style="animation-duration:2.6s;animation-delay:-.5s"><circle r="5" fill="url(#beaconHalo)"/><circle r="1.5" fill="#ff8b76"/></g>
+          <g class="beacon" transform="translate(1276 382)" style="animation-duration:3.0s;animation-delay:-1.6s"><circle r="5" fill="url(#beaconHalo)"/><circle r="1.5" fill="#ff8b76"/></g>
+          <g class="beacon" transform="translate(1305 278)" style="animation-duration:2.8s;animation-delay:-.8s"><circle r="6" fill="url(#beaconHalo)"/><circle r="1.8" fill="#ff8b76"/></g>
+          <g class="beacon" transform="translate(1332 268)" style="animation-duration:3.3s;animation-delay:-2.2s"><circle r="6" fill="url(#beaconHalo)"/><circle r="1.8" fill="#ff8b76"/></g>
+          <g class="beacon" transform="translate(1380 300)" style="animation-duration:2.5s;animation-delay:-1.0s"><circle r="5" fill="url(#beaconHalo)"/><circle r="1.6" fill="#ff8b76"/></g>
+          <g class="beacon" transform="translate(1422 358)" style="animation-duration:3.5s;animation-delay:-1.4s"><circle r="5" fill="url(#beaconHalo)"/><circle r="1.6" fill="#ff8b76"/></g>
+        </g>
+
+        <!-- embankment lights along the far shore, generated by JS -->
+        <g id="bankLights" class="lampLayer" style="opacity: var(--bank-lit-op)"></g>
+
+        <!-- ============ 03 · THE BUND — ARCHITECTURE ============ -->
+        <g id="bundGroup">
+          <g id="bundBase">
+            <!-- 汇丰银行大楼 / HSBC Building -->
+            <g id="hsbcBuilding">
+              <rect x="8" y="592" width="124" height="208" class="stone"/>
+              <rect x="8" y="592" width="7" height="208" class="stone-d" opacity=".42"/>
+              <rect x="125" y="592" width="7" height="208" class="stone-d" opacity=".42"/>
+              <rect x="2" y="584" width="136" height="12" class="stone-d"/>
+              <rect x="8" y="576" width="124" height="8" class="stone-l"/>
+              <path class="trim" d="M 6 584 H 134" stroke-width="2" opacity=".55"/>
+              <path d="M 28 592 L 108 592 L 68 548 Z" class="stone-l"/>
+              <path class="trim" d="M 28 592 L 68 548 L 108 592" stroke-width="1.6" opacity=".55"/>
+              <path class="trim" d="M 48 592 L 68 566 L 88 592" stroke-width="1.2" opacity=".3"/>
+              <rect x="42" y="546" width="52" height="32" class="stone-d"/>
+              <rect x="48" y="552" width="40" height="4" class="stone-l"/>
+              <ellipse cx="68" cy="522" rx="30" ry="35" fill="url(#domeGrad)"/>
+              <g class="trim" stroke-width="1.3" opacity=".5">
+                <path d="M 42 556 Q 68 490 94 556"/>
+                <path d="M 50 556 Q 68 494 86 556"/>
+                <path d="M 60 556 Q 68 498 76 556"/>
+              </g>
+              <path class="trim" d="M 38 557 Q 68 557 98 557" stroke-width="1.4" opacity=".5"/>
+              <rect x="64" y="482" width="8" height="12" class="stone-d"/>
+              <path class="trim" d="M 68 482 V 464" stroke-width="1.5" opacity=".8"/>
+              <circle cx="68" cy="460" r="3.2" class="trim-f" opacity=".85"/>
+              <rect x="0" y="788" width="136" height="12" class="stone-d"/>
+              <path class="trim" d="M 3 792 H 133 M 3 796 H 133" stroke-width="1.1" opacity=".45"/>
+            </g>
+
+            <!-- 江海关大楼 / Customs House -->
+            <g id="customsHouse">
+              <rect x="142" y="596" width="116" height="204" class="stone"/>
+              <rect x="142" y="596" width="8" height="204" class="stone-d" opacity=".42"/>
+              <rect x="250" y="596" width="8" height="204" class="stone-d" opacity=".42"/>
+              <rect x="136" y="580" width="128" height="16" class="stone-d"/>
+              <rect x="140" y="572" width="120" height="8" class="stone-l"/>
+              <path class="trim" d="M 138 580 H 262" stroke-width="2" opacity=".55"/>
+              <path d="M 148 596 L 252 596 L 200 544 Z" class="stone-l"/>
+              <path class="trim" d="M 148 596 L 200 544 L 252 596" stroke-width="1.6" opacity=".55"/>
+              <path class="trim" d="M 170 592 L 200 558 L 230 592" stroke-width="1.2" opacity=".32"/>
+
+              <!-- clock tower -->
+              <rect x="180" y="346" width="40" height="250" class="stone-l"/>
+              <rect x="180" y="346" width="4" height="250" class="stone-d" opacity=".45"/>
+              <rect x="216" y="346" width="4" height="250" class="stone-d" opacity=".45"/>
+              <rect x="176" y="338" width="48" height="8" class="stone-d"/>
+              <rect x="187" y="286" width="26" height="52" class="stone"/>
+              <rect x="183" y="278" width="34" height="8" class="stone-d"/>
+              <path d="M 188 278 L 200 232 L 212 278 Z" class="stone-d"/>
+              <path class="trim" d="M 188 278 L 200 232 L 212 278" stroke-width="1.3" opacity=".5"/>
+              <path class="trim" d="M 200 232 V 210" stroke-width="1.8" opacity=".8"/>
+
+              <!-- clock -->
+              <g transform="translate(200 372)">
+                <circle cx="0" cy="0" r="22" class="stone-d"/>
+                <circle cx="0" cy="0" r="19" class="clock-face"/>
+                <circle cx="0" cy="0" r="22" class="trim" stroke-width="1.6" opacity=".75"/>
+                <g id="clockTicks"></g>
+                <g id="hourHand">
+                  <line x1="0" y1="2" x2="0" y2="-10" class="trim" stroke-width="2.6" stroke-linecap="round"/>
+                </g>
+                <g id="minuteHand">
+                  <line x1="0" y1="2" x2="0" y2="-15" class="trim" stroke-width="1.7" stroke-linecap="round"/>
+                </g>
+                <circle cx="0" cy="0" r="2.4" class="trim-f"/>
+              </g>
+
+              <rect x="134" y="788" width="130" height="12" class="stone-d"/>
+              <path class="trim" d="M 137 792 H 261 M 137 796 H 261" stroke-width="1.1" opacity=".45"/>
+            </g>
+
+            <!-- 和平饭店 / Peace Hotel -->
+            <g id="peaceHotel">
+              <path d="M 296 462 L 315 376 L 334 462 Z" class="copper"/>
+              <g class="trim" stroke-width="1.1" opacity=".45">
+                <path d="M 315 376 L 302 462"/>
+                <path d="M 315 376 L 315 462"/>
+                <path d="M 315 376 L 328 462"/>
+              </g>
+              <path class="trim" d="M 292 462 H 338" stroke-width="1.5" opacity=".5"/>
+              <rect x="311.5" y="364" width="7" height="12" class="stone-d" rx="1"/>
+              <path class="trim" d="M 315 376 V 344" stroke-width="1.7" opacity=".75"/>
+
+              <rect x="296" y="462" width="38" height="90" class="brick"/>
+              <rect x="296" y="462" width="4" height="90" class="brick-d" opacity=".42"/>
+              <rect x="330" y="462" width="4" height="90" class="brick-d" opacity=".42"/>
+              <rect x="290" y="552" width="50" height="10" class="stone-d"/>
+
+              <rect x="284" y="562" width="62" height="32" class="brick"/>
+              <rect x="284" y="562" width="4" height="32" class="brick-d" opacity=".42"/>
+              <rect x="342" y="562" width="4" height="32" class="brick-d" opacity=".42"/>
+
+              <rect x="264" y="608" width="102" height="192" class="brick"/>
+              <rect x="264" y="608" width="8" height="192" class="brick-d" opacity=".4"/>
+              <rect x="358" y="608" width="8" height="192" class="brick-d" opacity=".4"/>
+              <rect x="260" y="594" width="110" height="14" class="stone-d"/>
+              <path class="trim" d="M 266 601 H 364" stroke-width="1.5" opacity=".5"/>
+              <path class="trim" d="M 268 597 H 362" stroke-width="1.1" opacity=".3"/>
+              <path class="trim" d="M 264 660 V 792 M 366 660 V 792" stroke-width="1" opacity=".25"/>
+              <rect x="258" y="788" width="110" height="12" class="stone-d"/>
+              <path class="trim" d="M 261 792 H 365 M 261 796 H 365" stroke-width="1.1" opacity=".45"/>
+            </g>
+
+            <!-- 中国银行大楼 / Bank of China -->
+            <g id="bankOfChina">
+              <rect x="400" y="369" width="8" height="23" class="stone"/>
+              <rect x="397" y="363" width="14" height="8" class="stone-d"/>
+              <path class="trim" d="M 404 363 V 332" stroke-width="1.7" opacity=".78"/>
+
+              <rect x="398" y="392" width="12" height="58" class="stone"/>
+              <rect x="396" y="384" width="16" height="8" class="stone-d"/>
+              <rect x="394" y="458" width="20" height="60" class="stone"/>
+              <rect x="390" y="450" width="28" height="8" class="stone-d"/>
+              <rect x="386" y="526" width="36" height="58" class="stone"/>
+              <rect x="382" y="518" width="44" height="8" class="stone-d"/>
+
+              <rect x="376" y="604" width="56" height="196" class="stone"/>
+              <rect x="376" y="604" width="6" height="196" class="stone-d" opacity=".4"/>
+              <rect x="426" y="604" width="6" height="196" class="stone-d" opacity=".4"/>
+              <rect x="372" y="584" width="64" height="20" class="stone-d"/>
+              <path class="trim" d="M 376 594 H 432" stroke-width="1.5" opacity=".5"/>
+              <path class="trim" d="M 378 590 H 430" stroke-width="1.1" opacity=".3"/>
+              <path class="trim" d="M 394 458 V 604 M 414 458 V 604" stroke-width="1" opacity=".22"/>
+              <rect x="370" y="788" width="66" height="12" class="stone-d"/>
+              <path class="trim" d="M 373 792 H 433 M 373 796 H 433" stroke-width="1.1" opacity=".45"/>
+            </g>
+
+            <!-- 上海大厦 / Broadway Mansions -->
+            <g id="broadwayMansions">
+              <path class="trim" d="M 474 458 V 434" stroke-width="1.7" opacity=".78"/>
+
+              <rect x="470" y="470" width="8" height="30" class="brick"/>
+              <rect x="466" y="458" width="16" height="12" class="stone-d"/>
+              <rect x="462" y="508" width="24" height="28" class="brick"/>
+              <rect x="458" y="500" width="32" height="10" class="stone-d"/>
+              <rect x="450" y="544" width="46" height="44" class="brick"/>
+              <rect x="446" y="536" width="54" height="10" class="stone-d"/>
+
+              <rect x="442" y="604" width="62" height="196" class="brick"/>
+              <rect x="442" y="604" width="7" height="196" class="brick-d" opacity=".42"/>
+              <rect x="497" y="604" width="7" height="196" class="brick-d" opacity=".42"/>
+              <rect x="438" y="588" width="68" height="16" class="stone-d"/>
+              <path class="trim" d="M 442 596 H 506" stroke-width="1.5" opacity=".5"/>
+              <path class="trim" d="M 444 592 H 504" stroke-width="1.1" opacity=".3"/>
+              <path class="trim" d="M 456 544 V 604 M 492 544 V 604" stroke-width="1" opacity=".22"/>
+              <rect x="436" y="788" width="74" height="12" class="stone-d"/>
+              <path class="trim" d="M 439 792 H 507 M 439 796 H 507" stroke-width="1.1" opacity=".45"/>
+            </g>
+          </g>
+
+          <!-- golden floodlight bloom over the Bund -->
+          <g id="bundAura" class="screenGlow" style="opacity: var(--city-glow-op)">
+            <ellipse cx="310" cy="650" rx="330" ry="185" fill="url(#auraAmber)"/>
+            <ellipse cx="70" cy="640" rx="110" ry="160" fill="url(#auraGold)" opacity=".7"/>
+          </g>
+
+          <!-- generated windows and columns -->
+          <g id="bundBaseWindows"></g>
+          <g id="bundColumns"></g>
+          <g id="bundLitWindows" class="bundLights" style="opacity: var(--bund-lit-op)"></g>
+
+          <!-- beacons on Bund rooftops -->
+          <g id="bundBeacons" class="beaconLayer" style="opacity: var(--beacon-op)">
+            <g class="beacon" transform="translate(200 206)" style="animation-duration:2.8s;animation-delay:-.4s"><circle r="8" fill="url(#beaconHalo)"/><circle r="2.4" fill="#ff8b76"/></g>
+            <g class="beacon" transform="translate(315 340)" style="animation-duration:3.2s;animation-delay:-1.5s"><circle r="7" fill="url(#beaconHalo)"/><circle r="2.1" fill="#ff8b76"/></g>
+            <g class="beacon" transform="translate(404 328)" style="animation-duration:2.5s;animation-delay:-.8s"><circle r="7" fill="url(#beaconHalo)"/><circle r="2" fill="#ff8b76"/></g>
+            <g class="beacon" transform="translate(474 430)" style="animation-duration:3.4s;animation-delay:-2.1s"><circle r="7" fill="url(#beaconHalo)"/><circle r="2" fill="#ff8b76"/></g>
+          </g>
+        </g>
+
+        <!-- ============ 04 · HUANGPU RIVER ============ -->
+        <g id="riverLayer">
+          <use href="#riverShape" fill="url(#riverGrad)"/>
+          <rect x="548" y="636" width="892" height="164" fill="url(#riverSheen)" style="opacity: var(--sheen-op)"/>
+
+          <g clip-path="url(#clipRiver)">
+            <!-- long neon reflections -->
+            <g id="towerRefs" class="reflectionLayer" filter="url(#riverBlur)" style="opacity: var(--ref-op)">
+              <rect x="770" y="636" width="14" height="138" rx="7" fill="url(#refPink)"/>
+              <rect x="782" y="636" width="20" height="160" rx="10" fill="url(#refPink)"/>
+              <rect x="796" y="636" width="8" height="116" rx="4" fill="url(#refGold)"/>
+
+              <rect x="930" y="636" width="16" height="150" rx="8" fill="url(#refGold)"/>
+              <rect x="944" y="636" width="8" height="132" rx="4" fill="url(#refCyan)"/>
+              <rect x="918" y="636" width="5" height="118" rx="2.5" fill="url(#refGold)" opacity=".7"/>
+
+              <rect x="1060" y="636" width="18" height="166" rx="9" fill="url(#refCyan)"/>
+              <rect x="1082" y="636" width="24" height="176" rx="12" fill="url(#refWhite)"/>
+              <rect x="1104" y="636" width="10" height="156" rx="5" fill="url(#refCyan)"/>
+              <rect x="1094" y="636" width="6" height="146" rx="3" fill="url(#refGold)" opacity=".55"/>
+
+              <rect x="1206" y="636" width="18" height="154" rx="9" fill="url(#refBlue)"/>
+              <rect x="1228" y="636" width="10" height="140" rx="5" fill="url(#refCyan)"/>
+              <rect x="1218" y="636" width="7" height="172" rx="3.5" fill="url(#refWhite)"/>
+
+              <rect x="1300" y="636" width="12" height="136" rx="6" fill="url(#refViolet)"/>
+              <rect x="1314" y="636" width="6" height="124" rx="3" fill="url(#refCyan)"/>
+              <rect x="1340" y="636" width="10" height="130" rx="5" fill="url(#refViolet)"/>
+              <rect x="1352" y="636" width="6" height="118" rx="3" fill="url(#refBlue)"/>
+              <rect x="1378" y="636" width="8" height="124" rx="4" fill="url(#refCyan)"/>
+              <rect x="1416" y="636" width="8" height="128" rx="4" fill="url(#refWarm)"/>
+
+              <rect x="852" y="636" width="7" height="120" rx="3.5" fill="url(#refCyan)" opacity=".7"/>
+              <rect x="900" y="636" width="6" height="110" rx="3" fill="url(#refCyan)" opacity=".65"/>
+              <rect x="996" y="636" width="7" height="108" rx="3.5" fill="url(#refBlue)" opacity=".7"/>
+              <rect x="1162" y="636" width="5" height="110" rx="2.5" fill="url(#refBlue)" opacity=".6"/>
+              <rect x="1276" y="636" width="5" height="112" rx="2.5" fill="url(#refBlue)" opacity=".6"/>
+              <rect x="604" y="636" width="8" height="98" rx="4" fill="url(#refWarm)" opacity=".6"/>
+              <rect x="636" y="636" width="6" height="88" rx="3" fill="url(#refWarm)" opacity=".5"/>
+              <rect x="556" y="636" width="12" height="128" rx="6" fill="url(#refWarm)"/>
+              <rect x="572" y="636" width="6" height="108" rx="3" fill="url(#refGold)" opacity=".8"/>
+            </g>
+
+            <!-- sun / corona reflection, position updated by JS -->
+            <g id="sunReflection" transform="translate(680 636)" style="opacity: var(--sun-ref-op)">
+              <g class="reflectionLayer" filter="url(#riverBlur)">
+                <rect x="-36" y="0" width="72" height="164" rx="36" fill="url(#sunRefGrad)"/>
+                <rect x="-10" y="0" width="20" height="164" rx="10" fill="url(#sunRefCore)"/>
+              </g>
+              <g fill="none" stroke="#fff3de" stroke-linecap="round">
+                <path d="M -22 16 Q 0 19 22 16" stroke-width="2.3" opacity=".68"/>
+                <path d="M -18 32 Q 0 35 18 32" stroke-width="1.7" opacity=".55"/>
+                <path d="M -24 48 Q 0 51 24 48" stroke-width="2" opacity=".6"/>
+                <path d="M -14 66 Q 0 69 14 66" stroke-width="1.6" opacity=".5"/>
+                <path d="M -20 84 Q 0 87 20 84" stroke-width="2" opacity=".55"/>
+                <path d="M -12 100 Q 0 103 12 100" stroke-width="1.5" opacity=".45"/>
+                <path d="M -18 118 Q 0 121 18 118" stroke-width="1.8" opacity=".45"/>
+                <path d="M -8 136 Q 0 138 8 136" stroke-width="1.3" opacity=".35"/>
+              </g>
+            </g>
+
+            <!-- moon reflection -->
+            <g id="moonReflection" transform="translate(1150 636)" style="opacity: var(--moon-ref-op)">
+              <g class="reflectionLayer" filter="url(#riverBlur)">
+                <rect x="-17" y="0" width="34" height="132" rx="17" fill="url(#moonRefGrad)"/>
+                <rect x="-6" y="0" width="12" height="150" rx="6" fill="url(#moonRefGrad)" opacity=".7"/>
+              </g>
+              <g fill="none" stroke="#ffe8d8" stroke-linecap="round">
+                <path d="M -10 18 Q 0 20 10 18" stroke-width="1.4" opacity=".5"/>
+                <path d="M -8 36 Q 0 38 8 36" stroke-width="1.2" opacity=".42"/>
+                <path d="M -12 54 Q 0 57 12 54" stroke-width="1.4" opacity=".34"/>
+                <path d="M -6 76 Q 0 78 6 76" stroke-width="1.1" opacity=".25"/>
+              </g>
+            </g>
+
+            <!-- wave glints, generated by JS -->
+            <g id="ripples" style="opacity: var(--ripple-op)"></g>
+
+            <!-- slow ferries -->
+            <g class="boat-a">
+              <g fill="none" stroke="#cddde2" stroke-linecap="round" opacity=".35">
+                <path d="M 968 792 Q 984 795 1002 792" stroke-width="1.6"/>
+                <path d="M 952 798 Q 976 802 1012 796" stroke-width="1.2" opacity=".6"/>
+                <path d="M 980 780 Q 990 782 1000 779" stroke-width="1" opacity=".55"/>
+              </g>
+              <path d="M 1002 770 L 1106 768 L 1097 782 Q 1078 787 1040 785 L 998 778 Z" fill="#f3e8da"/>
+              <path d="M 1002 778 Q 1040 789 1097 782 L 1106 768 L 1092 772 L 1048 774 Z" fill="#d5c7b5" opacity=".8"/>
+              <rect x="1030" y="746" width="66" height="24" rx="3" fill="#f4e9dc"/>
+              <rect x="1027" y="743" width="72" height="5" rx="2" fill="#e2d5c4"/>
+              <rect x="1058" y="735" width="7" height="9" rx="1" fill="#a49482"/>
+              <path d="M 1088 746 V 738" fill="none" stroke="#b9a68e" stroke-width="1.4"/>
+              <g fill="#22303f">
+                <rect x="1034" y="752" width="7" height="8" rx="1"/>
+                <rect x="1045" y="752" width="7" height="8" rx="1"/>
+                <rect x="1056" y="752" width="7" height="8" rx="1"/>
+                <rect x="1067" y="752" width="7" height="8" rx="1"/>
+                <rect x="1078" y="752" width="7" height="8" rx="1"/>
+              </g>
+              <g style="opacity: var(--boat-lit-op)">
+                <g fill="#ffd58b">
+                  <rect x="1034" y="752" width="7" height="8" rx="1"/>
+                  <rect x="1045" y="752" width="7" height="8" rx="1"/>
+                  <rect x="1056" y="752" width="7" height="8" rx="1"/>
+                  <rect x="1067" y="752" width="7" height="8" rx="1"/>
+                  <rect x="1078" y="752" width="7" height="8" rx="1"/>
+                </g>
+                <rect x="1027" y="744" width="72" height="2" rx="1" fill="#ffd9a4" opacity=".8"/>
+                <circle cx="1088" cy="737" r="9" fill="url(#lampGlow)"/>
+                <circle cx="1088" cy="737" r="2.2" fill="#ffe4b4"/>
+              </g>
+            </g>
+
+            <g class="boat-b">
+              <g fill="none" stroke="#cddde2" stroke-linecap="round" opacity=".3">
+                <path d="M 1264 788 Q 1278 791 1298 788" stroke-width="1.4"/>
+                <path d="M 1252 794 Q 1276 798 1308 792" stroke-width="1.1" opacity=".55"/>
+              </g>
+              <path d="M 1300 774 L 1358 771 L 1350 784 Q 1334 788 1312 785 L 1298 778 Z" fill="#f3e8da"/>
+              <path d="M 1300 778 Q 1314 786 1350 784 L 1358 771 L 1344 775 L 1320 778 Z" fill="#d5c7b5" opacity=".8"/>
+              <rect x="1314" y="754" width="34" height="20" rx="2.5" fill="#f4e9dc"/>
+              <rect x="1311" y="751" width="40" height="4" rx="2" fill="#e2d5c4"/>
+              <path d="M 1348 755 V 746" fill="none" stroke="#b9a68e" stroke-width="1.3"/>
+              <g fill="#22303f">
+                <rect x="1319" y="759" width="6" height="7" rx="1"/>
+                <rect x="1328" y="759" width="6" height="7" rx="1"/>
+                <rect x="1337" y="759" width="6" height="7" rx="1"/>
+              </g>
+              <g style="opacity: var(--boat-lit-op)">
+                <g fill="#ffd58b">
+                  <rect x="1319" y="759" width="6" height="7" rx="1"/>
+                  <rect x="1328" y="759" width="6" height="7" rx="1"/>
+                  <rect x="1337" y="759" width="6" height="7" rx="1"/>
+                </g>
+                <rect x="1311" y="752" width="40" height="1.8" rx="1" fill="#ffd9a4" opacity=".8"/>
+                <circle cx="1348" cy="745" r="7" fill="url(#lampGlow)"/>
+                <circle cx="1348" cy="745" r="1.9" fill="#ffe4b4"/>
+              </g>
+            </g>
+          </g>
+        </g>
+
+        <!-- ============ 05 · QUAY, ROAD, TRAFFIC & FOREGROUND ============ -->
+        <g id="quayLayer">
+          <rect x="0" y="800" width="1440" height="18" fill="url(#quayGrad)"/>
+          <rect x="0" y="800" width="1440" height="1.2" class="trim-f" opacity=".35"/>
+          <g id="quayRail"></g>
+          <g id="quayLamps" class="lampLayer" style="opacity: var(--lamps-op)"></g>
+        </g>
+
+        <g id="roadLayer">
+          <rect x="0" y="818" width="1440" height="54" fill="url(#roadGrad)"/>
+          <rect x="0" y="818" width="1440" height="2.2" fill="#04070d" opacity=".32"/>
+          <line x1="0" y1="820" x2="1440" y2="820" class="rail-mark" stroke-width="1.2" opacity=".34"/>
+          <line x1="0" y1="870" x2="1440" y2="870" class="rail-mark" stroke-width="1.2" opacity=".3"/>
+          <line x1="0" y1="831.5" x2="1440" y2="831.5" class="lane-line" stroke-width="1.5"/>
+          <line x1="0" y1="845" x2="1440" y2="845" class="lane-line" stroke-width="1.5"/>
+          <line x1="0" y1="858.5" x2="1440" y2="858.5" class="lane-line" stroke-width="1.5"/>
+        </g>
+
+        <g id="traffic"></g>
+
+        <g id="foreground">
+          <rect x="0" y="872" width="1440" height="28" fill="url(#fgGrad)"/>
+          <rect x="0" y="872" width="1440" height="1.2" class="trim-f" opacity=".38"/>
+          <g id="foregroundRail"></g>
+          <text class="art-caption" x="28" y="897"><tspan class="cn">外滩</tspan> · THE BUND</text>
+          <text class="art-caption" x="720" y="897" text-anchor="middle">31°14′N · 121°29′E</text>
+          <text class="art-caption" x="1411" y="897" text-anchor="end"><tspan class="cn">黄浦江</tspan> · HUANGPU RIVER</text>
+        </g>
+      </svg>
+    </div>
+
+    <header class="hud" id="hud">
+      <div class="brand">
+        <svg class="emblem" viewBox="0 0 48 48" aria-hidden="true">
+          <defs>
+            <radialGradient id="emblemGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#fff4d6" stop-opacity=".9"/>
+              <stop offset="0.55" stop-color="#e8c08f" stop-opacity=".42"/>
+              <stop offset="1" stop-color="#e8c08f" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="24" cy="24" r="21" fill="url(#emblemGlow)" opacity=".9"/>
+          <circle cx="24" cy="24" r="18" fill="none" stroke="rgba(255,240,214,.28)" stroke-width="1"/>
+          <circle cx="24" cy="24" r="9.5" fill="#050a16" stroke="var(--ui-accent)" stroke-width="1.5"/>
+          <path d="M24 9.2 L25.2 14.9 L24 20.3 L22.8 14.9 Z" fill="#fff1d4" opacity=".9"/>
+          <path d="M24 27.7 L25 33.1 L24 38.5 L23 33.1 Z" fill="#e8a0b9" opacity=".8"/>
+          <path d="M9.5 15.7 L14.8 18.1 L17.8 22.5 L12.6 20.3 Z" fill="#ffdbb9" opacity=".7"/>
+          <path d="M28.7 27.9 L38.8 30.2 L35.9 34.5 L22.2 32.4 Z" fill="#d0b4f2" opacity=".55"/>
+          <circle cx="35.5" cy="10.9" r="1.6" fill="#fff3d9"/>
+          <circle cx="12.6" cy="36.6" r="1.1" fill="#e5bcc9" opacity=".8"/>
+        </svg>
+        <div class="brand-copy">
+          <p class="kicker">SHANGHAI · THE BUND · 31°14′N 121°29′E</p>
+          <h1>外滩 · 昼夜与日全食</h1>
+          <p class="sub">从白昼、暮色、灯火，到日全食——黄浦江畔的一日光影流转</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="phase-chips" role="group" aria-label="时间阶段">
+          <button type="button" class="chip" data-phase="day" data-jump="3.0" aria-pressed="false"><span>白昼</span></button>
+          <button type="button" class="chip" data-phase="dusk" data-jump="8.8" aria-pressed="false"><span>黄昏</span></button>
+          <button type="button" class="chip" data-phase="night" data-jump="18.5" aria-pressed="false"><span>夜色</span></button>
+          <button type="button" class="chip" data-phase="ingress" data-jump="28.7" aria-pressed="false"><span>入蚀</span></button>
+          <button type="button" class="chip" data-phase="total" data-jump="32.2" aria-pressed="false"><span>日全食</span></button>
+          <button type="button" class="chip" data-phase="recovery" data-jump="39.2" aria-pressed="false"><span>复明</span></button>
+        </div>
+
+        <div class="transport">
+          <button id="toggleBtn" class="toggle" type="button" aria-label="暂停动画" title="暂停 / 播放（空格键）">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <g class="ico-pause">
+                <rect x="5" y="4" width="3.2" height="12" rx="1"/>
+                <rect x="11.8" y="4" width="3.2" height="12" rx="1"/>
+              </g>
+              <path class="ico-play" d="M7 4.3 L15.2 10 L7 15.7 Z"/>
+            </svg>
+          </button>
+          <div class="clock">
+            <span class="clock-label">时刻</span>
+            <span id="clock">10:20</span>
+          </div>
+          <div class="rail" id="rail" role="slider" tabindex="0" aria-label="时间轴，拖动观察从白昼到日全食再复明的连续变化" aria-valuemin="0" aria-valuemax="48" aria-valuenow="0">
+            <div class="rail-fill" id="railFill"></div>
+            <span class="tick" style="left:12.9%"></span>
+            <span class="tick" style="left:29.17%"></span>
+            <span class="tick" style="left:45.83%"></span>
+            <span class="tick" style="left:62.92%"></span>
+            <span class="tick" style="left:73.33%"></span>
+            <span class="tick" style="left:88.33%"></span>
+            <div class="thumb" id="thumb"></div>
+          </div>
+          <div class="hint">拖动时间轴 · 空格暂停</div>
+        </div>
+      </div>
+    </header>
+  </div>
+
+  <p class="page-foot">
+    <strong>白昼 → 黄昏 → 夜色 → 入蚀 → 日全食 → 复明</strong><br>
+    点击阶段标签跳到对应时刻；拖动时间轴，看天色与灯火一寸寸变化。
+  </p>
+
+  <div class="sr-only" id="live" role="status" aria-live="polite">当前阶段：白昼</div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const scene = document.getElementById("scene");
+  const app = document.getElementById("app");
+  const T = 48;
+
+  /* Timeline palette key times: day → golden hour → dusk → night → pre-dawn →
+     eclipse ingress → totality → recovery → day */
+  const T_KEYS = [0, 6.2, 10.2, 13.2, 17.5, 22.0, 25.0, 28.2, 30.5, 35.2, 38.0, 40.5, 42.4, 48.0];
+
+  /* ---------------- palette series ---------------- */
+  const SKY = {
+    top:     ["#68b6e6", "#68b6e6", "#526c99", "#33405f", "#04091b", "#050a1c", "#0c1634", "#05090f", "#020409", "#020409", "#33466e", "#5594c5", "#68b6e6", "#68b6e6"],
+    mid:     ["#b3dff1", "#b3dff1", "#eaa19c", "#a66b82", "#0b1834", "#0c1935", "#2c2648", "#15172a", "#080b17", "#080b17", "#c17a86", "#d4c3bf", "#b3dff1", "#b3dff1"],
+    low:     ["#f5e8d2", "#f5e8d2", "#ffc27d", "#e19372", "#182c4d", "#192d4e", "#6c4b67", "#3e2a37", "#171522", "#171522", "#e9a878", "#f4d5b3", "#f5e8d2", "#f5e8d2"],
+    horizon: ["#ffe3b6", "#ffe3b6", "#ffa35f", "#f58a55", "#334664", "#364966", "#d47f6f", "#854245", "#6b3037", "#6b3037", "#ffb474", "#ffd69d", "#ffe3b6", "#ffe3b6"],
+    haze:    ["#ffe9cc", "#ffe9cc", "#ffc38a", "#e89472", "#2b3d59", "#2b3d59", "#c68494", "#6a354c", "#4b2838", "#4b2838", "#f4a67d", "#ffe2c2", "#ffe9cc", "#ffe9cc"]
+  };
+
+  const MAT = {
+    stone:      ["#f1d6ae", "#f1d6ae", "#f2bd8b", "#e59772", "#705660", "#705660", "#6f5967", "#6a5561", "#5e4c5c", "#5e4c5c", "#e7ad93", "#efc7a5", "#f1d6ae", "#f1d6ae"],
+    stoneDeep:  ["#c99f79", "#c99f79", "#bd8662", "#a8664e", "#3f313f", "#3f313f", "#44323f", "#3a2c3b", "#332a3d", "#332a3d", "#b67960", "#c18d6c", "#c99f79", "#c99f79"],
+    stoneLight: ["#fae9d0", "#fae9d0", "#f8d5b4", "#f1bd98", "#d9b497", "#d9b497", "#cfa491", "#c19a91", "#b9999f", "#b9999f", "#f4d4ba", "#f8dfc4", "#fae9d0", "#fae9d0"],
+    trim:       ["#8d5e44", "#8d5e44", "#9b6549", "#7c4938", "#f0d2ad", "#f0d2ad", "#e9c4aa", "#e5c0a8", "#f0c7b9", "#f0c7b9", "#8e5c47", "#956448", "#8d5e44", "#8d5e44"],
+    brick:      ["#d18a63", "#d18a63", "#cf8f63", "#b9765e", "#58343e", "#58343e", "#5b3947", "#4f3642", "#49333e", "#49333e", "#c7866a", "#d39a75", "#d18a63", "#d18a63"],
+    brickDeep:  ["#a96548", "#a96548", "#a86d4a", "#884a4a", "#37222c", "#37222c", "#3a2735", "#2f2130", "#2d2030", "#2d2030", "#9a5e4a", "#a66f50", "#a96548", "#a96548"],
+    copper:     ["#6c9886", "#6c9886", "#5f8272", "#4b5c61", "#315250", "#315250", "#33514f", "#2b4545", "#263f40", "#263f40", "#4e6d65", "#5d8577", "#6c9886", "#6c9886"],
+    copperDeep: ["#3a5a55", "#3a5a55", "#334f49", "#27363b", "#17292c", "#17292c", "#1a2c30", "#15282b", "#112427", "#112427", "#263b3b", "#304b48", "#3a5a55", "#3a5a55"],
+    glassA:     ["#88b8c6", "#88b8c6", "#8d94a5", "#6d7b93", "#14273e", "#14273e", "#18243d", "#172138", "#142039", "#142039", "#788aa2", "#8fa9bc", "#88b8c6", "#88b8c6"],
+    glassB:     ["#c9e5ec", "#c9e5ec", "#e8b9a8", "#c98a94", "#4d6d91", "#4d6d91", "#4f5c88", "#4a5c7c", "#4c5e84", "#4c5e84", "#d0a39e", "#ddc2b6", "#c9e5ec", "#c9e5ec"],
+    glassDeep:  ["#2b4d63", "#2b4d63", "#364b63", "#25334b", "#07121e", "#07121e", "#080f1d", "#060d19", "#050b16", "#050b16", "#23354d", "#2c4259", "#2b4d63", "#2b4d63"],
+    glassShadow:["#1c3648", "#1c3648", "#253646", "#172540", "#040b14", "#040b14", "#050a11", "#040911", "#03070d", "#03070d", "#16253c", "#1c3044", "#1c3648", "#1c3648"],
+    pearlA:     ["#e2b9c7", "#e2b9c7", "#e9a8a5", "#d58f91", "#ef8eb9", "#ef8eb9", "#e88fb5", "#df89b1", "#d98fb8", "#d98fb8", "#e6a19c", "#e9b8b0", "#e2b9c7", "#e2b9c7"],
+    pearlB:     ["#a98bbd", "#a98bbd", "#b383ac", "#8f6faa", "#454095", "#454095", "#4e4499", "#443a8e", "#4b3a93", "#4b3a93", "#a382b2", "#ad8dbc", "#a98bbd", "#a98bbd"],
+    pearlC:     ["#f9e2e1", "#f9e2e1", "#f7d1c3", "#e6b8bc", "#f6d7d6", "#f6d7d6", "#f2cbbb", "#edd1c1", "#efd0c9", "#efd0c9", "#f4cabf", "#f8d8cc", "#f9e2e1", "#f9e2e1"],
+    gold:       ["#d8b98e", "#d8b98e", "#d8a578", "#bd8a70", "#b88870", "#b88870", "#b48a76", "#a37e6d", "#9b7767", "#9b7767", "#d6ae86", "#d8b17f", "#d8b98e", "#d8b98e"],
+    land:       ["#5d5960", "#5d5960", "#49444c", "#302b3d", "#1b2436", "#1b2436", "#25213a", "#1c1b2b", "#171927", "#171927", "#3e3242", "#4c4853", "#5d5960", "#5d5960"],
+    road:       ["#58616a", "#58616a", "#4e4348", "#312e3d", "#121822", "#121822", "#141b28", "#101522", "#0c111b", "#0c111b", "#36313c", "#4e4d56", "#58616a", "#58616a"],
+    roadDeep:   ["#39424b", "#39424b", "#2e2931", "#181724", "#080d15", "#080d15", "#0a0e17", "#070b13", "#05080e", "#05080e", "#1d1a22", "#2e2d36", "#39424b", "#39424b"],
+    foreground: ["#444e56", "#444e56", "#39373f", "#262633", "#0d121b", "#0d121b", "#0e131e", "#090d15", "#070b12", "#070b12", "#2b2730", "#3a3942", "#444e56", "#444e56"],
+    quay:       ["#a08b73", "#a08b73", "#967867", "#6e6054", "#2a2b37", "#2a2b37", "#36303e", "#242733", "#181b25", "#181b25", "#806b5d", "#9c8f7f", "#a08b73", "#a08b73"],
+    windowBase: ["#344d5d", "#344d5d", "#2d3d55", "#26334a", "#0f1624", "#0f1624", "#101929", "#0e1727", "#0c1422", "#0c1422", "#27364d", "#31465b", "#344d5d", "#344d5d"],
+    rail:       ["#dcc29c", "#dcc29c", "#d7b08f", "#b99a83", "#b9a083", "#b9a083", "#c2a88a", "#bfa693", "#bfa693", "#bfa693", "#d9c19d", "#d2ba95", "#dcc29c", "#dcc29c"],
+    floorLine:  ["#2c4c60", "#2c4c60", "#3a4c60", "#24364a", "#081422", "#081422", "#0a1525", "#081220", "#060f1b", "#060f1b", "#2a4056", "#2f475e", "#2c4c60", "#2c4c60"],
+    ripple:     ["#eaf8f1", "#eaf8f1", "#ffe8d1", "#f3c9b3", "#86a9b8", "#86a9b8", "#b08d98", "#c99a9c", "#d0a3a5", "#d0a3a5", "#f2ccb2", "#f6d8be", "#eaf8f1", "#eaf8f1"],
+    riverTop:   ["#9abfc0", "#9abfc0", "#e7b08e", "#dd9376", "#192c42", "#192c42", "#5c3c50", "#3a2737", "#33202f", "#33202f", "#ad7c75", "#c09d8a", "#9abfc0", "#9abfc0"],
+    riverMid:   ["#4e93a0", "#4e93a0", "#a18b83", "#87605e", "#0b1c30", "#0b1c30", "#1e1a33", "#181628", "#141221", "#141221", "#5f4d64", "#678991", "#4e93a0", "#4e93a0"],
+    riverLow:   ["#223f57", "#223f57", "#4d5874", "#3e2f4a", "#030a16", "#030a16", "#060d1b", "#050b15", "#03070e", "#03070e", "#233142", "#2e5063", "#223f57", "#223f57"]
+  };
+
+  const CLOUD = ["#f7fbff", "#f7fbff", "#ffc0a2", "#ce7f89", "#2a3552", "#2a3552", "#5d4660", "#3f2d45", "#33233a", "#33233a", "#e7a59f", "#f0dac8", "#f7fbff", "#f7fbff"];
+  const SUN_CORE = ["#fff8dc", "#fff8dc", "#ffd59c", "#ffb07a", "#ffd3a7", "#ffd3a7", "#ffe0b7", "#ffe0b7", "#fff2dd", "#fff2dd", "#ffd8ad", "#ffd8ad", "#fff8dc", "#fff8dc"];
+  const SUN_EDGE = ["#ffe29a", "#ffe29a", "#ff9255", "#ff7548", "#ffa570", "#ffa570", "#f1a27f", "#f1a27f", "#efc4ba", "#efc4ba", "#ff9f67", "#ff9f67", "#ffe29a", "#ffe29a"];
+  const SREF_A = ["#fff6d0", "#fff6d0", "#ffe1a0", "#ffc18a", "#f7e4cf", "#f7e4cf", "#fbe7d0", "#fbe2d2", "#fff2de", "#fff2de", "#ffe0b0", "#fff3d4", "#fff6d0", "#fff6d0"];
+  const SREF_B = ["#ffd184", "#ffd184", "#ffb16d", "#ff8f5e", "#e8b2c0", "#e8b2c0", "#f0bfc7", "#ee9fa9", "#f4b4c6", "#f4b4c6", "#ffb182", "#ffd69d", "#ffd184", "#ffd184"];
+  const ACCENT = ["#f2d6a5", "#f2d6a5", "#ffb578", "#c98b8d", "#8cc2dc", "#8cc2dc", "#d9a5a8", "#e0b9c0", "#f4c9c4", "#f4c9c4", "#ffc38a", "#f4d4a8", "#f2d6a5", "#f2d6a5"];
+
+  const VAR_MAP = {
+    stone: "--stone",
+    stoneDeep: "--stone-deep",
+    stoneLight: "--stone-light",
+    trim: "--trim",
+    brick: "--brick",
+    brickDeep: "--brick-deep",
+    copper: "--copper",
+    copperDeep: "--copper-deep",
+    glassA: "--glass-a",
+    glassB: "--glass-b",
+    glassDeep: "--glass-deep",
+    glassShadow: "--glass-shadow",
+    pearlA: "--pearl-a",
+    pearlB: "--pearl-b",
+    pearlC: "--pearl-c",
+    gold: "--gold",
+    land: "--land",
+    road: "--road",
+    roadDeep: "--road-deep",
+    foreground: "--foreground",
+    quay: "--quay",
+    windowBase: "--window-base",
+    rail: "--rail",
+    floorLine: "--floor-line",
+    ripple: "--ripple"
+  };
+
+  /* ---------------- scalar motion curves ---------------- */
+  const CURVES = {
+    lit:        [[0, 0], [6.8, 0], [9.6, .55], [12.2, .82], [16.5, 1], [35.2, 1], [38.0, .93], [41.0, .35], [42.4, 0], [48, 0]],
+    pudongLit:  [[0, 0], [6.8, 0], [9.6, .3], [12.2, .65], [17.5, 1], [35.2, 1], [38.2, .92], [42.4, 0], [48, 0]],
+    trafficOp:  [[0, .38], [7.2, .4], [12, .82], [17, 1], [35.2, 1], [40, .75], [42.4, .38], [48, .38]],
+    bankLitOp:  [[0, .18], [7.2, .24], [12, .7], [18, 1], [35.2, 1], [38.2, .9], [42.4, .18], [48, .18]],
+    lampsOp:    [[0, 0], [7.6, 0], [10.6, .35], [16.5, 1], [35.2, 1], [38.0, .9], [42.4, 0], [48, 0]],
+    boatLitOp:  [[0, 0], [8, 0], [11, .3], [18, 1], [35.2, 1], [38.2, .9], [42.4, 0], [48, 0]],
+    cloudOp:    [[0, .52], [9, .6], [13, .58], [18, .1], [22, .12], [25, .22], [30, .3], [35.2, .3], [38.0, .4], [41, .52], [43.2, .55], [48, .55]],
+    hazeOp:     [[0, .32], [9, .42], [13, .52], [18, .2], [22, .2], [25, .32], [30, .55], [35.2, .55], [38.0, .45], [42.4, .32], [48, .32]],
+    flareOp:    [[0, .25], [6.2, .25], [9.5, .5], [12.5, .7], [14, .3], [18, .18], [22, .18], [25, .5], [28.5, .8], [30.5, 1], [35.2, 1], [38, .8], [40.5, .5], [42.4, .25], [48, .25]],
+    starsOp:    [[0, 0], [10.8, 0], [12.4, .16], [17, .8], [22, .95], [25, 1], [30, 1.05], [35.2, 1.05], [38.4, .6], [40.5, .2], [42.4, 0], [48, 0]],
+    milkyOp:    [[0, 0], [12, 0], [15, .2], [18, .45], [22, .5], [25, .6], [29, .9], [35.2, .9], [38.4, .55], [42.4, 0], [48, 0]],
+    moonOp:     [[0, 0], [12.0, 0], [16.4, 1], [22.0, 1], [24.8, 0], [48, 0]],
+    birdOp:     [[0, 1], [7, .95], [10.5, .5], [13, 0], [35.2, 0], [38.8, .1], [41, .6], [43.2, 1], [48, 1]],
+    sheenOp:    [[0, .45], [10, .7], [14, .35], [18, .2], [30, .35], [35.2, .35], [42.4, .45], [48, .45]],
+    beaconOp:   [[0, .24], [7, .3], [13, .8], [18, 1], [35.2, 1], [38.2, .9], [42.4, .24], [48, .24]],
+    cityGlowOp: [[0, .25], [7, .3], [12, .5], [18, .8], [22, .75], [25, .6], [30, .7], [35.2, .7], [38, .5], [42.4, .25], [48, .25]],
+    rippleOp:   [[0, .35], [6, .4], [10, .55], [14, .75], [18, .85], [22, .8], [30, .9], [35.2, .9], [38, .7], [42.4, .35], [48, .35]],
+    sunRefOp:   [[0, .45], [6.2, .45], [10.2, .9], [12.2, .8], [14.0, 0], [22.9, 0], [24.2, .2], [26.2, .6], [29.5, .9], [35.2, .95], [38.4, .75], [40.5, .55], [42.4, .45], [48, .45]],
+    sunOp:      [[0, 1], [6.2, 1], [12.1, 1], [13.5, .4], [14.0, 0], [22.9, 0], [24.2, .3], [26.2, 1], [35.2, 1], [38.2, 1], [48, 1]],
+    haloFactor: [[0, .9], [10.2, .78], [13.2, .5], [26, .55], [30.5, .25], [35.2, .25], [38, .55], [42.4, .9], [48, .9]],
+    raysFactor: [[0, .55], [9, .5], [12.2, .2], [14, 0], [26.2, 0], [35.2, 0], [38.5, .2], [42.4, .55], [48, .55]]
+  };
+
+  const SUN_KEYS = [
+    { t: 0,    x: 680, y: 150, s: 1.00 },
+    { t: 6.2,  x: 680, y: 150, s: 1.00 },
+    { t: 10.2, x: 656, y: 300, s: 1.10 },
+    { t: 12.2, x: 651, y: 528, s: 1.16 },
+    { t: 14.2, x: 636, y: 650, s: 1.00 },
+    { t: 22.9, x: 648, y: 648, s: 1.00 },
+    { t: 24.2, x: 655, y: 610, s: 1.06 },
+    { t: 26.2, x: 655, y: 540, s: 1.09 },
+    { t: 35.2, x: 655, y: 540, s: 1.09 },
+    { t: 38.0, x: 655, y: 532, s: 1.07 },
+    { t: 40.5, x: 666, y: 370, s: 1.02 },
+    { t: 42.4, x: 680, y: 150, s: 1.00 },
+    { t: 48.0, x: 680, y: 150, s: 1.00 }
+  ];
+
+  const CLOCK_KEYS = [
+    [0, 620],     // 10:20
+    [6.2, 870],   // 14:30
+    [12.0, 1170], // 19:30
+    [22.0, 1435], // 23:55
+    [25.0, 1740], // 05:00 (unwrapped)
+    [30.0, 1795], // 05:55
+    [35.2, 1810], // 06:10
+    [38.5, 1850], // 06:50
+    [42.4, 1970], // 08:50
+    [48.0, 2060]  // 10:20 next loop
+  ];
+
+  /* ---------------- helpers ---------------- */
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const smooth = (p) => {
+    p = clamp(p);
+    return p * p * (3 - 2 * p);
+  };
+  const ramp = (t, a, b) => smooth(clamp((t - a) / (b - a)));
+
+  const hexToRgb = (hex) => {
+    const n = parseInt(hex.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  };
+  const rgbHex = (r, g, b) => "#" + [r, g, b].map(v => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, "0")).join("");
+  const mixHex = (a, b, p) => {
+    const A = hexToRgb(a), B = hexToRgb(b);
+    return rgbHex(
+      A[0] + (B[0] - A[0]) * p,
+      A[1] + (B[1] - A[1]) * p,
+      A[2] + (B[2] - A[2]) * p
+    );
+  };
+
+  const sampleAt = (series, t) => {
+    if (t <= T_KEYS[0]) return series[0];
+    const last = T_KEYS.length - 1;
+    if (t >= T_KEYS[last]) return series[last];
+    let i = 0;
+    while (i < last - 1 && t > T_KEYS[i + 1]) i++;
+    const p = (t - T_KEYS[i]) / (T_KEYS[i + 1] - T_KEYS[i]);
+    return mixHex(series[i], series[i + 1], clamp(p));
+  };
+
+  const curve = (t, pts) => {
+    if (t <= pts[0][0]) return pts[0][1];
+    if (t >= pts[pts.length - 1][0]) return pts[pts.length - 1][1];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1];
+      if (t <= b[0]) {
+        const p = clamp((t - a[0]) / (b[0] - a[0]));
+        return a[1] + (b[1] - a[1]) * smooth(p);
+      }
+    }
+    return pts[pts.length - 1][1];
+  };
+
+  const samplePosition = (t, keys) => {
+    if (t <= keys[0].t) return { x: keys[0].x, y: keys[0].y, s: keys[0].s };
+    if (t >= keys[keys.length - 1].t) {
+      const k = keys[keys.length - 1];
+      return { x: k.x, y: k.y, s: k.s };
+    }
+    for (let i = 0; i < keys.length - 1; i++) {
+      const a = keys[i], b = keys[i + 1];
+      if (t <= b.t) {
+        const p = clamp((t - a.t) / (b.t - a.t));
+        return {
+          x: a.x + (b.x - a.x) * p,
+          y: a.y + (b.y - a.y) * p,
+          s: a.s + (b.s - a.s) * p
+        };
+      }
+    }
+    return { x: keys[keys.length - 1].x, y: keys[keys.length - 1].y, s: keys[keys.length - 1].s };
+  };
+
+  /* deterministic jitter for decorative scattering */
+  const rng = (() => {
+    let s = 20261215;
+    return () => {
+      s = (s * 1103515245 + 12345) % 2147483648;
+      return s / 2147483648;
+    };
+  })();
+
+  /* ============================================================
+     1 · GENERATED SKY DETAILS
+     ============================================================ */
+  const starFills = ["#f7f2e7", "#eef8ff", "#ffe4e4", "#efe4ff", "#fff5d9"];
+
+  let starHtml = "";
+  for (let i = 0; i < 126; i++) {
+    const x = 10 + rng() * 1420;
+    const y = 6 + rng() * 468;
+    if (Math.hypot(x - 680, y - 150) < 150) continue;
+    if (Math.hypot(x - 1150, y - 145) < 88) continue;
+    const r = (0.55 + rng() * 1.75).toFixed(2);
+    const dur = (2.6 + rng() * 4.6).toFixed(2);
+    const delay = -(rng() * dur).toFixed(2);
+    const fill = starFills[Math.floor(rng() * starFills.length)];
+    starHtml += `<circle class="star" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill}" style="animation-duration:${dur}s;animation-delay:${delay}s"/>`;
+  }
+  for (let i = 0; i < 11; i++) {
+    const x = 20 + rng() * 1400;
+    const y = 10 + rng() * 440;
+    if (Math.hypot(x - 680, y - 150) < 170) continue;
+    const s = 2.0 + rng() * 2.6;
+    const dur = (3.4 + rng() * 4.2).toFixed(2);
+    const delay = -(rng() * dur).toFixed(2);
+    const path = `M ${x.toFixed(1)} ${(y - s * 2.2).toFixed(1)} L ${(x + s * .5).toFixed(1)} ${(y - s * .5).toFixed(1)} L ${(x + s * 2.2).toFixed(1)} ${y.toFixed(1)} L ${(x + s * .5).toFixed(1)} ${(y + s * .5).toFixed(1)} L ${x.toFixed(1)} ${(y + s * 2.2).toFixed(1)} L ${(x - s * .5).toFixed(1)} ${(y + s * .5).toFixed(1)} L ${(x - s * 2.2).toFixed(1)} ${y.toFixed(1)} L ${(x - s * .5).toFixed(1)} ${(y - s * .5).toFixed(1)} Z`;
+    starHtml += `<path class="sparkStar" d="${path}" fill="#fff4de" style="animation-duration:${dur}s;animation-delay:${delay}s"/>`;
+  }
+  document.getElementById("stars").innerHTML = starHtml;
+
+  let milkyStars = "";
+  for (let i = 0; i < 32; i++) {
+    const p = i / 31;
+    const x = 135 + p * 430 + (rng() - .5) * 46;
+    const y = 175 + p * 190 + (rng() - .5) * 38;
+    const r = (0.45 + rng() * 1.15).toFixed(2);
+    const dur = (2.8 + rng() * 3.6).toFixed(2);
+    const delay = -(rng() * dur).toFixed(2);
+    const fill = starFills[Math.floor(rng() * starFills.length)];
+    milkyStars += `<circle class="star" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill}" opacity=".9" style="animation-duration:${dur}s;animation-delay:${delay}s"/>`;
+  }
+  document.getElementById("milkyStars").innerHTML = milkyStars;
+
+  /* ============================================================
+     2 · BUND WINDOWS, DOORS, COLUMNS & CLOCK
+     ============================================================ */
+  const BUND_WINDOWS = [
+    // HSBC — side bays + narrow twin windows under the dome
+    { centers: [23.5, 42.5, 93.5, 112.5], widths: [9, 9, 9, 9], rows: [640, 670, 700, 730], h: 18 },
+    { centers: [62, 74], widths: [6, 6], rows: [640, 670, 700, 730], h: 18 },
+    // Customs House — five bays + clock-tower strips
+    { centers: [162.5, 181.5, 200, 218.5, 237.5], widths: [9, 9, 6, 9, 9], rows: [640, 672, 704, 736], h: 18 },
+    { centers: [186.5, 213.5], widths: [5, 5], rows: [430, 460, 490, 520, 550], h: 12 },
+    // Peace Hotel — main blocks, setback and tower
+    { centers: [278, 296, 315, 334, 352], widths: [10, 10, 10, 10, 10], rows: [618, 644, 670, 696, 722], h: 18 },
+    { centers: [296, 315, 334], widths: [10, 10, 10], rows: [566, 580], h: 12 },
+    { centers: [306, 324], widths: [5, 5], rows: [478, 504, 530], h: 14 },
+    // Bank of China — stepped Art Deco shaft
+    { centers: [388, 400, 408, 420], widths: [6, 6, 6, 6], rows: [616, 648, 680, 712, 744], h: 18 },
+    { centers: [392, 404, 416], widths: [6, 6, 6], rows: [538, 564], h: 14 },
+    { centers: [398, 410], widths: [5, 5], rows: [468, 492], h: 14 },
+    { centers: [404], widths: [5], rows: [400, 420, 438], h: 10 },
+    { centers: [404], widths: [4], rows: [374], h: 10 },
+    // Broadway Mansions
+    { centers: [453, 466, 480, 493], widths: [8, 8, 8, 8], rows: [616, 644, 672, 700, 728], h: 16 },
+    { centers: [459, 473, 487], widths: [8, 8, 8], rows: [560, 574], h: 10 },
+    { centers: [466, 482], widths: [6, 6], rows: [516, 528], h: 10 },
+    { centers: [474], widths: [5], rows: [480], h: 10 }
+  ];
+
+  const BUND_DOORS = [
+    { x: 60, y: 752, w: 16, h: 36 },   // HSBC
+    { x: 196, y: 756, w: 8, h: 32 },   // Customs House
+    { x: 308, y: 750, w: 14, h: 38 },  // Peace Hotel
+    { x: 398, y: 766, w: 12, h: 22 },  // Bank of China
+    { x: 468, y: 752, w: 10, h: 36 }   // Broadway Mansions
+  ];
+
+  const warmFills = ["#ffd181", "#ffdca0", "#ffc471", "#ffe6ba", "#ffcd82"];
+  let baseWinHtml = "";
+  let litWinHtml = "";
+  let winIndex = 0;
+
+  BUND_WINDOWS.forEach((spec, si) => {
+    spec.rows.forEach((y, ri) => {
+      spec.centers.forEach((cx, ci) => {
+        const w = spec.widths[ci];
+        const x = cx - w / 2;
+        baseWinHtml += `<rect x="${x.toFixed(1)}" y="${y}" width="${w}" height="${spec.h}" rx="1.2" class="win-base" opacity=".9"/>`;
+
+        // A few darkened windows keep the facade lively instead of a perfect grid.
+        const isOut = ((ci * 3 + ri * 2 + si) % 8) === 2;
+        if (!isOut) {
+          const fill = warmFills[(ci + ri + si) % warmFills.length];
+          const op = (0.76 + rng() * 0.22).toFixed(2);
+          litWinHtml += `<rect x="${x.toFixed(1)}" y="${y}" width="${w}" height="${spec.h}" rx="1.2" fill="${fill}" opacity="${op}"/>`;
+        }
+        winIndex++;
+      });
+    });
+  });
+
+  BUND_DOORS.forEach((d) => {
+    baseWinHtml += `<rect x="${d.x}" y="${d.y}" width="${d.w}" height="${d.h}" rx="1.4" class="stone-d"/>`;
+    litWinHtml += `<rect x="${d.x}" y="${d.y}" width="${d.w}" height="${d.h}" rx="1.4" fill="#ffbe70" opacity=".96"/>`;
+  });
+
+  document.getElementById("bundBaseWindows").innerHTML = baseWinHtml;
+  document.getElementById("bundLitWindows").innerHTML = litWinHtml;
+
+  const BUND_COLUMNS = [
+    { centers: [14, 33, 52, 84, 103, 122], w: 7, y: 612, h: 188, capY: 606, baseY: 786, baseH: 14 },
+    { centers: [153, 172, 191, 209, 228, 247], w: 6, y: 622, h: 178, capY: 614, baseY: 786, baseH: 14 }
+  ];
+  let colHtml = "";
+  BUND_COLUMNS.forEach((spec) => {
+    spec.centers.forEach((cx) => {
+      const w = spec.w;
+      const x = cx - w / 2;
+      colHtml += `<rect x="${(x - 1.6).toFixed(2)}" y="${spec.capY}" width="${w + 3.2}" height="8" rx="1.2" class="stone-d"/>`;
+      colHtml += `<rect x="${(x - 1.2).toFixed(2)}" y="${spec.capY + 6}" width="${w + 2.4}" height="2.2" rx="1" class="stone-l"/>`;
+      colHtml += `<rect x="${x.toFixed(2)}" y="${spec.y}" width="${w}" height="${spec.h}" class="stone-l"/>`;
+      colHtml += `<rect x="${x.toFixed(2)}" y="${spec.y}" width="1.1" height="${spec.h}" class="stone-d" opacity=".3"/>`;
+      colHtml += `<line x1="${cx}" y1="${spec.y + 14}" x2="${cx}" y2="${798}" class="trim" stroke-width=".65" opacity=".32"/>`;
+      colHtml += `<rect x="${(x - 2).toFixed(2)}" y="${spec.baseY}" width="${w + 4}" height="${spec.baseH}" rx="1.5" class="stone-d"/>`;
+      colHtml += `<rect x="${(x - 1.4).toFixed(2)}" y="${spec.baseY - 2}" width="${w + 2.8}" height="2.2" rx="1" class="stone-l"/>`;
+    });
+  });
+  document.getElementById("bundColumns").innerHTML = colHtml;
+
+  // clock tick marks (hands are static in markup and rotated from the HUD clock)
+  let tickHtml = "";
+  for (let i = 0; i < 12; i++) {
+    const angle = i * 30;
+    const rad = (angle * Math.PI) / 180;
+    const isMajor = i % 3 === 0;
+    const r1 = isMajor ? 14.2 : 15.8;
+    const r2 = isMajor ? 18.2 : 17.4;
+    const x1 = (Math.sin(rad) * r1).toFixed(2);
+    const y1 = (-Math.cos(rad) * r1).toFixed(2);
+    const x2 = (Math.sin(rad) * r2).toFixed(2);
+    const y2 = (-Math.cos(rad) * r2).toFixed(2);
+    tickHtml += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="trim" stroke-width="${isMajor ? 1.7 : .9}" opacity="${isMajor ? .85 : .55}"/>`;
+  }
+  document.getElementById("clockTicks").innerHTML = tickHtml;
+
+  /* ============================================================
+     3 · LUJIAZUI GLAZING BARS
+     ============================================================ */
+  let baseBands = "";
+  let litBands = "";
+  const neonBandFills = ["#ffd28b", "#ffdfa5", "#8fe9f4", "#ffd28b", "#c1a8ff"];
+  let bandIndex = 0;
+  for (let y = 156; y <= 622; y += 8) {
+    baseBands += `<line x1="560" y1="${y}" x2="1440" y2="${y}" class="floor-line" stroke-width="1.25" opacity=".48"/>`;
+    const c = neonBandFills[bandIndex % neonBandFills.length];
+    const op = (0.5 + (bandIndex % 3) * 0.14).toFixed(2);
+    litBands += `<line x1="560" y1="${y}" x2="1440" y2="${y}" fill="none" stroke="${c}" stroke-width="1.55" opacity="${op}"/>`;
+    bandIndex++;
+  }
+  document.getElementById("pudongBaseBands").innerHTML = baseBands;
+  document.getElementById("pudongLitBands").innerHTML = litBands;
+
+  /* ============================================================
+     4 · FAR-SHORE LIGHTS, RIPPLES, QUAY RAIL & LAMPS
+     ============================================================ */
+  const QUAY_LAMP_X = [48, 184, 316, 462, 592, 728, 864, 1000, 1136, 1272, 1408];
+
+  let bankHtml = "";
+  for (let x = 562; x <= 1434; x += 31) {
+    const cx = x + (rng() - .5) * 6;
+    const cy = 629 + rng() * 3;
+    const halo = (8 + rng() * 3).toFixed(2);
+    const dur = (2.8 + rng() * 3).toFixed(2);
+    const delay = -(rng() * dur).toFixed(2);
+    bankHtml += `<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)})"><circle r="${halo}" fill="url(#lampGlow)" opacity=".8"/><circle r="1.7" fill="#ffe7bb" class="lampBulb" style="animation-duration:${dur}s;animation-delay:${delay}s"/></g>`;
+  }
+  document.getElementById("bankLights").innerHTML = bankHtml;
+
+  let rippleHtml = "";
+  for (let i = 0; i < 46; i++) {
+    const x = 552 + rng() * 884;
+    const y = 640 + rng() * 150;
+    const len = 6 + rng() * 24;
+    const amp = .6 + rng() * 1.5;
+    const sw = .9 + rng() * 1.6;
+    const op = .25 + rng() * .5;
+    const dur = (4.4 + rng() * 4.8).toFixed(2);
+    const delay = -(rng() * dur).toFixed(2);
+    const d = `M ${x.toFixed(1)} ${y.toFixed(1)} Q ${(x + len / 2).toFixed(1)} ${(y - amp).toFixed(1)} ${(x + len).toFixed(1)} ${y.toFixed(1)}`;
+    rippleHtml += `<path class="rippleGlint" d="${d}" stroke-width="${sw.toFixed(2)}" opacity="${op.toFixed(2)}" style="animation-duration:${dur}s;animation-delay:${delay}s"/>`;
+  }
+  document.getElementById("ripples").innerHTML = rippleHtml;
+
+  let railHtml = "";
+  railHtml += `<line x1="2" y1="806.5" x2="1438" y2="806.5" class="rail-line" stroke-width="1.4" opacity=".48"/>`;
+  for (let x = 6; x <= 1436; x += 24) {
+    railHtml += `<rect x="${x}" y="800" width="1.4" height="10" rx=".5" class="rail-post"/>`;
+  }
+  QUAY_LAMP_X.forEach((x) => {
+    railHtml += `<rect x="${(x - 1.7).toFixed(1)}" y="802" width="3.4" height="12" rx="1.2" class="trim-f" opacity=".62"/>`;
+  });
+  document.getElementById("quayRail").innerHTML = railHtml;
+
+  let lampHtml = "";
+  QUAY_LAMP_X.forEach((x, i) => {
+    const dur = (3.0 + ((i * 0.7) % 2.2)).toFixed(2);
+    const delay = (-(i * 0.63)).toFixed(2);
+    lampHtml += `<g transform="translate(${x} 806.5)"><circle r="22" fill="url(#lampGlow)"/><circle r="3.4" fill="#ffe6b8" class="lampBulb" style="animation-duration:${dur}s;animation-delay:${delay}s"/></g>`;
+  });
+  document.getElementById("quayLamps").innerHTML = lampHtml;
+
+  let fgRailHtml = "";
+  fgRailHtml += `<line x1="2" y1="880" x2="1438" y2="880" class="rail-line" stroke-width="1.2" opacity=".44"/>`;
+  for (let x = 4; x <= 1436; x += 32) {
+    fgRailHtml += `<rect x="${x}" y="874" width="1.2" height="12" rx=".5" class="rail-post"/>`;
+  }
+  document.getElementById("foregroundRail").innerHTML = fgRailHtml;
+
+  /* ============================================================
+     5 · TRAFFIC — four lanes, two directions, light trails
+     ============================================================ */
+  const LANE_Y = [824.75, 838.25, 851.75, 865.25];
+
+  function sedanArt(color) {
+    return `
+      <ellipse cx="0" cy="4.6" rx="19" ry="2.2" fill="#05080e" opacity=".3"/>
+      <rect x="-18" y="-3.5" width="36" height="7" rx="3.2" fill="${color}"/>
+      <path d="M -8 -3.5 L -4 -7.2 L 7 -7.2 L 11 -3.5 Z" fill="#142030"/>
+      <rect x="-3.2" y="-6.3" width="7.8" height="1.5" rx=".75" fill="#dceaf1" opacity=".82"/>
+      <rect x="-15.8" y="-1.3" width="9" height="1.1" rx=".55" fill="#fff7e2" opacity=".28"/>
+      <circle cx="-10" cy="3.7" r="1.7" fill="#070c13"/>
+      <circle cx="10" cy="3.7" r="1.7" fill="#070c13"/>
+      <circle cx="-10" cy="3.7" r=".55" fill="#9caab7"/>
+      <circle cx="10" cy="3.7" r=".55" fill="#9caab7"/>
+      <g style="opacity: var(--traffic-op)">
+        <rect x="-30" y="-2.3" width="13" height="3.4" rx="1.7" fill="url(#tailTrail)"/>
+        <rect x="18" y="-2.9" width="13" height="3.2" rx="1.6" fill="url(#headBeam)"/>
+        <circle cx="-17.4" cy="-1.1" r="1.2" fill="#ff6b62"/>
+        <circle cx="17.6" cy="-1.1" r="1.4" fill="#fff3cc"/>
+      </g>`;
+  }
+
+  function busArt(color) {
+    return `
+      <ellipse cx="0" cy="5" rx="28" ry="2.5" fill="#05080e" opacity=".32"/>
+      <rect x="-27" y="-3.5" width="54" height="7.5" rx="4" fill="${color}"/>
+      <rect x="-23" y="-6.8" width="46" height="3.3" rx="1.7" fill="#22303f"/>
+      <g fill="#dbe9ee" opacity=".78">
+        <rect x="-20.5" y="-6.1" width="6.2" height="2.4" rx=".6"/>
+        <rect x="-12.5" y="-6.1" width="6.2" height="2.4" rx=".6"/>
+        <rect x="-4.5" y="-6.1" width="6.2" height="2.4" rx=".6"/>
+        <rect x="3.5" y="-6.1" width="6.2" height="2.4" rx=".6"/>
+        <rect x="11.5" y="-6.1" width="6.2" height="2.4" rx=".6"/>
+      </g>
+      <rect x="-27" y="-3.2" width="54" height="1.4" fill="#42b6b1" opacity=".9"/>
+      <circle cx="-18" cy="4.2" r="2" fill="#070c13"/>
+      <circle cx="18" cy="4.2" r="2" fill="#070c13"/>
+      <circle cx="-18" cy="4.2" r=".7" fill="#9caab7"/>
+      <circle cx="18" cy="4.2" r=".7" fill="#9caab7"/>
+      <g style="opacity: var(--traffic-op)">
+        <rect x="-40" y="-2.5" width="15" height="3.6" rx="1.8" fill="url(#tailTrail)"/>
+        <rect x="27" y="-3.0" width="15" height="3.5" rx="1.7" fill="url(#headBeam)"/>
+        <circle cx="-26" cy="-1.2" r="1.4" fill="#ff6b62"/>
+        <circle cx="26.1" cy="-1.2" r="1.6" fill="#fff3cc"/>
+      </g>`;
+  }
+
+  const VEHICLES = [
+    // lane 1 (moving right) — same speed per lane keeps spacing natural
+    { lane: 1, dir: "r", art: "sedan", color: "#38b6b1", dur: 20, delay: -3.36 },
+    { lane: 1, dir: "r", art: "sedan", color: "#e66a5b", dur: 20, delay: -9.20 },
+    { lane: 1, dir: "r", art: "sedan", color: "#f3e5cf", dur: 20, delay: -15.04 },
+    // lane 3 (moving right) — one bus among sedans
+    { lane: 3, dir: "r", art: "sedan", color: "#223c5c", dur: 28, delay: -6.33 },
+    { lane: 3, dir: "r", art: "bus",   color: "#f2e5d2", dur: 28, delay: -15.79 },
+    { lane: 3, dir: "r", art: "sedan", color: "#f0ac37", dur: 28, delay: -24.42 },
+    // lane 0 (moving left)
+    { lane: 0, dir: "l", art: "sedan", color: "#f3e5cf", dur: 22, delay: -5.37 },
+    { lane: 0, dir: "l", art: "sedan", color: "#38b6b1", dur: 22, delay: -12.54 },
+    { lane: 0, dir: "l", art: "sedan", color: "#f0ac37", dur: 22, delay: -19.69 },
+    // lane 2 (moving left)
+    { lane: 2, dir: "l", art: "sedan", color: "#223c5c", dur: 18, delay: -2.93 },
+    { lane: 2, dir: "l", art: "sedan", color: "#e66a5b", dur: 18, delay: -8.78 },
+    { lane: 2, dir: "l", art: "sedan", color: "#38b6b1", dur: 18, delay: -14.65 }
+  ];
+
+  let trafficHtml = "";
+  VEHICLES.forEach((v) => {
+    const art = v.art === "bus" ? busArt(v.color) : sedanArt(v.color);
+    const flip = v.dir === "l" ? " scale(-1,1)" : "";
+    trafficHtml += `<g class="vehicle drive-${v.dir === "r" ? "right" : "left"}" style="animation-duration:${v.dur}s;animation-delay:${v.delay}s"><g transform="translate(0 ${LANE_Y[v.lane]})${flip}">${art}</g></g>`;
+  });
+  document.getElementById("traffic").innerHTML = trafficHtml;
+
+  /* ============================================================
+     6 · STATE APPLICATION
+     ============================================================ */
+  const sunSystem = document.getElementById("sunSystem");
+  const eclipseDisk = document.getElementById("eclipseDisk");
+  const sunReflection = document.getElementById("sunReflection");
+  const clockEl = document.getElementById("clock");
+  const liveEl = document.getElementById("live");
+  const railEl = document.getElementById("rail");
+  const railFillEl = document.getElementById("railFill");
+  const thumbEl = document.getElementById("thumb");
+  const hourHand = document.getElementById("hourHand");
+  const minuteHand = document.getElementById("minuteHand");
+  const toggleBtn = document.getElementById("toggleBtn");
+  const chips = Array.from(document.querySelectorAll(".chip"));
+
+  const stopEls = {};
+  ["skyStop0", "skyStop1", "skyStop2", "skyStop3", "hzStop0", "hzStop1", "hzStop2",
+   "rivStop0", "rivStop1", "rivStop2", "sunStop0", "sunStop1", "sunStop2",
+   "srefA0", "srefA1", "srefA2", "srefB0", "srefB1", "srefB2"].forEach((id) => {
+    stopEls[id] = document.getElementById(id);
+  });
+
+  function setStop(id, color) {
+    const el = stopEls[id];
+    if (el) el.setAttribute("stop-color", color);
+  }
+
+  const PHASE_LABEL = {
+    day: "白昼",
+    dusk: "黄昏",
+    night: "夜色",
+    ingress: "入蚀",
+    total: "日全食",
+    recovery: "复明"
+  };
+
+  function phaseAt(t) {
+    if (t < 6.2) return "day";
+    if (t < 14.0) return "dusk";
+    if (t < 22.0) return "night";
+    if (t < 30.2) return "ingress";
+    if (t < 35.2) return "total";
+    if (t < 42.4) return "recovery";
+    return "day";
+  }
+
+  let lastUiLabel = "";
+
+  function clockMinutes(t) {
+    return curve(t, CLOCK_KEYS);
+  }
+
+  function updateUI(t, accent) {
+    const pid = phaseAt(t);
+    const label = PHASE_LABEL[pid];
+
+    chips.forEach((chip) => {
+      const on = chip.dataset.phase === pid;
+      chip.classList.toggle("active", on);
+      chip.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+
+    const totalMinutes = clockMinutes(t);
+    const rounded = Math.floor(totalMinutes + 0.5);
+    const minuteOfDay = ((rounded % 1440) + 1440) % 1440;
+    const hh = Math.floor(minuteOfDay / 60);
+    const mm = minuteOfDay % 60;
+    const txt = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+    clockEl.textContent = txt;
+
+    // Analog hands follow the same compressed 24-hour clock.
+    const dayMinutes = ((totalMinutes % 1440) + 1440) % 1440;
+    const hourAngle = ((dayMinutes / 60) % 12) * 30;
+    const minuteAngle = (dayMinutes % 60) * 6;
+    hourHand.setAttribute("transform", `rotate(${hourAngle.toFixed(2)})`);
+    minuteHand.setAttribute("transform", `rotate(${minuteAngle.toFixed(2)})`);
+
+    const pct = clamp(t / T, 0, 1) * 100;
+    railFillEl.style.width = `${pct.toFixed(3)}%`;
+    thumbEl.style.left = `${pct.toFixed(3)}%`;
+    railEl.setAttribute("aria-valuenow", (Math.round(t * 10) / 10).toString());
+    railEl.setAttribute("aria-valuetext", `${txt}，${label}`);
+
+    if (label !== lastUiLabel) {
+      liveEl.textContent = `当前阶段：${label}，时刻 ${txt}`;
+      lastUiLabel = label;
+    }
+  }
+
+  function applyState(t) {
+    t = clamp(t, 0, T);
+
+    const sky = {};
+    for (const key of Object.keys(SKY)) sky[key] = sampleAt(SKY[key], t);
+
+    const mat = {};
+    for (const key of Object.keys(MAT)) mat[key] = sampleAt(MAT[key], t);
+
+    const cloud = sampleAt(CLOUD, t);
+    const sunCol = { core: sampleAt(SUN_CORE, t), edge: sampleAt(SUN_EDGE, t) };
+    const sref = { a: sampleAt(SREF_A, t), b: sampleAt(SREF_B, t) };
+    const accent = sampleAt(ACCENT, t);
+
+    const sv = scene.style;
+    for (const [key, cssVar] of Object.entries(VAR_MAP)) {
+      sv.setProperty(cssVar, mat[key]);
+    }
+    sv.setProperty("--haze", sky.haze);
+    sv.setProperty("--cloud", cloud);
+    sv.setProperty("--sun-edge", sunCol.edge);
+    document.documentElement.style.setProperty("--ui-accent", accent);
+
+    // gradients
+    setStop("skyStop0", sky.top);
+    setStop("skyStop1", sky.mid);
+    setStop("skyStop2", sky.low);
+    setStop("skyStop3", sky.horizon);
+    ["hzStop0", "hzStop1", "hzStop2"].forEach((id) => setStop(id, sky.horizon));
+    setStop("rivStop0", mat.riverTop);
+    setStop("rivStop1", mat.riverMid);
+    setStop("rivStop2", mat.riverLow);
+    setStop("sunStop0", sunCol.core);
+    setStop("sunStop1", sunCol.core);
+    setStop("sunStop2", sunCol.edge);
+    setStop("srefA0", sref.a);
+    setStop("srefA1", sref.b);
+    setStop("srefA2", sref.b);
+    setStop("srefB0", sref.a);
+    setStop("srefB1", sref.b);
+    setStop("srefB2", sref.b);
+
+    // sun position
+    const sun = samplePosition(t, SUN_KEYS);
+    sunSystem.setAttribute("transform", `translate(${sun.x.toFixed(2)} ${sun.y.toFixed(2)}) scale(${sun.s.toFixed(3)})`);
+    sunReflection.setAttribute("transform", `translate(${sun.x.toFixed(2)} 636)`);
+
+    // solar occlusion: moon disk slides over the rising sun, totality holds,
+    // then slides off during recovery.
+    const ingress = ramp(t, 25.0, 30.0);
+    const egress = ramp(t, 35.2, 38.5);
+    const coverage = clamp(ingress * (1 - egress), 0, 1);
+
+    const diskOp = clamp((coverage - .18) / .12, 0, 1);
+    const coronaOp = smooth(clamp((coverage - .72) / .28, 0, 1));
+    const beadOp = coverage > .9 && coverage < .999
+      ? clamp((coverage - .9) / .04, 0, 1) * clamp((.999 - coverage) / .05, 0, 1)
+      : 0;
+
+    const ox = (1 - coverage) * 96;
+    const oy = (1 - coverage) * -48;
+    eclipseDisk.setAttribute("transform", `translate(${ox.toFixed(2)} ${oy.toFixed(2)})`);
+    sv.setProperty("--disk-op", diskOp.toFixed(3));
+    sv.setProperty("--corona-op", coronaOp.toFixed(3));
+    sv.setProperty("--bead-op", beadOp.toFixed(3));
+
+    // scalar envelopes
+    const lit = curve(t, CURVES.lit);
+    const pudongLit = curve(t, CURVES.pudongLit);
+    const trafficOp = curve(t, CURVES.trafficOp);
+    const bankLitOp = curve(t, CURVES.bankLitOp);
+    const lampsOp = curve(t, CURVES.lampsOp);
+    const boatLitOp = curve(t, CURVES.boatLitOp);
+    const cloudOp = curve(t, CURVES.cloudOp);
+    const hazeOp = curve(t, CURVES.hazeOp);
+    const flareOp = curve(t, CURVES.flareOp);
+    const starsOp = curve(t, CURVES.starsOp);
+    const milkyOp = curve(t, CURVES.milkyOp);
+    const moonOp = curve(t, CURVES.moonOp);
+    const moonRefOp = clamp(moonOp * .58, 0, 1);
+    const birdOp = curve(t, CURVES.birdOp);
+    const sheenOp = curve(t, CURVES.sheenOp);
+    const beaconOp = curve(t, CURVES.beaconOp);
+    const cityGlowOp = curve(t, CURVES.cityGlowOp);
+    const rippleOp = curve(t, CURVES.rippleOp);
+    const sunRefOp = curve(t, CURVES.sunRefOp);
+    const sunOp = curve(t, CURVES.sunOp);
+    const haloFactor = curve(t, CURVES.haloFactor);
+    const raysFactor = curve(t, CURVES.raysFactor);
+    const sunHaloOp = clamp(sunOp * haloFactor, 0, 1);
+    const sunRaysOp = clamp(sunOp * raysFactor, 0, 1);
+    const refOp = clamp(.28 + .64 * lit, 0, .96);
+
+    const setOp = (name, value) => sv.setProperty(name, clamp(value, 0, 1.12).toFixed(3));
+    setOp("--bund-lit-op", lit);
+    setOp("--pudong-lit-op", pudongLit);
+    setOp("--traffic-op", trafficOp);
+    setOp("--bank-lit-op", bankLitOp);
+    setOp("--lamps-op", lampsOp);
+    setOp("--boat-lit-op", boatLitOp);
+    setOp("--cloud-op", cloudOp);
+    setOp("--haze-op", hazeOp);
+    setOp("--flare-op", flareOp);
+    setOp("--stars-op", starsOp);
+    setOp("--milky-op", milkyOp);
+    setOp("--moon-op", moonOp);
+    setOp("--moon-ref-op", moonRefOp);
+    setOp("--bird-op", birdOp);
+    setOp("--sheen-op", sheenOp);
+    setOp("--beacon-op", beaconOp);
+    setOp("--city-glow-op", cityGlowOp);
+    setOp("--ripple-op", rippleOp);
+    setOp("--sun-ref-op", sunRefOp);
+    setOp("--sun-op", sunOp);
+    setOp("--sun-halo-op", sunHaloOp);
+    setOp("--sun-rays-op", sunRaysOp);
+    setOp("--ref-op", refOp);
+
+    updateUI(t, accent);
+  }
+
+  /* ============================================================
+     7 · PLAYBACK, SCRUBBING & KEYS
+     ============================================================ */
+  const params = new URLSearchParams(location.search);
+  const rawT = parseFloat(params.get("t"));
+  let elapsed = Number.isFinite(rawT) ? clamp(rawT, 0, T) : 0;
+  let playing = !(params.get("freeze") === "1" || params.get("pause") === "1");
+  let lastFrame = performance.now();
+  let dragging = false;
+
+  function setPlaying(next) {
+    playing = next;
+    app.classList.toggle("is-paused", !playing);
+    toggleBtn.setAttribute("aria-label", playing ? "暂停动画" : "播放动画");
+    toggleBtn.title = playing ? "暂停（空格键）" : "播放（空格键）";
+    lastFrame = performance.now();
+  }
+
+  function jumpTo(next) {
+    elapsed = clamp(next, 0, T);
+    applyState(elapsed);
+    lastFrame = performance.now();
+  }
+
+  function togglePlayback() {
+    setPlaying(!playing);
+  }
+
+  toggleBtn.addEventListener("click", togglePlayback);
+
+  chips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      jumpTo(parseFloat(chip.dataset.jump));
+    });
+  });
+
+  const railTime = (evt) => {
+    const rect = railEl.getBoundingClientRect();
+    const ratio = clamp((evt.clientX - rect.left) / rect.width, 0, 1);
+    return ratio * T;
+  };
+
+  railEl.addEventListener("pointerdown", (evt) => {
+    dragging = true;
+    try { railEl.setPointerCapture(evt.pointerId); } catch (e) { /* noop */ }
+    jumpTo(railTime(evt));
+    evt.preventDefault();
+  });
+  railEl.addEventListener("pointermove", (evt) => {
+    if (dragging) jumpTo(railTime(evt));
+  });
+  const endDrag = () => { dragging = false; };
+  railEl.addEventListener("pointerup", endDrag);
+  railEl.addEventListener("pointercancel", endDrag);
+  railEl.addEventListener("pointerleave", (evt) => {
+    if (dragging && evt.buttons === 0) { dragging = false; }
+  });
+
+  railEl.addEventListener("keydown", (evt) => {
+    let step = 0;
+    if (evt.key === "ArrowLeft" || evt.key === "ArrowDown") step = -0.6;
+    else if (evt.key === "ArrowRight" || evt.key === "ArrowUp") step = 0.6;
+    else if (evt.key === "PageDown") step = -2;
+    else if (evt.key === "PageUp") step = 2;
+    else if (evt.key === "Home") { evt.preventDefault(); jumpTo(0); return; }
+    else if (evt.key === "End") { evt.preventDefault(); jumpTo(T); return; }
+    else return;
+    evt.preventDefault();
+    jumpTo((elapsed + step + T) % T);
+  });
+
+  document.addEventListener("keydown", (evt) => {
+    if (evt.code !== "Space") return;
+    const tag = (evt.target && evt.target.tagName) ? evt.target.tagName.toUpperCase() : "";
+    if (["INPUT", "BUTTON", "TEXTAREA", "SELECT"].includes(tag)) return;
+    evt.preventDefault();
+    togglePlayback();
+  });
+
+  // initial paint & state
+  app.classList.toggle("is-paused", !playing);
+  toggleBtn.setAttribute("aria-label", playing ? "暂停动画" : "播放动画");
+  toggleBtn.title = playing ? "暂停（空格键）" : "播放（空格键）";
+  applyState(elapsed);
+
+  function tick(now) {
+    if (playing) {
+      const dt = Math.min(0.1, Math.max(0, (now - lastFrame) / 1000));
+      elapsed += dt;
+      if (elapsed >= T) elapsed -= T;
+      lastFrame = now;
+      applyState(elapsed);
+    } else {
+      lastFrame = now;
+    }
+    requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(tick);
+})();
+
+</script>
+</body>
+</html>
