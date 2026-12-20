@@ -1,0 +1,18 @@
+{
+  "frames_dir": "/Users/yang/Downloads/水滴灯塔/frames/final_1920x1080",
+  "frame_count": 192,
+  "frame_range": "1..192",
+  "fps": 24,
+  "duration_seconds": 8.0,
+  "resolution": [
+    1920,
+    1080
+  ],
+  "engine": "eevee",
+  "samples": 32,
+  "video": "/Users/yang/Downloads/水滴灯塔/final/rain_loop_8s_1920x1080_24fps.mp4",
+  "excluded_from_film": [
+    193
+  ],
+  "phase_rule": "((frame-1) mod 192); frame 193 equals frame 1"
+}
