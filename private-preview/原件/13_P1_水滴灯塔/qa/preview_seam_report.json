@@ -1,0 +1,108 @@
+{
+  "title": "倒着下的雨 / Rain Falling Backwards — seam QA",
+  "preview_file": "/Users/yang/Downloads/水滴灯塔/preview/rain_loop_preview_2loops_960x540_24fps.mp4",
+  "decoded_preview": {
+    "spec": {
+      "file": "/Users/yang/Downloads/水滴灯塔/preview/rain_loop_preview_2loops_960x540_24fps.mp4",
+      "decode_meta": {
+        "ffmpeg_version": "7.1 built with Apple clang version 13.1.6 (clang-1316.0.21.2.5)",
+        "codec": "h264",
+        "pix_fmt": "yuv420p(tv, bt709, progressive)",
+        "fps": 24.0,
+        "source_size": [
+          960,
+          540
+        ],
+        "size": [
+          960,
+          540
+        ],
+        "rotate": 0,
+        "duration": 16.0
+      },
+      "decoded_frames": 384,
+      "width": 960,
+      "height": 540,
+      "fps": 24,
+      "duration_seconds": 16.0
+    },
+    "loop_mapping": "preview index i (0-based) = scene frame 1 + (i mod 192); preview #193 (index 192) = scene frame 193, same phase as scene frame 1; preview #384 = scene frame 192 (loop B end)",
+    "decoded_loopA_start_vs_loopB_start": {
+      "preview_indices_0based": [
+        0,
+        192
+      ],
+      "mean_abs_rgb_diff_0_255": 1.475206,
+      "max_abs_rgb_diff": 41,
+      "psnr_db": 40.696,
+      "note": "Compression noise only: the unencoded PNG probes are pixel-equivalent (see raw_scene_motion_check)."
+    },
+    "decoded_loopA_end_vs_loopB_end": {
+      "preview_indices_0based": [
+        191,
+        383
+      ],
+      "mean_abs_rgb_diff_0_255": 1.288613,
+      "psnr_db": 41.092
+    },
+    "decoded_consecutive_luma_mae_4x_block_downsample": {
+      "mean_all": 1.103,
+      "median_all": 1.0643,
+      "local_mean_preview_0189_to_0196": 1.3109,
+      "seam_preview_0192_to_0193": 1.7565,
+      "seam_over_local_mean": 1.3399,
+      "local_window": {
+        "preview_0189_to_0190": 1.2995,
+        "preview_0190_to_0191": 1.2423,
+        "preview_0191_to_0192": 1.2863,
+        "preview_0192_to_0193": 1.7565,
+        "preview_0193_to_0194": 1.1703,
+        "preview_0194_to_0195": 1.1106
+      },
+      "note": "Decoded metrics include H.264 re-encoding noise at GOP boundaries; raw PNG probes below are the authoritative motion check."
+    }
+  },
+  "raw_scene_motion_check": {
+    "available": true,
+    "source": "uncompressed PNGs rendered at 960x540, EEVEE 24 spp, identical settings",
+    "frame_001_vs_193": {
+      "frame_001_vs_193_rgb_mae": 9e-06,
+      "frame_001_vs_193_luma_mae": 9e-06,
+      "frame_001_vs_193_max_abs_pixel_diff": 1,
+      "frame_001_vs_193_rgb_psnr_db": 98.587
+    },
+    "consecutive_luma_mae_0_255": {
+      "scene_188_to_189": 1.3962,
+      "scene_189_to_190": 1.4306,
+      "scene_190_to_191": 1.3958,
+      "scene_191_to_192": 1.48,
+      "scene_192_to_193": 1.5372,
+      "scene_193_to_194": 1.4242
+    },
+    "seam_scene_192_to_193": 1.5372,
+    "adjacent_mean_excluding_seam": 1.4254,
+    "seam_over_adjacent_mean": 1.0785,
+    "verdict": "smooth"
+  },
+  "geometry_state_sha256_exact": "See qa/seam_state_check.json; animated geometry frame 1 == frame 193 (all 7 objects, same camera).",
+  "verdict": "SEAM OK — source geometry identical at 1/193; uncompressed seam motion inside normal adjacent-frame range; decoded preview shows continuous motion",
+  "decoded_checks_passed": true,
+  "raw_checks_passed": true,
+  "generated_files": {
+    "seam_strip": "/Users/yang/Downloads/水滴灯塔/qa/preview_seam_strip.png",
+    "loop_start_compare": "/Users/yang/Downloads/水滴灯塔/qa/preview_loop_start_compare.png",
+    "extracted_preview_frames": [
+      0,
+      188,
+      189,
+      190,
+      191,
+      192,
+      193,
+      194,
+      195,
+      383
+    ],
+    "raw_seam_strip": "/Users/yang/Downloads/水滴灯塔/qa/raw_seam_strip.png"
+  }
+}

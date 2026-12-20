@@ -1,0 +1,59 @@
+{
+  "title": "倒着下的雨 — final deliverable QA",
+  "png_series": {
+    "dir": "/Users/yang/Downloads/水滴灯塔/frames/final_1920x1080",
+    "png_count": 192,
+    "expected_count": 192,
+    "missing": [],
+    "extra_filename_like_0193": [],
+    "all_1920x1080": true,
+    "unique_md5_count": 192,
+    "all_unique": true,
+    "frame_0193_in_sequence": false
+  },
+  "final_movie": {
+    "file": "/Users/yang/Downloads/水滴灯塔/final/rain_loop_8s_1920x1080_24fps.mp4",
+    "bytes": 3279328,
+    "decode_meta": {
+      "ffmpeg_version": "7.1 built with Apple clang version 13.1.6 (clang-1316.0.21.2.5)",
+      "codec": "h264",
+      "pix_fmt": "yuv420p(tv, unknown/bt709/iec61966-2-1, progressive)",
+      "fps": 24.0,
+      "source_size": [
+        1920,
+        1080
+      ],
+      "size": [
+        1920,
+        1080
+      ],
+      "rotate": 0,
+      "duration": 8.0
+    },
+    "decoded_frame_count": 192,
+    "width": 1920,
+    "height": 1080,
+    "fps": 24,
+    "duration_seconds": 8.0,
+    "expected_frames": 192,
+    "expected_duration_seconds": 8.0,
+    "frame_count_ok": true,
+    "duration_ok": true,
+    "decoded_frame0_vs_png_0001": {
+      "rgb_mae_0_255": 1.7103,
+      "psnr_db": 41.07,
+      "max_abs_diff": 51
+    },
+    "decoded_frame191_vs_png_0192": {
+      "rgb_mae_0_255": 1.7676,
+      "psnr_db": 40.61,
+      "max_abs_diff": 53
+    }
+  },
+  "seam_geometry_state": {
+    "all_animated_geometry_equal_frame_1_vs_193": true,
+    "combined_sha256": "b00001b29641e8b1d18f7dbf42bf7b3915a682b0f33bf3175a0bd2614d89b0c5"
+  },
+  "contact_sheet": "/Users/yang/Downloads/水滴灯塔/qa/final_contact_sheet.png",
+  "verdict": "FINAL OK"
+}

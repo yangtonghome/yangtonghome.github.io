@@ -1,0 +1,126 @@
+{
+  "frame_1": {
+    "frame": 1,
+    "phase_index_0based": 0,
+    "objects": {
+      "GEO_PuddleWater": {
+        "vertices": 1441,
+        "faces": 1440,
+        "geometry_sha256": "633fedee9e1293cebecec1a7ac615b8d1ac92eb86e1ea22dc408017f8d9b694d"
+      },
+      "GEO_Rain_NearWarm": {
+        "vertices": 1492,
+        "faces": 1632,
+        "geometry_sha256": "9da90d1f56b4115801e1835eb2c098cbca76971c92dd7d24927bfa663a8a4f7c"
+      },
+      "GEO_Rain_NearCool": {
+        "vertices": 3048,
+        "faces": 3328,
+        "geometry_sha256": "dd842208568981cca3ea79c17acf03f652be2eeb035b37f68aaf299d1c3a931b"
+      },
+      "GEO_Rain_FarCold": {
+        "vertices": 14336,
+        "faces": 15680,
+        "geometry_sha256": "84c50c0167f4b99305cc39105a09ae2a3357ca9d9b77f603c3b2eb8a96aa2b88"
+      },
+      "GEO_ReverseBeads": {
+        "vertices": 602,
+        "faces": 666,
+        "geometry_sha256": "5bc360d20e1d7055830f30bbd7951c0a828f04f85aee7547e442200fb2806e6f"
+      },
+      "GEO_ReverseRipples": {
+        "vertices": 9600,
+        "faces": 9600,
+        "geometry_sha256": "5e4b3c334fb7a251020242ea55c9813c5fd6faeae6194a1f432cf8656545e320"
+      },
+      "GEO_NormalImpactRipples": {
+        "vertices": 4480,
+        "faces": 4480,
+        "geometry_sha256": "c2025e5e124acc66880c8a34586df87632780848663c47f5ea7ba74d9661f021"
+      },
+      "_fixed_camera": {
+        "location": [
+          0.12,
+          -2.6,
+          0.34
+        ],
+        "rotation_euler": [
+          1.590289,
+          -0.0,
+          0.04144
+        ],
+        "lens_mm": 24.0,
+        "fstop": 3.0
+      }
+    },
+    "combined_sha256": "b00001b29641e8b1d18f7dbf42bf7b3915a682b0f33bf3175a0bd2614d89b0c5"
+  },
+  "frame_193": {
+    "frame": 193,
+    "phase_index_0based": 0,
+    "objects": {
+      "GEO_PuddleWater": {
+        "vertices": 1441,
+        "faces": 1440,
+        "geometry_sha256": "633fedee9e1293cebecec1a7ac615b8d1ac92eb86e1ea22dc408017f8d9b694d"
+      },
+      "GEO_Rain_NearWarm": {
+        "vertices": 1492,
+        "faces": 1632,
+        "geometry_sha256": "9da90d1f56b4115801e1835eb2c098cbca76971c92dd7d24927bfa663a8a4f7c"
+      },
+      "GEO_Rain_NearCool": {
+        "vertices": 3048,
+        "faces": 3328,
+        "geometry_sha256": "dd842208568981cca3ea79c17acf03f652be2eeb035b37f68aaf299d1c3a931b"
+      },
+      "GEO_Rain_FarCold": {
+        "vertices": 14336,
+        "faces": 15680,
+        "geometry_sha256": "84c50c0167f4b99305cc39105a09ae2a3357ca9d9b77f603c3b2eb8a96aa2b88"
+      },
+      "GEO_ReverseBeads": {
+        "vertices": 602,
+        "faces": 666,
+        "geometry_sha256": "5bc360d20e1d7055830f30bbd7951c0a828f04f85aee7547e442200fb2806e6f"
+      },
+      "GEO_ReverseRipples": {
+        "vertices": 9600,
+        "faces": 9600,
+        "geometry_sha256": "5e4b3c334fb7a251020242ea55c9813c5fd6faeae6194a1f432cf8656545e320"
+      },
+      "GEO_NormalImpactRipples": {
+        "vertices": 4480,
+        "faces": 4480,
+        "geometry_sha256": "c2025e5e124acc66880c8a34586df87632780848663c47f5ea7ba74d9661f021"
+      },
+      "_fixed_camera": {
+        "location": [
+          0.12,
+          -2.6,
+          0.34
+        ],
+        "rotation_euler": [
+          1.590289,
+          -0.0,
+          0.04144
+        ],
+        "lens_mm": 24.0,
+        "fstop": 3.0
+      }
+    },
+    "combined_sha256": "b00001b29641e8b1d18f7dbf42bf7b3915a682b0f33bf3175a0bd2614d89b0c5"
+  },
+  "per_object_geometry_equal": {
+    "GEO_PuddleWater": true,
+    "GEO_Rain_NearWarm": true,
+    "GEO_Rain_NearCool": true,
+    "GEO_Rain_FarCold": true,
+    "GEO_ReverseBeads": true,
+    "GEO_ReverseRipples": true,
+    "GEO_NormalImpactRipples": true
+  },
+  "all_animated_geometry_equal": true,
+  "camera_identical": true,
+  "note": "Frame 193 is a validation probe only. The final film contains frames 1–192; phase wraps ((frame-1) mod 192)."
+}
