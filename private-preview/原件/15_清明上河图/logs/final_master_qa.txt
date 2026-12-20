@@ -1,0 +1,15 @@
+MASTER 3840 2160 100 fps 24 1.0 range 1 1440
+ENGINE BLENDER_EEVEE taa 12 rt True 1 0.3499999940395355 gi GLOBAL_ILLUMINATION 0.550000011920929 3.0 volsh False shadow 0.800000011920929 2 6 bokeh 96.0
+CAMERA CAM_Cinematic_Master lens 24.0 dof True clip 0.05000000074505806 1400.0
+LOOK AgX AgX - Medium High Contrast
+IMAGES packed 72 external 0 sample_external []
+OBJECTS 1481 ACTIONS 568 SHOTS [["C1", "晨雾·春郊入画", 1, 132, 5.5], ["C2", "汴河码头·漕运全景", 133, 276, 6.0], ["C3", "漕船装卸后·卷缆与烟火", 277, 432, 6.5], ["C4", "虹桥显现·贯木拱与十千脚店", 433, 588, 6.5], ["C5", "虹桥核心·桥下放桅舟与桥市", 589, 780, 8.0], ["C6", "北岸桥头街市·伞棚与烟火", 781, 936, 6.5], ["C7", "城门楼·夯土城垣与木构门楼", 937, 1068, 5.5], ["C8", "入城·孙羊正店灯笼与赵太丞家", 1069, 1224, 6.5], ["C9", "午后天光·屋脊与城楼升镜", 1225, 1308, 3.5], ["C10", "高空回望·汴京一图全景", 1309, 1440, 5.5]]
+F 1 expo 0.12 lens 24.0 focus 12.0 qsum 1.0
+F 105 expo 0.12 lens 24.0 focus 8.03 qsum 1.0
+F 433 expo 0.0 lens 28.0 focus 12.0 qsum 1.0
+F 589 expo 0.0 lens 30.0 focus 20.0 qsum 1.0
+F 937 expo 0.02 lens 28.0 focus 27.0 qsum 1.0
+F 1069 expo 0.1 lens 33.0 focus 9.5 qsum 1.0
+F 1225 expo 0.16 lens 24.0 focus 12.0 qsum 1.0
+F 1309 expo 0.18 lens 24.0 focus 50.0 qsum 1.0
+F 1440 expo 0.18 lens 24.0 focus 200.0 qsum 1.0

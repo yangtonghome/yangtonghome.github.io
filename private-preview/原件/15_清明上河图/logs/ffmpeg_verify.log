@@ -1,0 +1,43 @@
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '/Users/yang/Downloads/清明上河图/delivery/qingming_bianjing_60s_4k.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf61.7.100
+  Duration: 00:01:00.00, start: 0.000000, bitrate: 205686 kb/s
+  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 3840x2160, 205683 kb/s, 24 fps, 24 tbr, 12288 tbn (default)
+      Metadata:
+        handler_name    : VideoHandler
+        vendor_id       : [0][0][0][0]
+        encoder         : Lavc61.19.100 libx264
+Stream mapping:
+  Stream #0:0 -> #0:0 (h264 (native) -> wrapped_avframe (native))
+Press [q] to stop, [?] for help
+Output #0, null, to 'pipe:':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf61.7.100
+  Stream #0:0(und): Video: wrapped_avframe, yuv420p(progressive), 3840x2160, q=2-31, 200 kb/s, 24 fps, 24 tbn (default)
+      Metadata:
+        handler_name    : VideoHandler
+        vendor_id       : [0][0][0][0]
+        encoder         : Lavc61.19.100 wrapped_avframe
+frame=   79 fps=0.0 q=-0.0 size=N/A time=00:00:03.29 bitrate=N/A speed=6.52x    
+frame=  178 fps=176 q=-0.0 size=N/A time=00:00:07.41 bitrate=N/A speed=7.34x    
+frame=  265 fps=175 q=-0.0 size=N/A time=00:00:11.04 bitrate=N/A speed= 7.3x    
+frame=  367 fps=182 q=-0.0 size=N/A time=00:00:15.29 bitrate=N/A speed=7.58x    
+frame=  463 fps=184 q=-0.0 size=N/A time=00:00:19.29 bitrate=N/A speed=7.65x    
+frame=  559 fps=185 q=-0.0 size=N/A time=00:00:23.29 bitrate=N/A speed= 7.7x    
+frame=  655 fps=185 q=-0.0 size=N/A time=00:00:27.29 bitrate=N/A speed=7.73x    
+frame=  744 fps=184 q=-0.0 size=N/A time=00:00:31.00 bitrate=N/A speed=7.69x    
+frame=  844 fps=186 q=-0.0 size=N/A time=00:00:35.16 bitrate=N/A speed=7.75x    
+frame=  947 fps=188 q=-0.0 size=N/A time=00:00:39.45 bitrate=N/A speed=7.83x    
+frame= 1043 fps=188 q=-0.0 size=N/A time=00:00:43.45 bitrate=N/A speed=7.84x    
+frame= 1133 fps=187 q=-0.0 size=N/A time=00:00:47.20 bitrate=N/A speed=7.81x    
+frame= 1235 fps=189 q=-0.0 size=N/A time=00:00:51.45 bitrate=N/A speed=7.86x    
+frame= 1322 fps=187 q=-0.0 size=N/A time=00:00:55.08 bitrate=N/A speed=7.81x    
+frame= 1418 fps=188 q=-0.0 size=N/A time=00:00:59.08 bitrate=N/A speed=7.82x    
+[out#0/null @ 0x12e704a50] video:619KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame= 1440 fps=188 q=-0.0 Lsize=N/A time=00:01:00.00 bitrate=N/A speed=7.82x    
