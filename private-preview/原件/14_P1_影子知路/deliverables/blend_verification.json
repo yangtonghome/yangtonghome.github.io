@@ -1,0 +1,41 @@
+{
+  "file": "/Users/yang/Downloads/\u5f71\u5b50\u77e5\u8def/deliverables/shadow_bird.blend",
+  "scene_frame": 134,
+  "frame_range": [
+    1,
+    288
+  ],
+  "fps": 24,
+  "engine": "CYCLES",
+  "saved_resolution": [
+    1920,
+    1080
+  ],
+  "lamp_world_at_134": [
+    -1.4,
+    0.35,
+    1.52
+  ],
+  "flakes_checked": 274,
+  "back_face_vertices_checked": 1401,
+  "max_projected_shadow_vertex_error_m": 6.833263459284364e-05,
+  "max_pose_rotation_rad_at_134": 0.0,
+  "back_face_singularities": 0,
+  "lights": [
+    "LGT_Bare_Bulb_Point"
+  ],
+  "camera_name": "CAM_Fixed_35mm",
+  "camera_lens_mm": 35.0,
+  "camera_has_animation": false,
+  "arm_rig_theta_deg_at_134": 180.0,
+  "flake_count_in_collection": 274,
+  "audit_alignment_coverage_deficit_m2": 1.609823385706477e-15,
+  "audit_flock_screen_x": [
+    0.284,
+    0.412
+  ],
+  "audit_bird_screen_x": [
+    0.452,
+    0.888
+  ]
+}

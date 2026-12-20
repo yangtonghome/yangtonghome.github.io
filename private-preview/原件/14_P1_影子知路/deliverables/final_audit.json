@@ -1,0 +1,277 @@
+{
+  "ok_png_count_288": true,
+  "png_dims": [
+    [
+      1280,
+      720
+    ]
+  ],
+  "png_size_range_bytes": [
+    1371065,
+    1420106
+  ],
+  "png_missing": [],
+  "png_not_1280x720": [],
+  "stills": {
+    "before": {
+      "path": "/Users/yang/Downloads/\u5f71\u5b50\u77e5\u8def/deliverables/frames/before_f060.png",
+      "frame": 60,
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 2016365,
+      "sha256": "60fc221fab0ba7b772e0398310bca0f6bfb758317e3546bd987d8f875a658071"
+    },
+    "alignment": {
+      "path": "/Users/yang/Downloads/\u5f71\u5b50\u77e5\u8def/deliverables/frames/alignment_f134.png",
+      "frame": 134,
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 1972300,
+      "sha256": "0817fa0cfdf0a4e7a387a7f4e8496eabaffa156a6f99d11f9240042688d297e8"
+    },
+    "after": {
+      "path": "/Users/yang/Downloads/\u5f71\u5b50\u77e5\u8def/deliverables/frames/after_f225.png",
+      "frame": 225,
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 2066879,
+      "sha256": "be2ca4a0de2ebc06146d3a7f13db0c46a5944a320f13412585f9164a8c29813d"
+    },
+    "final": {
+      "path": "/Users/yang/Downloads/\u5f71\u5b50\u77e5\u8def/deliverables/frames/final_f288.png",
+      "frame": 288,
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 2117307,
+      "sha256": "feeba25fb682e777a9d1e6541293c8100a2833a0faf988450c41e127ae708abe"
+    }
+  },
+  "video": {
+    "bytes": 6482522,
+    "sha256": "8733c945981dd410b0f9685e763a047f2d60561f2f8bdf44a5b55860bb5104a0",
+    "ffmpeg_info": {
+      "duration": "00:00:12.00",
+      "bitrate_kbps": 4321,
+      "codec": "h264",
+      "profile": "High",
+      "pix_fmt": "yuv420p",
+      "width_px": 1280,
+      "height_px": 720,
+      "sar": "1:1",
+      "dar": "16:9",
+      "fps": 24.0
+    },
+    "decode_rc": 0,
+    "decoded_frames_framemd5": 288,
+    "decode_stderr": ""
+  },
+  "animation_frames_total_bytes": 400397191,
+  "audit": {
+    "projection_map_audit": {
+      "max_backface_projection_error_m": 0.0,
+      "coverage_deficit_m2": 1.609823385706477e-15,
+      "flock_screen_x": [
+        0.284,
+        0.412
+      ],
+      "flock_screen_y": [
+        0.322,
+        0.589
+      ],
+      "bird_screen_x": [
+        0.452,
+        0.888
+      ],
+      "bird_screen_y": [
+        0.178,
+        0.708
+      ],
+      "frame_60": {
+        "blend": 0.5842,
+        "theta_deg": 163.6416,
+        "lamp": [
+          -1.3777,
+          0.5049,
+          1.52
+        ],
+        "flock_screen_bbox": [
+          0.283,
+          0.418,
+          0.311,
+          0.591
+        ],
+        "shadow_screen_bbox": [
+          0.472,
+          1.049,
+          0.091,
+          0.765
+        ],
+        "flakes_fully_in_frame_with_shadow": 264,
+        "shadow_loops_with_lamp_side_issue": 0
+      },
+      "frame_134": {
+        "blend": 0.0,
+        "theta_deg": 180.0,
+        "lamp": [
+          -1.4,
+          0.35,
+          1.52
+        ],
+        "flock_screen_bbox": [
+          0.281,
+          0.418,
+          0.32,
+          0.594
+        ],
+        "shadow_screen_bbox": [
+          0.452,
+          0.888,
+          0.178,
+          0.708
+        ],
+        "flakes_fully_in_frame_with_shadow": 274,
+        "shadow_loops_with_lamp_side_issue": 0
+      },
+      "frame_225": {
+        "blend": 0.6349,
+        "theta_deg": 205.3944,
+        "lamp": [
+          -1.3469,
+          0.1141,
+          1.52
+        ],
+        "flock_screen_bbox": [
+          0.318,
+          0.432,
+          0.306,
+          0.606
+        ],
+        "shadow_screen_bbox": [
+          0.453,
+          0.773,
+          0.071,
+          0.686
+        ],
+        "flakes_fully_in_frame_with_shadow": 274,
+        "shadow_loops_with_lamp_side_issue": 0
+      },
+      "frame_288": {
+        "blend": 1.0,
+        "theta_deg": 220.0,
+        "lamp": [
+          -1.2713,
+          -0.0035,
+          1.52
+        ],
+        "flock_screen_bbox": [
+          0.334,
+          0.452,
+          0.243,
+          0.64
+        ],
+        "shadow_screen_bbox": [
+          0.445,
+          0.766,
+          -0.066,
+          0.74
+        ],
+        "flakes_fully_in_frame_with_shadow": 267,
+        "shadow_loops_with_lamp_side_issue": 0
+      }
+    },
+    "anti_cheat_audit": {
+      "flake_mesh_objects": 274,
+      "flake_objects_are_the_visible_shards": true,
+      "shadow_casting_lights": [
+        "LGT_Bare_Bulb_Point"
+      ],
+      "wall_material_nodes": [
+        "BSDF_PRINCIPLED",
+        "BUMP",
+        "OUTPUT_MATERIAL",
+        "TEX_COORD",
+        "TEX_NOISE",
+        "VALTORGB"
+      ],
+      "image_texture_nodes_in_all_materials": 0,
+      "emissive_material_users": [
+        "MAT_Bare_Bulb_Glow"
+      ],
+      "objects_with_bird_in_name": [],
+      "wall_texture_contains_bird_image": false,
+      "note": "The 274 GEO_Flake_* slabs are the only objects whose silhouettes paint the bird on STAGE_Plaster_Wall; the only glowing object is LAMP_Bare_Bulb. Lamp arm/socket meshes are camera-visible only and do not participate in light transport."
+    },
+    "alignment_pixel_verification": {
+      "predicted_mask_px": 178233,
+      "mask_fraction_of_frame": 0.086,
+      "mask_bbox_px": [
+        867,
+        191,
+        1704,
+        764
+      ],
+      "inside_mean_lum": 34.57,
+      "inside_median_lum": 32.76,
+      "inside_pct_below_90": 0.9957,
+      "inside_p95_lum": 49.24,
+      "west_wall_mean_lum": 164.43,
+      "east_wall_mean_lum": 59.47,
+      "union_wall_area_m2": 2.32,
+      "mask_bbox_as_fractions": [
+        0.452,
+        0.177,
+        0.887,
+        0.707
+      ]
+    },
+    "blend_reopen_verification": {
+      "file": "/Users/yang/Downloads/\u5f71\u5b50\u77e5\u8def/deliverables/shadow_bird.blend",
+      "scene_frame": 134,
+      "frame_range": [
+        1,
+        288
+      ],
+      "fps": 24,
+      "engine": "CYCLES",
+      "saved_resolution": [
+        1920,
+        1080
+      ],
+      "lamp_world_at_134": [
+        -1.4,
+        0.35,
+        1.52
+      ],
+      "flakes_checked": 274,
+      "back_face_vertices_checked": 1401,
+      "max_projected_shadow_vertex_error_m": 6.833263459284364e-05,
+      "max_pose_rotation_rad_at_134": 0.0,
+      "back_face_singularities": 0,
+      "lights": [
+        "LGT_Bare_Bulb_Point"
+      ],
+      "camera_name": "CAM_Fixed_35mm",
+      "camera_lens_mm": 35.0,
+      "camera_has_animation": false,
+      "arm_rig_theta_deg_at_134": 180.0,
+      "flake_count_in_collection": 274,
+      "audit_alignment_coverage_deficit_m2": 1.609823385706477e-15,
+      "audit_flock_screen_x": [
+        0.284,
+        0.412
+      ],
+      "audit_bird_screen_x": [
+        0.452,
+        0.888
+      ]
+    }
+  }
+}
