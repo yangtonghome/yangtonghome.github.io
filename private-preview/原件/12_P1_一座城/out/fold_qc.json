@@ -1,0 +1,823 @@
+{
+  "title": "Paper City folding-collision QC (convex SAT, all 288 frames)",
+  "frame_range": [
+    1,
+    288
+  ],
+  "fps": 24,
+  "tolerance_m": 0.0006,
+  "proxy_count": 44,
+  "proxy_names": [
+    "MAP_RightLeaf_Hinge",
+    "MAP_LeftLeaf_Grounded",
+    "BRIDGE_Ramp_West",
+    "BRIDGE_Ramp_East",
+    "BRIDGE_Rail_West_North",
+    "BRIDGE_Rail_West_South",
+    "BRIDGE_Rail_East_North",
+    "BRIDGE_Rail_East_South",
+    "TOWER_Wall_W",
+    "TOWER_Wall_B",
+    "TOWER_Wall_L",
+    "TOWER_Wall_R",
+    "TOWER_Roof_FrontSlope",
+    "TOWER_Roof_BackSlope",
+    "QILOU_Wall_W",
+    "QILOU_Wall_B",
+    "QILOU_Wall_L",
+    "QILOU_Wall_R",
+    "QILOU_Roof_FrontSlope",
+    "QILOU_Roof_BackSlope",
+    "BOOKSHOP_Wall_W",
+    "BOOKSHOP_Wall_B",
+    "BOOKSHOP_Wall_L",
+    "BOOKSHOP_Wall_R",
+    "BOOKSHOP_Roof_FrontSlope",
+    "BOOKSHOP_Roof_BackSlope",
+    "TEA_ROOM_Wall_W",
+    "TEA_ROOM_Wall_B",
+    "TEA_ROOM_Wall_L",
+    "TEA_ROOM_Wall_R",
+    "TEA_ROOM_Roof_FrontSlope",
+    "TEA_ROOM_Roof_BackSlope",
+    "RIVER_PAVILION_Wall_W",
+    "RIVER_PAVILION_Wall_B",
+    "RIVER_PAVILION_Wall_L",
+    "RIVER_PAVILION_Wall_R",
+    "RIVER_PAVILION_Roof_FrontSlope",
+    "RIVER_PAVILION_Roof_BackSlope",
+    "RIVER_MILL_Wall_W",
+    "RIVER_MILL_Wall_B",
+    "RIVER_MILL_Wall_L",
+    "RIVER_MILL_Wall_R",
+    "RIVER_MILL_Roof_FrontSlope",
+    "RIVER_MILL_Roof_BackSlope"
+  ],
+  "candidate_pairs_tested": 11390,
+  "collision_count": 0,
+  "max_penetration_m": 0.0,
+  "worst": null,
+  "top_collisions": [],
+  "collision_groups": [],
+  "animated_channel_audit": {
+    "animated_object_count": 48,
+    "keyframe_timings": {
+      "MAP_RightLeaf_Hinge": {
+        "first_key": 1.0,
+        "last_key": 62.0
+      },
+      "BRIDGE_Ramp_West": {
+        "first_key": 73.0,
+        "last_key": 86.0
+      },
+      "BRIDGE_Ramp_East": {
+        "first_key": 91.0,
+        "last_key": 104.0
+      },
+      "BRIDGE_Rail_West_North": {
+        "first_key": 85.0,
+        "last_key": 91.0
+      },
+      "BRIDGE_Rail_West_South": {
+        "first_key": 85.0,
+        "last_key": 91.0
+      },
+      "BRIDGE_Rail_East_North": {
+        "first_key": 103.0,
+        "last_key": 109.0
+      },
+      "BRIDGE_Rail_East_South": {
+        "first_key": 103.0,
+        "last_key": 109.0
+      },
+      "QILOU_Wall_W": {
+        "first_key": 112.0,
+        "last_key": 118.0
+      },
+      "QILOU_Wall_B": {
+        "first_key": 119.0,
+        "last_key": 123.0
+      },
+      "QILOU_Wall_L": {
+        "first_key": 124.0,
+        "last_key": 127.0
+      },
+      "QILOU_Wall_R": {
+        "first_key": 128.0,
+        "last_key": 131.0
+      },
+      "QILOU_Roof_FrontSlope": {
+        "first_key": 132.0,
+        "last_key": 141.0
+      },
+      "QILOU_Roof_BackSlope": {
+        "first_key": 142.0,
+        "last_key": 148.0
+      },
+      "QILOU_Window_Vermilion_Sash": {
+        "first_key": 270.0,
+        "last_key": 284.0
+      },
+      "TOWER_Wall_W": {
+        "first_key": 149.0,
+        "last_key": 154.0
+      },
+      "TOWER_Wall_B": {
+        "first_key": 155.0,
+        "last_key": 158.0
+      },
+      "TOWER_Wall_L": {
+        "first_key": 159.0,
+        "last_key": 162.0
+      },
+      "TOWER_Wall_R": {
+        "first_key": 163.0,
+        "last_key": 166.0
+      },
+      "TOWER_Roof_FrontSlope": {
+        "first_key": 167.0,
+        "last_key": 174.0
+      },
+      "TOWER_Roof_BackSlope": {
+        "first_key": 175.0,
+        "last_key": 182.0
+      },
+      "TOWER_Clock_Hand_Hour": {
+        "first_key": 154.0,
+        "last_key": 181.0
+      },
+      "TOWER_Clock_Hand_Minute": {
+        "first_key": 154.0,
+        "last_key": 181.0
+      },
+      "BOOKSHOP_Wall_W": {
+        "first_key": 184.0,
+        "last_key": 188.0
+      },
+      "BOOKSHOP_Wall_B": {
+        "first_key": 189.0,
+        "last_key": 192.0
+      },
+      "BOOKSHOP_Wall_L": {
+        "first_key": 193.0,
+        "last_key": 195.0
+      },
+      "BOOKSHOP_Wall_R": {
+        "first_key": 196.0,
+        "last_key": 198.0
+      },
+      "BOOKSHOP_Roof_FrontSlope": {
+        "first_key": 199.0,
+        "last_key": 205.0
+      },
+      "BOOKSHOP_Roof_BackSlope": {
+        "first_key": 206.0,
+        "last_key": 211.0
+      },
+      "TEA_ROOM_Wall_W": {
+        "first_key": 187.0,
+        "last_key": 191.0
+      },
+      "TEA_ROOM_Wall_B": {
+        "first_key": 192.0,
+        "last_key": 195.0
+      },
+      "TEA_ROOM_Wall_L": {
+        "first_key": 196.0,
+        "last_key": 198.0
+      },
+      "TEA_ROOM_Wall_R": {
+        "first_key": 199.0,
+        "last_key": 201.0
+      },
+      "TEA_ROOM_Roof_FrontSlope": {
+        "first_key": 202.0,
+        "last_key": 207.0
+      },
+      "TEA_ROOM_Roof_BackSlope": {
+        "first_key": 208.0,
+        "last_key": 211.0
+      },
+      "RIVER_PAVILION_Wall_W": {
+        "first_key": 191.0,
+        "last_key": 195.0
+      },
+      "RIVER_PAVILION_Wall_B": {
+        "first_key": 196.0,
+        "last_key": 199.0
+      },
+      "RIVER_PAVILION_Wall_L": {
+        "first_key": 200.0,
+        "last_key": 202.0
+      },
+      "RIVER_PAVILION_Wall_R": {
+        "first_key": 203.0,
+        "last_key": 205.0
+      },
+      "RIVER_PAVILION_Roof_FrontSlope": {
+        "first_key": 206.0,
+        "last_key": 209.0
+      },
+      "RIVER_PAVILION_Roof_BackSlope": {
+        "first_key": 210.0,
+        "last_key": 212.0
+      },
+      "RIVER_MILL_Wall_W": {
+        "first_key": 195.0,
+        "last_key": 199.0
+      },
+      "RIVER_MILL_Wall_B": {
+        "first_key": 200.0,
+        "last_key": 203.0
+      },
+      "RIVER_MILL_Wall_L": {
+        "first_key": 204.0,
+        "last_key": 206.0
+      },
+      "RIVER_MILL_Wall_R": {
+        "first_key": 207.0,
+        "last_key": 209.0
+      },
+      "RIVER_MILL_Roof_FrontSlope": {
+        "first_key": 210.0,
+        "last_key": 213.0
+      },
+      "RIVER_MILL_Roof_BackSlope": {
+        "first_key": 214.0,
+        "last_key": 215.0
+      },
+      "CAM_Main": {
+        "first_key": 1.0,
+        "last_key": 250.0
+      },
+      "CTRL_Cam_Target": {
+        "first_key": 1.0,
+        "last_key": 250.0
+      }
+    },
+    "objects_with_keys_after_9s": [
+      "CAM_Main",
+      "CTRL_Cam_Target",
+      "QILOU_Window_Vermilion_Sash"
+    ],
+    "expected_late_movers_only": [
+      "CAM_Main",
+      "CTRL_Cam_Target",
+      "QILOU_Window_Vermilion_Sash"
+    ],
+    "unexpected_late_movers": [],
+    "paths_by_object": {
+      "MAP_RightLeaf_Hinge": [
+        "rotation_euler"
+      ],
+      "BRIDGE_Ramp_West": [
+        "rotation_euler"
+      ],
+      "BRIDGE_Ramp_East": [
+        "rotation_euler"
+      ],
+      "BRIDGE_Rail_West_North": [
+        "rotation_euler"
+      ],
+      "BRIDGE_Rail_West_South": [
+        "rotation_euler"
+      ],
+      "BRIDGE_Rail_East_North": [
+        "rotation_euler"
+      ],
+      "BRIDGE_Rail_East_South": [
+        "rotation_euler"
+      ],
+      "QILOU_Wall_W": [
+        "rotation_euler"
+      ],
+      "QILOU_Wall_B": [
+        "rotation_euler"
+      ],
+      "QILOU_Wall_L": [
+        "rotation_euler"
+      ],
+      "QILOU_Wall_R": [
+        "rotation_euler"
+      ],
+      "QILOU_Roof_FrontSlope": [
+        "rotation_euler"
+      ],
+      "QILOU_Roof_BackSlope": [
+        "rotation_euler"
+      ],
+      "QILOU_Window_Vermilion_Sash": [
+        "rotation_euler"
+      ],
+      "TOWER_Wall_W": [
+        "rotation_euler"
+      ],
+      "TOWER_Wall_B": [
+        "rotation_euler"
+      ],
+      "TOWER_Wall_L": [
+        "rotation_euler"
+      ],
+      "TOWER_Wall_R": [
+        "rotation_euler"
+      ],
+      "TOWER_Roof_FrontSlope": [
+        "rotation_euler"
+      ],
+      "TOWER_Roof_BackSlope": [
+        "rotation_euler"
+      ],
+      "TOWER_Clock_Hand_Hour": [
+        "rotation_euler"
+      ],
+      "TOWER_Clock_Hand_Minute": [
+        "rotation_euler"
+      ],
+      "BOOKSHOP_Wall_W": [
+        "rotation_euler"
+      ],
+      "BOOKSHOP_Wall_B": [
+        "rotation_euler"
+      ],
+      "BOOKSHOP_Wall_L": [
+        "rotation_euler"
+      ],
+      "BOOKSHOP_Wall_R": [
+        "rotation_euler"
+      ],
+      "BOOKSHOP_Roof_FrontSlope": [
+        "rotation_euler"
+      ],
+      "BOOKSHOP_Roof_BackSlope": [
+        "rotation_euler"
+      ],
+      "TEA_ROOM_Wall_W": [
+        "rotation_euler"
+      ],
+      "TEA_ROOM_Wall_B": [
+        "rotation_euler"
+      ],
+      "TEA_ROOM_Wall_L": [
+        "rotation_euler"
+      ],
+      "TEA_ROOM_Wall_R": [
+        "rotation_euler"
+      ],
+      "TEA_ROOM_Roof_FrontSlope": [
+        "rotation_euler"
+      ],
+      "TEA_ROOM_Roof_BackSlope": [
+        "rotation_euler"
+      ],
+      "RIVER_PAVILION_Wall_W": [
+        "rotation_euler"
+      ],
+      "RIVER_PAVILION_Wall_B": [
+        "rotation_euler"
+      ],
+      "RIVER_PAVILION_Wall_L": [
+        "rotation_euler"
+      ],
+      "RIVER_PAVILION_Wall_R": [
+        "rotation_euler"
+      ],
+      "RIVER_PAVILION_Roof_FrontSlope": [
+        "rotation_euler"
+      ],
+      "RIVER_PAVILION_Roof_BackSlope": [
+        "rotation_euler"
+      ],
+      "RIVER_MILL_Wall_W": [
+        "rotation_euler"
+      ],
+      "RIVER_MILL_Wall_B": [
+        "rotation_euler"
+      ],
+      "RIVER_MILL_Wall_L": [
+        "rotation_euler"
+      ],
+      "RIVER_MILL_Wall_R": [
+        "rotation_euler"
+      ],
+      "RIVER_MILL_Roof_FrontSlope": [
+        "rotation_euler"
+      ],
+      "RIVER_MILL_Roof_BackSlope": [
+        "rotation_euler"
+      ],
+      "CAM_Main": [
+        "location"
+      ],
+      "CTRL_Cam_Target": [
+        "location"
+      ]
+    },
+    "forbidden_channels": [],
+    "transparent_bsdf_materials": [],
+    "particle_systems": []
+  },
+  "base_hinge_anchor_checks": {
+    "checked": 26,
+    "max_planar_drift_m": 0.0,
+    "details": [
+      {
+        "object": "BRIDGE_Ramp_West",
+        "hinge_origin_start": [
+          -1.2,
+          0.22,
+          0.0285
+        ],
+        "hinge_origin_end": [
+          -1.2,
+          0.22,
+          0.0285
+        ],
+        "planar_anchor_drift_m": 0.0,
+        "anchor_z_on_map_paper": 0.0045
+      },
+      {
+        "object": "BRIDGE_Ramp_East",
+        "hinge_origin_start": [
+          -0.6,
+          0.22,
+          0.0285
+        ],
+        "hinge_origin_end": [
+          -0.6,
+          0.22,
+          0.0285
+        ],
+        "planar_anchor_drift_m": 0.0,
+        "anchor_z_on_map_paper": 0.0045
+      },
+      {
+        "object": "TOWER_Wall_W",
+        "hinge_origin_start": [
+          1.55,
+          0.3,
+          0.024
+        ],
+        "hinge_origin_end": [
+          1.55,
+          0.3,
+          0.024
+        ],
+        "planar_anchor_drift_m": 0.0,
+        "anchor_z_on_map_paper": 0.0
+      },
+      {
+        "object": "TOWER_Wall_B",
+        "hinge_origin_start": [
+          1.55,
+          1.14,
+          0.024
+        ],
+        "hinge_origin_end": [
+          1.55,
+          1.14,
+          0.024
+        ],
+        "planar_anchor_drift_m": 0.0,
+        "anchor_z_on_map_paper": 0.0
+      },
+      {
+        "object": "TOWER_Wall_L",
+        "hinge_origin_start": [
+          1.14,
+          0.72,
+          0.024
+        ],
+        "hinge_origin_end": [
+          1.14,
+          0.72,
+          0.024
+        ],
+        "planar_anchor_drift_m": 0.0,
+        "anchor_z_on_map_paper": 0.0
+      },
+      {
+        "object": "TOWER_Wall_R",
+        "hinge_origin_start": [
+          1.96,
+          0.72,
+          0.024
+        ],
+        "hinge_origin_end": [
+          1.96,
+          0.72,
+          0.024
+        ],
+        "planar_anchor_drift_m": 0.0,
+        "anchor_z_on_map_paper": 0.0
+      },
+      {
+        "object": "QILOU_Wall_W",
+        "hinge_origin_start": [
+          0.595,
+          0.26,
+          0.024
+        ],
+        "hinge_origin_end": [
+          0.595,
+          0.26,
+          0.024
+        ],
+        "planar_anchor_drift_m": 0.0,
+        "anchor_z_on_map_paper": 0.0
+      },
+      {
+        "object": "QILOU_Wall_B",
+        "hinge_origin_start": [
+          0.595,
+          0.94,
+          0.024
+        ],
+        "hinge_origin_end": [
+          0.595,
+          0.94,
+          0.024
+        ],
+        "planar_anchor_drift_m": 0.0,
+        "anchor_z_on_map_paper": 0.0
+      },
+      {
+        "object": "QILOU_Wall_L",
+        "hinge_origin_start": [
+          0.12,
+          0.6,
+          0.024
+        ],
+        "hinge_origin_end": [
+          0.12,
+          0.6,
+          0.024
+        ],
+        "planar_anchor_drift_m": 0.0,
+        "anchor_z_on_map_paper": 0.0
+      },
+      {
+        "object": "QILOU_Wall_R",
+        "hinge_origin_start": [
+          1.07,
+          0.6,
+          0.024
+        ],
+        "hinge_origin_end": [
+          1.07,
+          0.6,
+          0.024
+        ],
+        "planar_anchor_drift_m": 0.0,
+        "anchor_z_on_map_paper": 0.0
+      },
+      {
+        "object": "BOOKSHOP_Wall_W",
+        "hinge_origin_start": [
+          -0.28,
+          0.5,
+          0.024
+        ],
+        "hinge_origin_end": [
+          -0.28,
+          0.5,
+          0.024
+        ],
+        "planar_anchor_drift_m": 0.0,
+        "anchor_z_on_map_paper": 0.0
+      },
+      {
+        "object": "BOOKSHOP_Wall_B",
+        "hinge_origin_start": [
+          -0.28,
+          0.96,
+          0.024
+        ],
+        "hinge_origin_end": [
+          -0.28,
+          0.96,
+          0.024
+        ],
+        "planar_anchor_drift_m": 0.0,
+        "anchor_z_on_map_paper": 0.0
+      },
+      {
+        "object": "BOOKSHOP_Wall_L",
+        "hinge_origin_start": [
+          -0.46,
+          0.73,
+          0.024
+        ],
+        "hinge_origin_end": [
+          -0.46,
+          0.73,
+          0.024
+        ],
+        "planar_anchor_drift_m": 0.0,
+        "anchor_z_on_map_paper": 0.0
+      },
+      {
+        "object": "BOOKSHOP_Wall_R",
+        "hinge_origin_start": [
+          -0.1,
+          0.73,
+          0.024
+        ],
+        "hinge_origin_end": [
+          -0.1,
+          0.73,
+          0.024
+        ],
+        "planar_anchor_drift_m": 0.0,
+        "anchor_z_on_map_paper": 0.0
+      },
+      {
+        "object": "TEA_ROOM_Wall_W",
+        "hinge_origin_start": [
+          -0.68,
+          0.65,
+          0.024
+        ],
+        "hinge_origin_end": [
+          -0.68,
+          0.65,
+          0.024
+        ],
+        "planar_anchor_drift_m": 0.0,
+        "anchor_z_on_map_paper": 0.0
+      },
+      {
+        "object": "TEA_ROOM_Wall_B",
+        "hinge_origin_start": [
+          -0.68,
+          1.01,
+          0.024
+        ],
+        "hinge_origin_end": [
+          -0.68,
+          1.01,
+          0.024
+        ],
+        "planar_anchor_drift_m": 0.0,
+        "anchor_z_on_map_paper": 0.0
+      },
+      {
+        "object": "TEA_ROOM_Wall_L",
+        "hinge_origin_start": [
+          -0.84,
+          0.83,
+          0.024
+        ],
+        "hinge_origin_end": [
+          -0.84,
+          0.83,
+          0.024
+        ],
+        "planar_anchor_drift_m": 0.0,
+        "anchor_z_on_map_paper": 0.0
+      },
+      {
+        "object": "TEA_ROOM_Wall_R",
+        "hinge_origin_start": [
+          -0.52,
+          0.83,
+          0.024
+        ],
+        "hinge_origin_end": [
+          -0.52,
+          0.83,
+          0.024
+        ],
+        "planar_anchor_drift_m": 0.0,
+        "anchor_z_on_map_paper": 0.0
+      },
+      {
+        "object": "RIVER_PAVILION_Wall_W",
+        "hinge_origin_start": [
+          -1.375,
+          -0.62,
+          0.024
+        ],
+        "hinge_origin_end": [
+          -1.375,
+          -0.62,
+          0.024
+        ],
+        "planar_anchor_drift_m": 0.0,
+        "anchor_z_on_map_paper": 0.0
+      },
+      {
+        "object": "RIVER_PAVILION_Wall_B",
+        "hinge_origin_start": [
+          -1.375,
+          -0.26,
+          0.024
+        ],
+        "hinge_origin_end": [
+          -1.375,
+          -0.26,
+          0.024
+        ],
+        "planar_anchor_drift_m": 0.0,
+        "anchor_z_on_map_paper": 0.0
+      },
+      {
+        "object": "RIVER_PAVILION_Wall_L",
+        "hinge_origin_start": [
+          -1.55,
+          -0.44,
+          0.024
+        ],
+        "hinge_origin_end": [
+          -1.55,
+          -0.44,
+          0.024
+        ],
+        "planar_anchor_drift_m": 0.0,
+        "anchor_z_on_map_paper": 0.0
+      },
+      {
+        "object": "RIVER_PAVILION_Wall_R",
+        "hinge_origin_start": [
+          -1.2,
+          -0.44,
+          0.024
+        ],
+        "hinge_origin_end": [
+          -1.2,
+          -0.44,
+          0.024
+        ],
+        "planar_anchor_drift_m": 0.0,
+        "anchor_z_on_map_paper": 0.0
+      },
+      {
+        "object": "RIVER_MILL_Wall_W",
+        "hinge_origin_start": [
+          -1.77,
+          -1.13,
+          0.024
+        ],
+        "hinge_origin_end": [
+          -1.77,
+          -1.13,
+          0.024
+        ],
+        "planar_anchor_drift_m": 0.0,
+        "anchor_z_on_map_paper": 0.0
+      },
+      {
+        "object": "RIVER_MILL_Wall_B",
+        "hinge_origin_start": [
+          -1.77,
+          -0.79,
+          0.024
+        ],
+        "hinge_origin_end": [
+          -1.77,
+          -0.79,
+          0.024
+        ],
+        "planar_anchor_drift_m": 0.0,
+        "anchor_z_on_map_paper": 0.0
+      },
+      {
+        "object": "RIVER_MILL_Wall_L",
+        "hinge_origin_start": [
+          -1.92,
+          -0.96,
+          0.024
+        ],
+        "hinge_origin_end": [
+          -1.92,
+          -0.96,
+          0.024
+        ],
+        "planar_anchor_drift_m": 0.0,
+        "anchor_z_on_map_paper": 0.0
+      },
+      {
+        "object": "RIVER_MILL_Wall_R",
+        "hinge_origin_start": [
+          -1.62,
+          -0.96,
+          0.024
+        ],
+        "hinge_origin_end": [
+          -1.62,
+          -0.96,
+          0.024
+        ],
+        "planar_anchor_drift_m": 0.0,
+        "anchor_z_on_map_paper": 0.0
+      }
+    ]
+  },
+  "paper_parts_are_rigid_prisms": true,
+  "techniques_absent": [
+    "opacity animation",
+    "scale animation",
+    "particle systems",
+    "camera cuts"
+  ],
+  "notes": "SAT checks every pair of hinged paper prisms (walls, roof petals, bridge ramps, railings, map leaf). Decorative relief layers are excluded as non-structural and are checked visually; their out-of-plane heights are included in the stack/clearance plans."
+}
