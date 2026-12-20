@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>ARACHNID · 橙甲探索机甲</title>
+<style>
+:root{
+  --ink:#06090d; --cream:#f5e8d2; --gold:#e8bf85; --accent:#e8bf85; --mint:#8fe0d0;
+  --line:rgba(245,232,210,.13); --line2:rgba(245,232,210,.24);
+  --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",Georgia,serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --mono:"SFMono-Regular","JetBrains Mono","Menlo","Consolas","Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#06090d;color:var(--cream);font-family:var(--sans);line-height:1.5}
+body{background:
+  radial-gradient(850px 480px at 88% -8%, rgba(232,191,133,.15), transparent 65%),
+  radial-gradient(650px 400px at 3% 110%, rgba(143,224,208,.08), transparent 60%),
+  linear-gradient(180deg,#06080b 0%,#0a1016 100%);}
+.v{height:100vh;display:flex;flex-direction:column;padding:clamp(9px,1.6vw,18px) clamp(11px,2.2vw,22px);gap:6px;position:relative;z-index:1}
+.vhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:6px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.vbrand{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0;flex:1 1 auto}
+.vn{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--accent);border:1px solid rgba(232,191,133,.35);border-radius:5px;padding:2px 6px;white-space:nowrap}
+.vt{font-family:var(--serif);font-size:clamp(15px,2.1vw,23px);font-weight:500;line-height:1.15;color:#f6ecd8;text-wrap:balance}
+.vsub{font-size:10px;line-height:1.5;color:#a8a196;max-width:620px}
+.vcredit{margin-left:auto;font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;color:#918a7c;white-space:nowrap}
+.rail{display:flex;gap:6px;overflow-x:auto;flex-wrap:nowrap;padding:2px 0 4px;flex:0 0 auto;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.vtab{appearance:none;border:1px solid var(--line2);background:rgba(255,243,220,.04);color:#cfc8ba;padding:5px 8px;border-radius:7px;font-family:var(--mono);font-size:9.5px;letter-spacing:.03em;cursor:pointer;white-space:nowrap;transition:.15s;flex:0 0 auto}
+.vtab:hover{color:#fff;border-color:var(--gold)}
+.vtab.on{background:var(--accent);border-color:var(--accent);color:#0b1015;font-weight:600}
+.slide{position:relative;min-height:0;flex:1 1 0;border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:#05080c;box-shadow:inset 0 0 70px rgba(0,0,0,.35)}
+.slide video.fill{width:100%;height:100%;object-fit:contain;background:#05080c;display:block}
+.slide .imagefill{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#05080c;padding:2px}
+.slide .imagefill img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block;border-radius:4px}
+.grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:5px;padding:5px;overflow-y:auto;align-content:start}
+.grid figure{margin:0;position:relative;border-radius:8px;overflow:hidden;background:#080c11;border:1px solid var(--line)}
+.grid img{display:block;width:100%;height:auto;object-fit:contain;background:#070b10}
+.grid .gcap{position:absolute;left:5px;right:5px;bottom:4px;font-family:var(--mono);font-size:7.5px;letter-spacing:.02em;color:#f1e7d4;background:rgba(5,8,11,.78);border-radius:4px;padding:2px 4px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.facts{position:absolute;inset:0;padding:10px 14px;overflow-y:auto;background:linear-gradient(160deg,rgba(16,23,31,.94),rgba(7,10,14,.9));display:flex;flex-direction:column;gap:7px}
+.fact{display:flex;gap:8px;align-items:flex-start;font-size:11px;line-height:1.65;color:#d9d2c5}
+.fact .fdot{flex:0 0 auto;font-family:var(--mono);font-size:9px;color:var(--mint);padding-top:1px}
+.fact b{color:var(--gold);font-weight:600}
+.vfoot{display:flex;justify-content:space-between;gap:10px;align-items:center;padding-top:4px;border-top:1px solid var(--line);flex:0 0 auto;font-size:10px;line-height:1.5;color:#9e978a}
+.cap{min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.keys{font-family:var(--mono);font-size:8.5px;letter-spacing:.04em;color:#7e786d;white-space:nowrap}
+.playov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(180deg,rgba(5,8,11,.50),rgba(5,8,11,.78));z-index:3;transition:.2s}
+.playov.hide{display:none}
+.playov button{appearance:none;border:1px solid rgba(232,191,133,.7);border-radius:99px;background:rgba(15,21,28,.9);color:#f6ecd8;font-family:var(--sans);font-size:13px;font-weight:600;padding:10px 18px;cursor:pointer;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.playov button:hover{background:#e8bf85;color:#0b1015}
+.playov small{font-family:var(--mono);font-size:8.5px;letter-spacing:.06em;color:#a49d8f}
+@media (max-width:560px){
+  .vhead{gap:6px;padding-bottom:4px}
+  .vsub{display:none}
+  .vcredit{display:none}
+  .vt{font-size:16px}
+  .v{padding:8px 10px;gap:4px}
+  .slide{border-radius:9px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:3px}
+  .grid .gcap{font-size:6.5px;padding:1px 3px}
+  .facts{padding:7px 9px;gap:4px}
+  .fact{font-size:9px;line-height:1.5}
+  .vfoot{font-size:8.5px}
+  .keys{display:none}
+  .playov button{font-size:10px;padding:7px 12px}
+  .playov small{font-size:6.5px}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="v">
+  <header class="vhead">
+    <div class="vbrand"><span class="vn">09 · BLENDER</span><strong class="vt">ARACHNID · 橙甲探索机甲</strong><span class="vsub">六肢橙甲硬表面机甲：四条 IK 行走腿 + 两只机械手，10.04 秒走出暖色工作室</span></div>
+    <div class="vcredit">Blender 5.3.1 · Cycles · QC-3D 100/A</div>
+  </header>
+  <nav class="rail" id="rail" role="navigation" aria-label="视图切换"></nav>
+  <section class="slide" id="slide" aria-live="polite"></section>
+  <footer class="vfoot"><span class="cap" id="cap"></span><span class="keys">← → / 1–7 · 点上方标签切换视图</span></footer>
+</div>
+<script>
+const DATA = [{"label": "01 主视觉", "kind": "image", "src": "viewer/hero.jpg", "alt": "ARACHNID 橙甲探索机甲：暖工作室、同心环橙色主眼、六肢硬表面", "caption": "Cycles 1920×1080 · 橙甲探索机甲 · 528 objects / 17 PBR / 70mm"}, {"label": "02 行走 10s", "kind": "video", "src": "renders/arachnid_walk_preview_960x540.mp4", "poster": "viewer/hero.jpg", "audio": false, "caption": "10.04s 行走预览 · 24fps · 241 帧 · 960×540 · EEVEE · 4 条两骨 IK 步态 · 静音循环"}, {"label": "03 美帧 ×5", "kind": "grid", "cols": 5, "items": [{"src": "viewer/frames/f0048.jpg", "caption": "f0048 · t=2.0s"}, {"src": "viewer/frames/f0096.jpg", "caption": "f0096 · t=4.0s"}, {"src": "viewer/frames/f0144.jpg", "caption": "f0144 · t=6.0s"}, {"src": "viewer/frames/f0180.jpg", "caption": "f0180 · t=7.5s"}, {"src": "viewer/frames/f0204.jpg", "caption": "f0204 · t=8.5s"}], "caption": "5 张 1080p Cycles 美帧：t=2.0 / 4.0 / 6.0 / 7.5 / 8.5s"}, {"label": "04 双版 QC", "kind": "grid", "cols": 2, "items": [{"src": "viewer/qc/contact_hero4.jpg", "caption": "精选 4 视角 QC 拼图"}, {"src": "viewer/qc/contact_dsh.jpg", "caption": "DSH 工作室四视图"}], "caption": "QC 两版：精选 4 视角 ↔ DSH 工作室四视图（压缩副本）"}, {"label": "05 细节 ×4", "kind": "grid", "cols": 4, "items": [{"src": "viewer/details/detail_01.jpg", "caption": "sensor optics"}, {"src": "viewer/details/detail_02.jpg", "caption": "shoulder hub and crescent"}, {"src": "viewer/details/detail_03.jpg", "caption": "leg armor piston foot"}, {"src": "viewer/details/detail_04.jpg", "caption": "manipulators and claws"}], "caption": "1:1 近景裁切：传感器 / 肩部轮毂 / 腿甲活塞脚 / 机械手"}, {"label": "06 流程 ×10", "kind": "grid", "cols": 5, "items": [{"src": "viewer/workflow/wf_01.jpg", "caption": "clay contact sheet"}, {"src": "viewer/workflow/wf_02.jpg", "caption": "first geometry rig preview"}, {"src": "viewer/workflow/wf_03.jpg", "caption": "lighting scale v1"}, {"src": "viewer/workflow/wf_04.jpg", "caption": "dark metal material pass v2"}, {"src": "viewer/workflow/wf_05.jpg", "caption": "final roughness emissive tune v3"}, {"src": "viewer/workflow/wf_06.jpg", "caption": "first eevee walk preview f144"}, {"src": "viewer/workflow/wf_07.jpg", "caption": "iteration eye closeup"}, {"src": "viewer/workflow/wf_08.jpg", "caption": "iteration hub closeup"}, {"src": "viewer/workflow/wf_09.jpg", "caption": "pre final cycles preview"}, {"src": "viewer/workflow/wf_10.jpg", "caption": "dsh studio contact sheet"}], "caption": "10 张流程证据：灰模 → 几何/绑定 → 灯光 → 材质 → 行走 → 迭代 → 终版"}, {"label": "07 数据牌", "kind": "facts", "caption": "QC-3D 100/A / 170,404 三角 / 40 骨 / 2µm IK / 10.04s", "items": ["最终 QC-3D 100/A、0 issues（rev11→checkpoint rev12）；528 objects / 170,404 triangles / 40 bones（4条两骨 IK 步态 + 16 FK 机械手骨）/ 17 PBR 材质 / 6 软箱灯 / 70mm；跨腿 2.614×2.144×1.241m；4 个橡胶足垫 Z=0。", "行走实测：241 帧 86,326 点扫描 IK 最大2µm、foot orientation 0、planted slide 0、最少2足着地、0零着地帧；6s前100%入画、8.5s只剩8.6%尾部、9.5–10s 0%；实例4足/6轮机位与轮辐/活塞/关节联动。", "早期82/B的4个足紧固件 flat 警告经1.5mm倒角+smooth shading修复到100/A；8张1080p全分辨率QC；DSH beauty云作业卡在94%后被取消，最终hero却由同一.blend经本地headless Cycles重渲成功；walk_frames 241 PNG 132MB留在工作区未入原件包。", "边界：装甲形态较原题“更圆润”的造型取舍；QC数据牌保留真实限制与DSH beauty运维备注；6.3MB旧内联版已替换为按需加载的轻量viewer（展示图为压缩JPEG，无损1920×1080 PNG/MP4仍在原件目录）。"]}];
+const rail = document.getElementById('rail');
+const slide = document.getElementById('slide');
+const cap = document.getElementById('cap');
+function esc(s){ return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function link(root, rel){ return rel; }
+function render(i){
+  const a = DATA[i];
+  slide.innerHTML = '';
+  if(a.kind === 'image'){
+    slide.innerHTML = `<div class="imagefill"><img src="${esc(a.src)}" alt="${esc(a.alt||a.caption||'')}" decoding="async"></div>`;
+  } else if(a.kind === 'video'){
+    const poster = a.poster ? ` poster="${esc(a.poster)}"` : '';
+    if(a.audio){
+      slide.innerHTML = `<video class="fill" id="film" controls playsinline preload="metadata"${poster}><source src="${esc(a.src)}" type="video/mp4"></video><div class="playov" id="playov"><button type="button" id="playbtn">${esc(a.playLabel || '▶ 播放影片')}</button><small>${esc(a.playNote || '')}</small></div>`;
+      const v = document.getElementById('film'), ov = document.getElementById('playov'), pb = document.getElementById('playbtn');
+      if(v && pb){
+        pb.addEventListener('click', async()=>{ try{ await v.play(); ov.classList.add('hide'); }catch(e){ ov.classList.remove('hide'); } });
+        v.addEventListener('play', ()=> ov.classList.add('hide'));
+        v.addEventListener('ended', ()=> ov.classList.remove('hide'));
+        v.addEventListener('pause', ()=>{ if(v.currentTime === 0) ov.classList.remove('hide'); });
+        v.addEventListener('click', ()=>{ if(v.paused) v.play().catch(()=>{}); });
+      }
+    } else {
+      slide.innerHTML = `<video class="fill" id="film" controls playsinline muted autoplay loop${poster}><source src="${esc(a.src)}" type="video/mp4"></video>`;
+      const v = document.getElementById('film');
+      if(v){ try{ v.muted = true; v.play().catch(()=>{}); }catch(e){} }
+    }
+  } else if(a.kind === 'grid'){
+    slide.innerHTML = `<div class="grid" style="--cols:${a.cols||3}">${a.items.map(it=>`<figure><img src="${esc(it.src)}" alt="${esc(it.caption||'')}" loading="eager" decoding="async"><figcaption class="gcap">${esc(it.caption||'')}</figcaption></figure>`).join('')}</div>`;
+  } else if(a.kind === 'facts'){
+    slide.innerHTML = `<div class="facts">${a.items.map(t=>`<div class="fact"><span class="fdot">◇</span><p>${esc(t)}</p></div>`).join('')}</div>`;
+  }
+  cap.textContent = a.caption || '';
+  for(const b of rail.querySelectorAll('.vtab')) b.classList.toggle('on', Number(b.dataset.i) === i);
+}
+rail.innerHTML = DATA.map((a,i)=>`<button type="button" class="vtab" data-i="${i}">${esc(a.label)}</button>`).join('');
+rail.addEventListener('click', e=>{ const b=e.target.closest('.vtab'); if(b) render(Number(b.dataset.i)); });
+window.addEventListener('keydown', e=>{
+  if(e.key === 'ArrowRight'){ e.preventDefault(); const on = rail.querySelector('.vtab.on'); if(on) render((Number(on.dataset.i)+1)%DATA.length); }
+  if(e.key === 'ArrowLeft'){ e.preventDefault(); const on = rail.querySelector('.vtab.on'); if(on) render((Number(on.dataset.i)-1+DATA.length)%DATA.length); }
+  if(/^[1-9]$/.test(e.key)){ const i = Number(e.key)-1; if(i < DATA.length) render(i); }
+});
+render(0);
+</script>
+</body>
+</html>
