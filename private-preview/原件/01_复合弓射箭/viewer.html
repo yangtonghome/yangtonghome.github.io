@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="16:9 独立 SVG 动画：人物从背后箭筒取箭，拉复合弓，箭矢沿抛物线命中靶心。">
+  <title>复合弓射箭 · 命中靶心</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-1: #060d18;
+      --bg-2: #101b2e;
+      --panel: rgba(15, 23, 42, 0.82);
+      --line: rgba(148, 163, 184, 0.24);
+      --text: #f8fafc;
+      --muted: #9aa7bd;
+      --accent: #fbbf24;
+      --accent-2: #60a5fa;
+    }
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: clamp(16px, 4vw, 48px);
+      background:
+        radial-gradient(circle at 18% 8%, rgba(37, 99, 235, 0.25), transparent 40%),
+        radial-gradient(circle at 82% 88%, rgba(251, 191, 36, 0.18), transparent 38%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2) 62%, #0a1322);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    .page {
+      width: min(1180px, 100%);
+      display: grid;
+      gap: clamp(16px, 2.2vw, 26px);
+    }
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px 20px;
+    }
+    .eyebrow {
+      margin: 0 0 6px;
+      color: var(--accent);
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.45rem, 3.2vw, 2.15rem);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(0.9rem, 1.6vw, 1rem);
+      line-height: 1.5;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(30, 41, 59, 0.55);
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .chip::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.7);
+    }
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border-radius: clamp(14px, 2vw, 20px);
+      border: 1px solid var(--line);
+      background: var(--panel);
+      box-shadow:
+        0 24px 60px rgba(2, 8, 23, 0.45),
+        0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    }
+    .stage svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .stage:fullscreen {
+      aspect-ratio: auto;
+      width: 100vw;
+      height: 100vh;
+      border: 0;
+      border-radius: 0;
+      background: #060d18;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(9, 16, 30, 0.7);
+    }
+    button {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(30, 41, 59, 0.9);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 9px 14px;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 650;
+      cursor: pointer;
+      transition: transform 120ms ease, border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+    }
+    button:hover {
+      background: rgba(51, 65, 85, 0.95);
+      border-color: rgba(96, 165, 250, 0.55);
+      color: #ffffff;
+    }
+    button:active { transform: translateY(1px); }
+    button:focus-visible {
+      outline: 3px solid rgba(96, 165, 250, 0.55);
+      outline-offset: 2px;
+    }
+    .primary {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(245, 158, 11, 0.16));
+      border-color: rgba(251, 191, 36, 0.5);
+      color: #fff7d1;
+    }
+    .primary:hover {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.3), rgba(245, 158, 11, 0.22));
+      border-color: rgba(251, 191, 36, 0.75);
+    }
+    .note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-left: auto;
+    }
+    .credit {
+      margin: 0;
+      color: rgba(154, 167, 189, 0.8);
+      font-size: 0.78rem;
+      text-align: center;
+    }
+    @media (max-width: 620px) {
+      .note { margin-left: 0; }
+      .controls { padding: 10px; gap: 8px; }
+      button { flex: 1 1 auto; }
+      .credit { font-size: 0.72rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      button { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">SVG Animation · 16:9</p>
+        <h1>复合弓射箭 · 命中靶心</h1>
+        <p class="subtitle">取箭 → 搭箭 → 拉弓 → 抛物线射击。9 秒循环播放。</p>
+        <p class="chips" aria-hidden="true">
+          <span class="chip">全图形内嵌</span>
+          <span class="chip">箭羽朝向已修正</span>
+          <span class="chip">离线可用</span>
+        </p>
+      </div>
+      <p class="subtitle">目标在左，射手在右，背后箭筒三支箭。</p>
+    </header>
+
+    <section class="stage" aria-label="复合弓射箭动画，16:9 画幅">
+      <svg id="archerAnimation" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">复合弓射箭命中靶心</title>
+  <desc id="svgDesc">16:9 独立 SVG 动画：右侧人物背着三支箭的箭筒，先从背后取箭，搭箭后拉复合弓，松弦后箭矢沿抛物线命中左侧靶心。</desc>
+
+  <defs>
+    <linearGradient id="skyGradient" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#bfe4ff"/>
+      <stop offset="35%" stop-color="#e7f5ff"/>
+      <stop offset="72%" stop-color="#fff2dc"/>
+      <stop offset="100%" stop-color="#f8dfb8"/>
+    </linearGradient>
+    <radialGradient id="sunHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff7c2" stop-opacity="0.9"/>
+      <stop offset="45%" stop-color="#fde68a" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#fde68a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ridgeNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#bdd8a2"/>
+      <stop offset="100%" stop-color="#93b777"/>
+    </linearGradient>
+    <linearGradient id="ridgeFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b8c7c9"/>
+      <stop offset="100%" stop-color="#8ca29b"/>
+    </linearGradient>
+    <linearGradient id="meadowGradient" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#88b06d"/>
+      <stop offset="55%" stop-color="#6d9957"/>
+      <stop offset="100%" stop-color="#446b39"/>
+    </linearGradient>
+    <linearGradient id="bowGradient" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6a4729"/>
+      <stop offset="45%" stop-color="#976a3d"/>
+      <stop offset="100%" stop-color="#50321b"/>
+    </linearGradient>
+    <linearGradient id="quiverGradient" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b17a50"/>
+      <stop offset="45%" stop-color="#8b5e3c"/>
+      <stop offset="100%" stop-color="#624229"/>
+    </linearGradient>
+    <linearGradient id="arrowShaft" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e0a86a"/>
+      <stop offset="50%" stop-color="#c18a4c"/>
+      <stop offset="100%" stop-color="#9b642f"/>
+    </linearGradient>
+    <filter id="bullseyeGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="hitGlow" x="-150%" y="-150%" width="400%" height="400%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Arrow artwork: nock at (0,0), arrowhead at (-180,0). The vanes are swept back toward the nock. -->
+    <g id="arrowArt">
+      <line x1="0" y1="0" x2="-168" y2="0" stroke="url(#arrowShaft)" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M -154 0 L -147 0" fill="none" stroke="#f8fafc" stroke-width="3"/>
+      <path d="M -147 0 L -141 0" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+      <path d="M -180 0 L -168 -7 L -164 0 L -168 7 Z" fill="#dbe4f0" stroke="#94a3b8" stroke-width="1"/>
+      <path d="M -68 0 C -50 -9 -28 -16 -12 -12 L -12 0 Z" fill="#e5484d" stroke="#b91c1c" stroke-width="1"/>
+      <path d="M -68 0 C -50 9 -28 16 -12 12 L -12 0 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+      <path d="M -55 0 C -38 -6 -22 -9 -14 -6 L -14 0 Z" fill="#f59e0b" opacity="0.7"/>
+      <path d="M -12 0 C -10 -2 -8 -2 -6 0 C -4 2 -2 2 0 0" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+      <path d="M -4 0 L 0 0" fill="none" stroke="#3f2a18" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <!-- Sky and landscape -->
+  <rect width="1600" height="900" fill="url(#skyGradient)"/>
+  <circle cx="1372" cy="126" r="160" fill="url(#sunHalo)"/>
+  <circle cx="1372" cy="126" r="58" fill="#fbbf24" opacity="0.5"/>
+  <g fill="#ffffff" opacity="0.5">
+    <ellipse cx="236" cy="151" rx="80" ry="18"/>
+    <ellipse cx="326" cy="142" rx="56" ry="15"/>
+    <ellipse cx="168" cy="173" rx="52" ry="13"/>
+    <ellipse cx="742" cy="101" rx="86" ry="16"/>
+    <ellipse cx="820" cy="100" rx="55" ry="12"/>
+    <ellipse cx="1038" cy="181" rx="62" ry="14"/>
+  </g>
+  <g fill="#9aa7b5" opacity="0.32">
+    <path d="M90 566 L150 520 L205 540 L260 505 L315 560 L360 531 L402 566 Z"/>
+    <path d="M1268 535 L1340 498 L1415 520 L1485 486 L1550 530 L1600 515 L1600 581 L1268 581 Z"/>
+  </g>
+  <path d="M0 615 C170 555 335 598 520 566 C750 522 940 585 1185 548 C1365 522 1518 558 1600 525 L1600 900 L0 900 Z" fill="url(#ridgeNear)"/>
+  <path d="M0 700 C240 651 470 690 700 660 C930 630 1190 682 1380 651 C1500 630 1560 660 1600 650 L1600 900 L0 900 Z" fill="url(#ridgeFar)" opacity="0.55"/>
+  <path d="M0 755 L1600 755 L1600 900 L0 900 Z" fill="url(#meadowGradient)"/>
+  <g stroke="#53823e" stroke-width="2" stroke-linecap="round" opacity="0.55">
+    <path d="M40 783 L51 765 M48 777 L60 773"/>
+    <path d="M125 800 L139 781 M135 797 L148 790"/>
+    <path d="M214 775 L228 756 M224 772 L238 766"/>
+    <path d="M510 806 L524 785 M520 800 L535 793"/>
+    <path d="M610 790 L621 770 M616 786 L631 779"/>
+    <path d="M760 780 L771 760 M766 775 L781 769"/>
+    <path d="M1372 786 L1385 767 M1380 782 L1396 776"/>
+    <path d="M1498 809 L1510 790 M1505 804 L1519 797"/>
+  </g>
+  <g fill="#f6d56a" opacity="0.5">
+    <circle cx="248" cy="772" r="3"/>
+    <circle cx="432" cy="795" r="2.5"/>
+    <circle cx="688" cy="781" r="3"/>
+    <circle cx="1316" cy="799" r="2.5"/>
+  </g>
+  <g fill="#ffffff" opacity="0.45">
+    <circle cx="336" cy="770" r="2.5"/>
+    <circle cx="580" cy="788" r="2"/>
+    <circle cx="870" cy="772" r="2.5"/>
+  </g>
+
+  <!-- Target stand -->
+  <ellipse cx="360" cy="770" rx="82" ry="12" fill="#233f25" opacity="0.3"/>
+  <path d="M360 502 L360 748" fill="none" stroke="#6b4a2f" stroke-width="13" stroke-linecap="round"/>
+  <path d="M342 730 L360 748 L378 730" fill="none" stroke="#6b4a2f" stroke-width="8" stroke-linecap="round"/>
+  <path d="M360 740 L296 783 M360 740 L424 783" fill="none" stroke="#6b4a2f" stroke-width="10" stroke-linecap="round"/>
+  <path d="M320 748 L400 748" fill="none" stroke="#8a5a36" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="296" cy="783" r="6" fill="#d6a66f" stroke="#4b2e1f" stroke-width="2"/>
+  <circle cx="424" cy="783" r="6" fill="#d6a66f" stroke="#4b2e1f" stroke-width="2"/>
+  <circle cx="360" cy="502" r="8" fill="#d6a66f" stroke="#4b2e1f" stroke-width="2"/>
+
+  <!-- Target face -->
+  <g>
+    <animateTransform attributeName="transform" type="rotate" dur="9s" repeatCount="indefinite" calcMode="linear"
+      keyTimes="0;0.80;0.822;0.828;0.834;0.84;0.86;0.90;1"
+      values="0 360 500;0 360 500;0.9 360 500;-0.6 360 500;0.45 360 500;-0.25 360 500;0.1 360 500;0 360 500;0 360 500"/>
+    <circle cx="360" cy="500" r="76" fill="#f8f4e8" stroke="#3a2a1a" stroke-width="5"/>
+    <circle cx="360" cy="500" r="64" fill="#111827"/>
+    <circle cx="360" cy="500" r="52" fill="#f8fafc"/>
+    <circle cx="360" cy="500" r="40" fill="#2563eb"/>
+    <circle cx="360" cy="500" r="28" fill="#ef4444"/>
+    <circle cx="360" cy="500" r="16" fill="#fbbf24" filter="url(#bullseyeGlow)">
+      <animate attributeName="r" dur="9s" repeatCount="indefinite" calcMode="linear"
+        keyTimes="0;0.822;0.830;0.880;1" values="16;16;20;16;16"/>
+    </circle>
+    <circle cx="360" cy="500" r="7" fill="#fff6c8"/>
+    <circle cx="360" cy="500" r="76" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.4"/>
+    <circle cx="360" cy="500" r="64" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.25"/>
+    <circle cx="360" cy="500" r="52" fill="none" stroke="#0f172a" stroke-width="1.5" opacity="0.25"/>
+    <circle cx="360" cy="500" r="40" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.3"/>
+    <circle cx="360" cy="500" r="28" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.25"/>
+    <circle cx="360" cy="500" r="76" fill="none" stroke="#f8d47a" stroke-width="2" stroke-dasharray="2 14" opacity="0.55"/>
+  </g>
+
+  <!-- Archer shadow -->
+  <ellipse cx="1167" cy="780" rx="94" ry="18" fill="#1f2937" opacity="0.18"/>
+
+  <!-- Legs, trousers, and boots -->
+  <path d="M1126 560 C1117 650 1118 725 1124 765 L1162 765 C1164 700 1162 620 1162 560 Z" fill="#5c6b3f"/>
+  <path d="M1180 560 C1184 620 1188 720 1190 765 L1228 765 C1226 720 1224 620 1222 560 Z" fill="#4d5d34"/>
+  <path d="M1128 650 L1143 698" fill="none" stroke="#3d4b28" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+  <path d="M1183 686 L1204 724" fill="none" stroke="#3d4b28" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+  <path d="M1104 765 L1162 765 L1168 786 L1092 786 Z" fill="#25303b"/>
+  <path d="M1188 765 L1230 765 L1240 786 L1177 786 Z" fill="#25303b"/>
+  <path d="M1108 777 L1146 777 M1190 777 L1224 777" fill="none" stroke="#8fa0b5" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="1112" cy="768" r="4" fill="#b37d4a" stroke="#4b2e1f" stroke-width="1"/>
+  <circle cx="1222" cy="768" r="4" fill="#b37d4a" stroke="#4b2e1f" stroke-width="1"/>
+
+  <!-- Torso and clothing details -->
+  <path d="M1112 330 C1098 405 1100 505 1122 565 L1228 565 C1240 520 1238 420 1228 330 C1200 320 1148 318 1112 330 Z" fill="#315e7d" stroke="#1e3345" stroke-width="2"/>
+  <path d="M1118 354 C1110 403 1112 478 1128 552" fill="none" stroke="#244866" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+  <path d="M1212 356 C1222 430 1220 500 1212 546" fill="none" stroke="#244866" stroke-width="3" stroke-linecap="round" opacity="0.35"/>
+  <path d="M1142 320 C1150 332 1158 332 1166 319" fill="none" stroke="#1e3345" stroke-width="3" stroke-linecap="round"/>
+  <rect x="1120" y="548" width="108" height="16" rx="5" fill="#7a5133"/>
+  <rect x="1160" y="546" width="18" height="10" rx="3" fill="#f2c94c" stroke="#9a6a2f" stroke-width="1"/>
+  <path d="M1162 333 C1212 350 1257 376 1295 407" fill="none" stroke="#6b4a2f" stroke-width="13" stroke-linecap="round" opacity="0.85"/>
+  <path d="M1218 344 L1264 366" fill="none" stroke="#d6a66f" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+
+  <!-- Quiver -->
+  <g transform="rotate(-7 1250 410)">
+    <rect x="1198" y="298" width="104" height="224" rx="31" fill="url(#quiverGradient)" stroke="#4b2e1f" stroke-width="4"/>
+    <rect x="1198" y="282" width="104" height="24" rx="12" fill="#c1875b" stroke="#4b2e1f" stroke-width="3"/>
+    <path d="M1210 330 C1232 400 1252 471 1276 513" fill="none" stroke="#d6a66f" stroke-width="3" stroke-dasharray="6 8" opacity="0.65"/>
+    <path d="M1209 320 C1220 350 1226 380 1224 410" fill="none" stroke="#e2b88b" stroke-width="2" opacity="0.4"/>
+    <rect x="1270" y="342" width="18" height="10" rx="4" fill="#f2c94c" stroke="#7a5133" stroke-width="1"/>
+  </g>
+  <circle cx="1238" cy="365" r="5" fill="#f2c94c" stroke="#7a5133" stroke-width="2"/>
+  <path d="M1218 359 L1234 366" fill="none" stroke="#7a5133" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Three arrows in the quiver (the active one is shared with the animation) -->
+  <g transform="translate(1224 258) rotate(-75)">
+    <use href="#arrowArt"/>
+  </g>
+  <g transform="translate(1248 255) rotate(-62)">
+    <use href="#arrowArt"/>
+  </g>
+
+  <!-- Head, cap, and face -->
+  <path d="M1140 296 L1165 296 L1168 331 L1136 331 Z" fill="#e6b27a"/>
+  <circle cx="1148" cy="270" r="33" fill="#e6b27a" stroke="#b77f52" stroke-width="2"/>
+  <path d="M1116 236 C1135 224 1170 228 1179 254 L1172 260 C1158 244 1137 240 1116 246 Z" fill="#2e3a4e"/>
+  <path d="M1106 250 C1094 256 1090 262 1092 268 L1112 264 C1110 256 1108 252 1106 250 Z" fill="#2e3a4e"/>
+  <path d="M1162 240 C1182 242 1186 260 1184 288 L1168 288 Z" fill="#223047"/>
+  <path d="M1120 254 C1126 250 1133 250 1138 254" fill="none" stroke="#8b5e3c" stroke-width="2" stroke-linecap="round"/>
+  <path d="M1118 266 C1108 268 1104 274 1110 278" fill="none" stroke="#c98d5e" stroke-width="4" stroke-linecap="round"/>
+  <path d="M1112 282 C1116 285 1120 285 1124 283" fill="none" stroke="#b77f52" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="1126" cy="264" r="2.5" fill="#1f2937"/>
+  <circle cx="1163" cy="272" r="4" fill="#d8a66f" stroke="#c98d5e" stroke-width="1.5"/>
+  <path d="M1148 302 C1151 310 1156 315 1162 318" fill="none" stroke="#c98d5e" stroke-width="1.5" opacity="0.5"/>
+
+  <!-- Compound bow -->
+  <path d="M930 280 C902 360 902 520 930 620" fill="none" stroke="#7e93a6" stroke-width="3" opacity="0.5"/>
+  <path d="M930 280 C883 360 883 520 930 620" fill="none" stroke="#94a3b8" stroke-width="2" opacity="0.35"/>
+  <line x1="895" y1="505" x2="820" y2="515" fill="none" stroke="#334155" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="820" cy="515" r="7" fill="#64748b" stroke="#1e293b" stroke-width="2"/>
+  <path d="M895 370 C895 330 905 300 930 280" fill="none" stroke="#5a3b23" stroke-width="15" stroke-linecap="round"/>
+  <path d="M895 500 C895 545 905 580 930 620" fill="none" stroke="#5a3b23" stroke-width="15" stroke-linecap="round"/>
+  <path d="M878 360 C872 402 872 478 880 518 L906 512 C914 470 914 402 910 360 Z" fill="url(#bowGradient)" stroke="#4b2e1f" stroke-width="3"/>
+  <path d="M888 380 C884 410 884 474 889 502" fill="none" stroke="#d6a66f" stroke-width="2" opacity="0.45"/>
+  <rect x="880" y="426" width="32" height="28" rx="8" fill="#3f2a18"/>
+  <path d="M875 420 H910" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="895" cy="373" r="4" fill="#94a3b8" stroke="#475569" stroke-width="1"/>
+  <circle cx="895" cy="505" r="4" fill="#94a3b8" stroke="#475569" stroke-width="1"/>
+  <path d="M895 390 L858 390" fill="none" stroke="#64748b" stroke-width="6"/>
+  <circle cx="858" cy="390" r="8" fill="none" stroke="#cbd5e1" stroke-width="3"/>
+  <circle cx="858" cy="390" r="2" fill="#fbbf24"/>
+  <path d="M856 390 L862 390" fill="none" stroke="#fbbf24" stroke-width="1.5"/>
+
+  <g>
+    <animateTransform attributeName="transform" type="rotate" dur="9s" repeatCount="indefinite" calcMode="linear"
+      keyTimes="0;0.36;0.50;0.63;0.65;0.67;0.69;1"
+      values="0 930 280;0 930 280;35 930 280;35 930 280;0 930 280;4 930 280;0 930 280;0 930 280"/>
+    <circle cx="930" cy="280" r="18" fill="#334155" stroke="#1e293b" stroke-width="3"/>
+    <circle cx="930" cy="280" r="12" fill="none" stroke="#cbd5e1" stroke-width="1.5" opacity="0.65"/>
+    <circle cx="930" cy="280" r="10" fill="#94a3b8"/>
+    <circle cx="930" cy="280" r="5" fill="#475569"/>
+    <path d="M930 265 L930 295 M915 280 L945 280" fill="none" stroke="#64748b" stroke-width="2"/>
+    <circle cx="930" cy="280" r="3" fill="#f2c94c"/>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="rotate" dur="9s" repeatCount="indefinite" calcMode="linear"
+      keyTimes="0;0.36;0.50;0.63;0.65;0.67;0.69;1"
+      values="0 930 620;0 930 620;35 930 620;35 930 620;0 930 620;4 930 620;0 930 620;0 930 620"/>
+    <circle cx="930" cy="620" r="18" fill="#334155" stroke="#1e293b" stroke-width="3"/>
+    <circle cx="930" cy="620" r="12" fill="none" stroke="#cbd5e1" stroke-width="1.5" opacity="0.65"/>
+    <circle cx="930" cy="620" r="10" fill="#94a3b8"/>
+    <circle cx="930" cy="620" r="5" fill="#475569"/>
+    <path d="M930 605 L930 635 M915 620 L945 620" fill="none" stroke="#64748b" stroke-width="2"/>
+    <circle cx="930" cy="620" r="3" fill="#f2c94c"/>
+  </g>
+
+  <line x1="930" y1="280" x2="930" y2="420" fill="none" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round">
+    <animate attributeName="x2" dur="9s" repeatCount="indefinite" calcMode="linear"
+      keyTimes="0;0.36;0.50;0.63;0.65;0.67;0.69;1"
+      values="930;930;1090;1090;930;936;930;930"/>
+    <animate attributeName="y2" dur="9s" repeatCount="indefinite" calcMode="linear"
+      keyTimes="0;0.36;0.50;0.63;0.65;0.67;0.69;1"
+      values="420;420;410;410;420;421;420;420"/>
+  </line>
+  <line x1="930" y1="620" x2="930" y2="420" fill="none" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round">
+    <animate attributeName="x2" dur="9s" repeatCount="indefinite" calcMode="linear"
+      keyTimes="0;0.36;0.50;0.63;0.65;0.67;0.69;1"
+      values="930;930;1090;1090;930;936;930;930"/>
+    <animate attributeName="y2" dur="9s" repeatCount="indefinite" calcMode="linear"
+      keyTimes="0;0.36;0.50;0.63;0.65;0.67;0.69;1"
+      values="420;420;410;410;420;421;420;420"/>
+  </line>
+  <circle cx="930" cy="420" r="3" fill="#f2c94c">
+    <animate attributeName="cx" dur="9s" repeatCount="indefinite" calcMode="linear"
+      keyTimes="0;0.36;0.50;0.63;0.65;0.67;0.69;1"
+      values="930;930;1090;1090;930;936;930;930"/>
+    <animate attributeName="cy" dur="9s" repeatCount="indefinite" calcMode="linear"
+      keyTimes="0;0.36;0.50;0.63;0.65;0.67;0.69;1"
+      values="420;420;410;410;420;421;420;420"/>
+  </circle>
+
+  <!-- Faint parabolic flight trace -->
+  <path d="M1090 410 Q 780 280 540 500" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 10" opacity="0">
+    <animate attributeName="opacity" dur="9s" repeatCount="indefinite" calcMode="linear"
+      keyTimes="0;0.64;0.67;0.74;0.822;0.90;1" values="0;0;0.55;0.35;0.25;0;0"/>
+  </path>
+
+  <!-- Active arrow -->
+  <g>
+    <animateTransform attributeName="transform" type="translate" dur="9s" repeatCount="indefinite" calcMode="linear"
+      keyTimes="0;0.22;0.31;0.36;0.50;0.63;0.65;0.69;0.74;0.79;0.822;0.95;0.998;1"
+      values="1270,255;1270,255;930,420;930,420;1090,410;1090,410;1090,410;960,375;820,340;650,395;540,500;540,500;1270,255;1270,255"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" dur="9s" repeatCount="indefinite" calcMode="linear"
+        keyTimes="0;0.22;0.31;0.36;0.50;0.63;0.65;0.69;0.74;0.79;0.822;0.95;0.998;1"
+        values="-65;-65;0;0;0;0;10;25;30;-10;0;0;-65;-65"/>
+      <use href="#arrowArt"/>
+    </g>
+    <animate attributeName="opacity" dur="9s" repeatCount="indefinite" calcMode="linear"
+      keyTimes="0;0.93;0.95;0.998;0.999;1" values="1;1;0;0;1;1"/>
+  </g>
+
+  <!-- Bow arm -->
+  <path d="M1120 350 C1075 370 1030 384 1010 400" fill="none" stroke="#2f4f6f" stroke-width="24" stroke-linecap="round"/>
+  <path d="M1014 397 L1008 403" fill="none" stroke="#244866" stroke-width="4" stroke-linecap="round"/>
+  <path d="M1010 400 C960 420 915 435 895 440" fill="none" stroke="#e6b27a" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="895" cy="440" r="11" fill="#e6b27a" stroke="#c98d5e" stroke-width="2"/>
+  <path d="M887 437 C884 440 886 445 891 447" fill="none" stroke="#c98d5e" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="889" cy="436" r="2.5" fill="#c98d5e" opacity="0.7"/>
+
+  <!-- Drawing arm and hand, animated from chest to quiver, then to the string -->
+  <line x1="1210" y1="350" x2="1180" y2="415" fill="none" stroke="#2f4f6f" stroke-width="23" stroke-linecap="round">
+    <animate attributeName="x2" dur="9s" repeatCount="indefinite" calcMode="linear"
+      keyTimes="0;0.15;0.22;0.31;0.36;0.50;0.63;0.65;0.70;0.95;1"
+      values="1180;1240;1235;1060;1060;1140;1140;1140;1180;1180;1180"/>
+    <animate attributeName="y2" dur="9s" repeatCount="indefinite" calcMode="linear"
+      keyTimes="0;0.15;0.22;0.31;0.36;0.50;0.63;0.65;0.70;0.95;1"
+      values="415;330;310;405;405;410;410;410;420;415;415"/>
+  </line>
+  <line x1="1180" y1="415" x2="1140" y2="430" fill="none" stroke="#e6b27a" stroke-width="15" stroke-linecap="round">
+    <animate attributeName="x1" dur="9s" repeatCount="indefinite" calcMode="linear"
+      keyTimes="0;0.15;0.22;0.31;0.36;0.50;0.63;0.65;0.70;0.95;1"
+      values="1180;1240;1235;1060;1060;1140;1140;1140;1180;1180;1180"/>
+    <animate attributeName="y1" dur="9s" repeatCount="indefinite" calcMode="linear"
+      keyTimes="0;0.15;0.22;0.31;0.36;0.50;0.63;0.65;0.70;0.95;1"
+      values="415;330;310;405;405;410;410;410;420;415;415"/>
+    <animate attributeName="x2" dur="9s" repeatCount="indefinite" calcMode="linear"
+      keyTimes="0;0.15;0.22;0.31;0.36;0.50;0.63;0.65;0.70;0.95;1"
+      values="1140;1260;1270;930;930;1090;1090;1090;1135;1140;1140"/>
+    <animate attributeName="y2" dur="9s" repeatCount="indefinite" calcMode="linear"
+      keyTimes="0;0.15;0.22;0.31;0.36;0.50;0.63;0.65;0.70;0.95;1"
+      values="430;285;255;420;420;410;410;410;430;430;430"/>
+  </line>
+  <g>
+    <animateTransform attributeName="transform" type="translate" dur="9s" repeatCount="indefinite" calcMode="linear"
+      keyTimes="0;0.15;0.22;0.31;0.36;0.50;0.63;0.65;0.70;0.95;1"
+      values="1140,430;1260,285;1270,255;930,420;930,420;1090,410;1090,410;1090,410;1135,430;1140,430;1140,430"/>
+    <circle cx="0" cy="0" r="11" fill="#e6b27a" stroke="#c98d5e" stroke-width="2"/>
+    <path d="M -6 -3 C -9 -5 -7 -8 -3 -8" fill="none" stroke="#c98d5e" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="-5" cy="-2" r="3" fill="#c98d5e" opacity="0.55"/>
+  </g>
+
+  <!-- Impact flash at the bullseye -->
+  <g opacity="0">
+    <animate attributeName="opacity" dur="9s" repeatCount="indefinite" calcMode="linear"
+      keyTimes="0;0.818;0.822;0.860;1" values="0;0;0.9;0;0"/>
+    <circle cx="360" cy="500" r="8" fill="#fff7a8" filter="url(#hitGlow)">
+      <animate attributeName="r" dur="9s" repeatCount="indefinite" calcMode="linear"
+        keyTimes="0;0.818;0.822;0.850;1" values="8;8;18;8;8"/>
+    </circle>
+    <circle cx="360" cy="500" r="10" fill="none" stroke="#ffe7a3" stroke-width="4">
+      <animate attributeName="r" dur="9s" repeatCount="indefinite" calcMode="linear"
+        keyTimes="0;0.818;0.822;0.860;1" values="10;10;20;85;85"/>
+    </circle>
+    <g stroke="#fde68a" stroke-width="3" stroke-linecap="round">
+      <path d="M360 500 L384 466 M360 500 L396 500 M360 500 L384 534 M360 500 L336 534 M360 500 L324 500 M360 500 L336 466"/>
+    </g>
+    <g fill="#ffe7a3">
+      <circle cx="344" cy="474" r="2.5"/>
+      <circle cx="376" cy="472" r="2"/>
+      <circle cx="387" cy="516" r="2.5"/>
+      <circle cx="334" cy="520" r="2"/>
+    </g>
+  </g>
+</svg>
+    </section>
+
+    <div class="controls" role="group" aria-label="动画控制">
+      <button id="downloadSvg" class="primary" type="button">下载 SVG 动画</button>
+      <button id="downloadPage" type="button">下载 HTML 网页</button>
+      <button id="replay" type="button">重新播放</button>
+      <button id="fullscreen" type="button">全屏观看</button>
+      <p class="note">箭矢沿抛物线命中靶心中心。</p>
+    </div>
+
+    <p class="credit">右键或使用上方按钮即可下载；网页离线可用。</p>
+  </main>
+
+  <script>
+    (() => {
+      const svg = document.getElementById('archerAnimation');
+      const stage = document.querySelector('.stage');
+      const downloadSvgButton = document.getElementById('downloadSvg');
+      const downloadPageButton = document.getElementById('downloadPage');
+      const replayButton = document.getElementById('replay');
+      const fullscreenButton = document.getElementById('fullscreen');
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = filename;
+        anchor.rel = 'noopener';
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      downloadSvgButton.addEventListener('click', () => {
+        const markup = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(svg);
+        downloadBlob(new Blob([markup], { type: 'image/svg+xml;charset=utf-8' }), 'compound-bow-bullseye.svg');
+      });
+
+      downloadPageButton.addEventListener('click', () => {
+        const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), 'compound-bow-bullseye.html');
+      });
+
+      replayButton.addEventListener('click', () => {
+        try {
+          svg.setCurrentTime(0);
+          if (svg.animationsPaused()) svg.unpauseAnimations();
+        } catch (error) {
+          window.location.reload();
+        }
+      });
+
+      fullscreenButton.addEventListener('click', async () => {
+        try {
+          if (document.fullscreenElement) {
+            await document.exitFullscreen();
+          } else {
+            await stage.requestFullscreen();
+          }
+        } catch (error) {
+          stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
