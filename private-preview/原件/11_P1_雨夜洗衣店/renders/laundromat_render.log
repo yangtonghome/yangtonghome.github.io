@@ -1,0 +1,308 @@
+/Users/yang/Downloads/洗车/laundromat.py:162: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+/Users/yang/Downloads/洗车/laundromat.py:516: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new(name); m.use_nodes = True
+/Users/yang/Downloads/洗车/laundromat.py:592: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new('MAT_FingerGrease'); m.use_nodes = True
+/Users/yang/Downloads/洗车/laundromat.py:721: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new(name); m.use_nodes = True
+/Users/yang/Downloads/洗车/laundromat.py:741: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new(name); m.use_nodes = True
+/Users/yang/Downloads/洗车/laundromat.py:2506: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w.use_nodes = True
+00:10.948  render           | Video append frame 1
+00:19.434  render           | Video append frame 2
+00:33.751  render           | Video append frame 3
+00:42.203  render           | Video append frame 4
+00:50.864  render           | Video append frame 5
+00:59.240  render           | Video append frame 6
+01:08.076  render           | Video append frame 7
+01:16.714  render           | Video append frame 8
+01:25.283  render           | Video append frame 9
+01:33.896  render           | Video append frame 10
+01:42.250  render           | Video append frame 11
+01:51.055  render           | Video append frame 12
+02:00.186  render           | Video append frame 13
+02:09.480  render           | Video append frame 14
+02:18.599  render           | Video append frame 15
+02:27.521  render           | Video append frame 16
+02:36.500  render           | Video append frame 17
+02:45.493  render           | Video append frame 18
+02:54.346  render           | Video append frame 19
+03:03.141  render           | Video append frame 20
+03:11.974  render           | Video append frame 21
+03:20.714  render           | Video append frame 22
+03:29.690  render           | Video append frame 23
+03:38.273  render           | Video append frame 24
+03:46.919  render           | Video append frame 25
+03:55.308  render           | Video append frame 26
+04:03.508  render           | Video append frame 27
+04:11.199  render           | Video append frame 28
+04:19.595  render           | Video append frame 29
+04:26.892  render           | Video append frame 30
+04:33.530  render           | Video append frame 31
+04:40.146  render           | Video append frame 32
+04:47.678  render           | Video append frame 33
+04:55.395  render           | Video append frame 34
+05:03.707  render           | Video append frame 35
+05:12.302  render           | Video append frame 36
+05:20.860  render           | Video append frame 37
+05:29.398  render           | Video append frame 38
+05:37.532  render           | Video append frame 39
+05:46.038  render           | Video append frame 40
+05:53.494  render           | Video append frame 41
+06:00.823  render           | Video append frame 42
+06:08.259  render           | Video append frame 43
+06:14.640  render           | Video append frame 44
+06:20.084  render           | Video append frame 45
+06:25.723  render           | Video append frame 46
+06:31.599  render           | Video append frame 47
+06:37.945  render           | Video append frame 48
+06:44.822  render           | Video append frame 49
+06:50.390  render           | Video append frame 50
+06:55.917  render           | Video append frame 51
+07:02.628  render           | Video append frame 52
+07:10.255  render           | Video append frame 53
+07:18.083  render           | Video append frame 54
+07:25.780  render           | Video append frame 55
+07:33.777  render           | Video append frame 56
+07:40.949  render           | Video append frame 57
+07:48.026  render           | Video append frame 58
+07:55.393  render           | Video append frame 59
+08:02.512  render           | Video append frame 60
+08:09.928  render           | Video append frame 61
+08:17.217  render           | Video append frame 62
+08:24.487  render           | Video append frame 63
+08:31.559  render           | Video append frame 64
+08:38.621  render           | Video append frame 65
+08:45.724  render           | Video append frame 66
+08:52.897  render           | Video append frame 67
+09:00.069  render           | Video append frame 68
+09:07.292  render           | Video append frame 69
+09:14.302  render           | Video append frame 70
+09:21.238  render           | Video append frame 71
+09:28.302  render           | Video append frame 72
+09:35.475  render           | Video append frame 73
+09:42.464  render           | Video append frame 74
+09:49.582  render           | Video append frame 75
+09:56.955  render           | Video append frame 76
+10:04.008  render           | Video append frame 77
+10:11.021  render           | Video append frame 78
+10:18.115  render           | Video append frame 79
+10:24.823  render           | Video append frame 80
+10:31.834  render           | Video append frame 81
+10:38.457  render           | Video append frame 82
+10:45.496  render           | Video append frame 83
+10:52.359  render           | Video append frame 84
+10:59.237  render           | Video append frame 85
+11:05.088  render           | Video append frame 86
+11:12.120  render           | Video append frame 87
+11:19.373  render           | Video append frame 88
+11:24.970  render           | Video append frame 89
+11:30.464  render           | Video append frame 90
+11:35.951  render           | Video append frame 91
+11:41.020  render           | Video append frame 92
+11:46.563  render           | Video append frame 93
+11:51.615  render           | Video append frame 94
+11:57.014  render           | Video append frame 95
+12:02.043  render           | Video append frame 96
+12:07.578  render           | Video append frame 97
+12:12.870  render           | Video append frame 98
+12:18.109  render           | Video append frame 99
+12:23.446  render           | Video append frame 100
+12:28.644  render           | Video append frame 101
+12:34.121  render           | Video append frame 102
+12:39.147  render           | Video append frame 103
+12:44.588  render           | Video append frame 104
+12:49.671  render           | Video append frame 105
+12:54.945  render           | Video append frame 106
+13:00.160  render           | Video append frame 107
+13:05.411  render           | Video append frame 108
+13:11.844  render           | Video append frame 109
+13:19.019  render           | Video append frame 110
+13:25.470  render           | Video append frame 111
+13:32.099  render           | Video append frame 112
+13:37.041  render           | Video append frame 113
+13:42.013  render           | Video append frame 114
+13:47.038  render           | Video append frame 115
+13:54.695  render           | Video append frame 116
+14:00.891  render           | Video append frame 117
+14:07.868  render           | Video append frame 118
+14:14.636  render           | Video append frame 119
+14:21.175  render           | Video append frame 120
+14:28.044  render           | Video append frame 121
+14:35.017  render           | Video append frame 122
+14:41.524  render           | Video append frame 123
+14:48.508  render           | Video append frame 124
+14:55.266  render           | Video append frame 125
+15:01.975  render           | Video append frame 126
+15:08.227  render           | Video append frame 127
+15:16.015  render           | Video append frame 128
+15:24.141  render           | Video append frame 129
+15:32.661  render           | Video append frame 130
+15:40.914  render           | Video append frame 131
+15:47.656  render           | Video append frame 132
+15:53.434  render           | Video append frame 133
+15:59.930  render           | Video append frame 134
+16:06.985  render           | Video append frame 135
+16:13.722  render           | Video append frame 136
+16:21.050  render           | Video append frame 137
+16:28.542  render           | Video append frame 138
+16:38.783  render           | Video append frame 139
+16:47.888  render           | Video append frame 140
+16:55.686  render           | Video append frame 141
+17:05.732  render           | Video append frame 142
+17:14.997  render           | Video append frame 143
+17:21.839  render           | Video append frame 144
+17:31.462  render           | Video append frame 145
+17:41.536  render           | Video append frame 146
+17:49.466  render           | Video append frame 147
+17:56.070  render           | Video append frame 148
+18:02.806  render           | Video append frame 149
+18:08.866  render           | Video append frame 150
+18:14.748  render           | Video append frame 151
+18:20.636  render           | Video append frame 152
+18:25.333  render           | Video append frame 153
+18:29.774  render           | Video append frame 154
+18:34.858  render           | Video append frame 155
+18:42.267  render           | Video append frame 156
+18:50.523  render           | Video append frame 157
+18:59.616  render           | Video append frame 158
+19:10.366  render           | Video append frame 159
+19:22.063  render           | Video append frame 160
+19:33.529  render           | Video append frame 161
+19:44.427  render           | Video append frame 162
+19:56.612  render           | Video append frame 163
+20:09.945  render           | Video append frame 164
+20:21.631  render           | Video append frame 165
+20:32.855  render           | Video append frame 166
+20:44.018  render           | Video append frame 167
+20:55.644  render           | Video append frame 168
+21:06.180  render           | Video append frame 169
+21:17.279  render           | Video append frame 170
+21:28.977  render           | Video append frame 171
+21:39.671  render           | Video append frame 172
+21:52.582  render           | Video append frame 173
+22:06.344  render           | Video append frame 174
+22:17.331  render           | Video append frame 175
+22:30.448  render           | Video append frame 176
+22:40.812  render           | Video append frame 177
+22:51.740  render           | Video append frame 178
+23:03.194  render           | Video append frame 179
+23:13.278  render           | Video append frame 180
+23:23.344  render           | Video append frame 181
+23:33.443  render           | Video append frame 182
+23:45.498  render           | Video append frame 183
+23:57.984  render           | Video append frame 184
+24:10.531  render           | Video append frame 185
+24:22.801  render           | Video append frame 186
+24:34.476  render           | Video append frame 187
+24:45.727  render           | Video append frame 188
+24:57.144  render           | Video append frame 189
+25:07.501  render           | Video append frame 190
+25:35.862  render           | Video append frame 191
+25:48.762  render           | Video append frame 192
+26:01.273  render           | Video append frame 193
+26:13.561  render           | Video append frame 194
+26:25.946  render           | Video append frame 195
+26:38.715  render           | Video append frame 196
+26:51.146  render           | Video append frame 197
+27:02.682  render           | Video append frame 198
+27:14.274  render           | Video append frame 199
+27:25.841  render           | Video append frame 200
+27:37.782  render           | Video append frame 201
+27:50.607  render           | Video append frame 202
+28:02.993  render           | Video append frame 203
+28:14.461  render           | Video append frame 204
+28:26.763  render           | Video append frame 205
+28:38.930  render           | Video append frame 206
+28:50.043  render           | Video append frame 207
+29:01.209  render           | Video append frame 208
+29:12.693  render           | Video append frame 209
+29:24.411  render           | Video append frame 210
+29:34.979  render           | Video append frame 211
+29:46.626  render           | Video append frame 212
+29:58.364  render           | Video append frame 213
+30:09.878  render           | Video append frame 214
+30:20.759  render           | Video append frame 215
+30:31.510  render           | Video append frame 216
+30:42.451  render           | Video append frame 217
+30:53.189  render           | Video append frame 218
+31:04.011  render           | Video append frame 219
+31:14.902  render           | Video append frame 220
+31:25.599  render           | Video append frame 221
+31:36.492  render           | Video append frame 222
+31:47.277  render           | Video append frame 223
+31:57.657  render           | Video append frame 224
+32:08.426  render           | Video append frame 225
+32:19.255  render           | Video append frame 226
+32:30.356  render           | Video append frame 227
+32:41.518  render           | Video append frame 228
+32:52.787  render           | Video append frame 229
+33:04.332  render           | Video append frame 230
+33:15.325  render           | Video append frame 231
+33:26.757  render           | Video append frame 232
+33:37.846  render           | Video append frame 233
+33:48.415  render           | Video append frame 234
+33:58.833  render           | Video append frame 235
+34:09.655  render           | Video append frame 236
+34:20.868  render           | Video append frame 237
+34:31.595  render           | Video append frame 238
+34:42.309  render           | Video append frame 239
+34:53.352  render           | Video append frame 240
+[laundromat] Materials ready: 69
+[laundromat] Mesh helpers ready
+[laundromat] Architecture built
+[laundromat] Glass wall built
+[laundromat] Exterior built
+[laundromat] Bench built
+[laundromat] Bucket built
+[laundromat] Puddle built
+[laundromat] Table, paper signs and wall stains built
+[laundromat] Ceiling conduits and 14 fluorescent tubes built
+[laundromat] Six washers built
+[laundromat] Stacked dryer bank built (columns A, B, C; hero upper unit pending)
+[laundromat] Hero dryer built; rotor completed 1.5 rev / 10 s
+[laundromat] cloth A cycles: c=1.00 L=44 rel=45.00 hit=49.96 settle=52.96, c=54.11 L=42 rel=96.11 hit=100.99 settle=103.99, c=107.22 L=34 rel=141.22 hit=145.78 settle=148.78, c=160.33 L=76 rel=236.33 hit=242.05 settle=245.05
+[laundromat] cloth B cycles: c=1.00 L=26 rel=27.00 hit=31.23 settle=34.23, c=54.11 L=36 rel=90.11 hit=94.75 settle=97.75, c=107.22 L=28 rel=135.22 hit=139.53 settle=142.53, c=160.33 L=44 rel=204.33 hit=209.29 settle=212.29, c=213.44 L=35 rel=248.44 hit=253.04 settle=256.04
+[laundromat] cloth C cycles: c=1.00 L=20 rel=21.00 hit=25.01 settle=28.01, c=54.11 L=31 rel=85.11 hit=89.54 settle=92.54, c=107.22 L=24 rel=131.22 hit=135.38 settle=138.38, c=160.33 L=46 rel=206.33 hit=211.37 settle=214.37
+[laundromat] cloth state check:
+f1: A:rest (y=0.00, z=-0.20) | B:rest (y=-0.03, z=-0.20) | C:rest (y=0.04, z=-0.20)
+f30: A:lift (y=-0.08, z=-0.04) | B:air (y=-0.04, z=-0.08) | C:rest (y=0.04, z=-0.20)
+f60: A:lift (y=-0.02, z=-0.08) | B:lift (y=-0.02, z=-0.08) | C:lift (y=-0.02, z=-0.08)
+f100: A:air (y=-0.02, z=-0.07) | B:rest (y=-0.03, z=-0.20) | C:rest (y=0.04, z=-0.20)
+f120: A:lift (y=-0.04, z=-0.08) | B:lift (y=-0.04, z=-0.08) | C:lift (y=-0.04, z=-0.08)
+f180: A:lift (y=-0.06, z=-0.06) | B:lift (y=-0.06, z=-0.06) | C:lift (y=-0.06, z=-0.06)
+f220: A:lift (y=-0.06, z=0.06) | B:lift (y=-0.02, z=-0.08) | C:rest (y=0.04, z=-0.20)
+f240: A:air (y=0.01, z=0.02) | B:lift (y=-0.07, z=-0.05) | C:rest (y=0.04, z=-0.20)
+[laundromat] Static glass condensation beads: 2232 verts
+[laundromat] Sliding glass rivulets built: 18
+   Rivulet_01 start=44 end=162 dy=0.25 drop=1.18 trail=0.26 r=0.031 segs=2
+   Rivulet_02 start=54 end=192 dy=-0.28 drop=0.48 trail=0.19 r=0.027 segs=2
+   Rivulet_03 start=6 end=112 dy=-0.25 drop=0.55 trail=0.24 r=0.021 segs=3
+   Rivulet_04 start=4 end=131 dy=0.09 drop=0.88 trail=0.35 r=0.018 segs=3
+[laundromat] Oblique background rain streaks built: 50
+  zones: {'near_window': 14, 'mid': 20, 'far': 16}
+[laundromat] World set: low-saturation blue-grey rainy night
+[laundromat] Lights built: 14 tube area lights + hero point + 2 street spots
+[laundromat] flicker tube f108: 1.00 × base (flicker-isolated)
+[laundromat] flicker tube f109: 0.10 × base (flicker-isolated)
+[laundromat] flicker tube f120: 0.11 × base (flicker-isolated)
+[laundromat] flicker tube f122: 0.92 × base (flicker-isolated)
+[laundromat] flicker tube f127: 1.00 × base (flicker-isolated)
+[laundromat] Camera built: 35 mm, f/3.2, single move (gentle tilt-up and pan to face the lit dryer window)
+  f1: cam=(0.150,-1.050,1.600) aim=(-0.050,5.400,0.800) focus=5.60 m
+  f60: cam=(0.234,0.080,1.590) aim=(0.266,6.439,1.137) focus=5.34 m
+  f100: cam=(0.355,1.848,1.583) aim=(0.721,6.965,1.375) focus=4.88 m
+  f120: cam=(0.423,2.874,1.580) aim=(0.979,7.146,1.484) focus=4.56 m
+  f160: cam=(0.556,4.860,1.573) aim=(1.479,7.335,1.667) focus=3.74 m
+  f200: cam=(0.659,6.316,1.567) aim=(1.865,7.325,1.793) focus=2.68 m
+  f240: cam=(0.700,6.850,1.560) aim=(2.020,7.200,1.840) focus=1.39 m
+[laundromat] Scene object count: 1144 materials: 70 curves: 44
+Info: Saved as "laundromat.blend"
+[laundromat] Saved blend: /Users/yang/Downloads/洗车/laundromat.blend
+[laundromat] Starting MP4 animation render: 240 frames, 24 fps, 1920x1080 -> /Users/yang/Downloads/洗车/renders/laundromat.mp4
+[laundromat] MP4 render completed in 2092.1s -> /Users/yang/Downloads/洗车/renders/laundromat.mp4
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit
