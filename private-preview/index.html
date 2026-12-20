@@ -669,8 +669,12 @@ async function loginWithPassword(){
   }
 }
 
+function warmAuth(){
+  // Bring a cold Edge Function isolate + signed-URL cache up while the visitor types.
+  fetch(AUTH_ENDPOINT, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({action: 'warm'}), keepalive: true}).catch(()=>{});
+}
 modeEmail.addEventListener('click', ()=> setMode('email'));
-modePassword.addEventListener('click', ()=> setMode('password'));
+modePassword.addEventListener('click', ()=>{ setMode('password'); warmAuth(); });
 
 pwForm.addEventListener('submit', (e)=>{
   e.preventDefault();
@@ -718,6 +722,7 @@ emailInput.addEventListener('keydown', (e)=>{
 
 invalidateState();
 setStatus('', '');
+warmAuth();
 </script>
 </body>
 </html>
