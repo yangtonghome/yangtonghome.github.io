@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#080b0f">
 <title>DeepSeek Harness · 受邀预展</title>
-<meta name="description" content="通过邮箱一次性验证码进入 DeepSeek Harness 动画作品预展。">
+<meta name="description" content="通过邮箱一次性验证码或展厅密码进入 DeepSeek Harness 视觉创作预展。">
 <style>
 :root{
   --ink:#07090c; --ink2:#0b1015; --panel:#10161d;
@@ -68,6 +68,22 @@ h1 em{font-style:italic;color:var(--gold);font-weight:500}
 .card-head{display:flex;align-items:center;gap:9px;margin:0 0 12px;font-family:var(--mono);font-size:10px;letter-spacing:.15em;color:var(--gold)}
 .card-head .dot{width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px rgba(143,224,208,.7)}
 .card-head .right{margin-left:auto;color:#8f8a7d;letter-spacing:.08em}
+.mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px}
+.mode-tab{appearance:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;position:relative;padding:10px 12px;border-radius:11px;border:1px solid var(--line2);background:rgba(255,243,220,.03);color:#c6bfb1;cursor:pointer;text-align:left;transition:.18s}
+.mode-tab b{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:#8c8578;line-height:1}
+.mode-tab strong{font-size:12.5px;font-weight:600;color:#dcd3c3;line-height:1.25}
+.mode-tab small{font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;color:#7b766c;line-height:1.25}
+.mode-tab:hover{border-color:var(--gold-dim);background:rgba(255,243,220,.07)}
+.mode-tab:hover strong{color:#fff}
+.mode-tab.on{border-color:rgba(232,191,133,.72);background:linear-gradient(135deg,rgba(232,191,133,.18),rgba(255,243,220,.05));box-shadow:0 0 18px rgba(232,191,133,.10)}
+.mode-tab.on b{color:var(--gold)}
+.mode-tab.on strong{color:#fff2df}
+.mode-tab.on small{color:#c8b38d}
+.auth-pane{animation:fadeIn .25s ease both}
+.input-shell.with-eye input{padding-right:62px}
+.pw-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);appearance:none;border:1px solid var(--line2);border-radius:7px;background:rgba(255,243,220,.06);color:#d2c7b4;font-family:var(--mono);font-size:9px;letter-spacing:.08em;padding:5px 8px;cursor:pointer}
+.pw-eye:hover{color:#fff;border-color:var(--gold-dim);background:rgba(255,243,220,.12)}
+.pw-hint{margin:10px 0 0;font-size:10px;line-height:1.7;color:#938c80;max-width:480px}
 .steps{display:flex;align-items:center;gap:10px;margin:0 0 20px;font-family:var(--mono);font-size:10px;letter-spacing:.08em}
 .step{display:inline-flex;align-items:center;gap:6px;color:#8e897d;padding:4px 8px;border:1px solid var(--line);border-radius:7px;transition:.2s}
 .step b{color:#b7b0a3;font-size:10px}
@@ -160,7 +176,7 @@ body.is-viewing{overflow:hidden}
       </div>
     </div>
     <div class="topmeta" aria-label="访问说明">
-      <span>受邀预览</span><span>邮箱 + 一次性验证码</span><span>不对外索引</span>
+      <span>受邀预览</span><span>邮箱验证码 或 密码登录</span><span>不对外索引</span>
     </div>
   </header>
 
@@ -168,9 +184,9 @@ body.is-viewing{overflow:hidden}
     <div class="main">
       <section class="intro">
         <div class="decor-ring" aria-hidden="true"></div>
-        <p class="eyebrow">EMAIL VERIFIED ENTRY</p>
-        <h1>先验明邮箱，<br><em>再走进展厅。</em></h1>
-        <p class="lede">这里是一份只通过链接分享的 <strong>DeepSeek Harness 视觉创作预展</strong>：9 组视觉作品、26 条 Prompt 原文、审核与迭代记录，外加 2 件海报 / 短片彩蛋。本轮新增 <strong>08《鹈鹕飞车 · 3D 骑行手办》</strong> 与 <strong>09《ARACHNID · 橙甲探索机甲》</strong>（Blender 硬表面 3D / 行走动画），分别紧接鹈鹕飞车游戏与 3D 鹈鹕骑行展出。先完成一次邮箱验证，展厅会在验证通过后直接打开。</p>
+        <p class="eyebrow">VERIFIED ENTRY · EMAIL OTP OR PASSWORD</p>
+        <h1>先验明身份，<br><em>再走进展厅。</em></h1>
+        <p class="lede">这里是一份只通过链接分享的 <strong>DeepSeek Harness 视觉创作预展</strong>：9 组视觉作品、26 条 Prompt 原文、审核与迭代记录，外加 2 件海报 / 短片彩蛋。本轮新增 <strong>08《鹈鹕飞车 · 3D 骑行手办》</strong> 与 <strong>09《ARACHNID · 橙甲探索机甲》</strong>（Blender 硬表面 3D / 行走动画），分别紧接鹈鹕飞车游戏与 3D 鹈鹕骑行展出。入口提供两种身份验证：<strong>邮箱一次性验证码</strong> 或 <strong>展厅密码</strong>；任一通过后展厅直接打开。</p>
         <div class="chips" aria-label="展览概览">
           <span class="chip"><b>9</b> 组视觉作品</span>
           <span class="chip"><b>26</b> 条 Prompt 原文</span>
@@ -179,48 +195,68 @@ body.is-viewing{overflow:hidden}
         </div>
         <div class="intro-note">
           <span class="mark">HOW IT WORKS</span>
-          <p>输入常用邮箱 → 系统通过邮件服务发送一封含 6 位验证码的邮件（发件人 <code>noreply@mail.app.supabase.io</code>，标题里也会出现验证码）→ 输入验证码后由服务端核验，通过后进入展厅。验证码 10 分钟内有效、一次性使用；刷新页面后需重新验证。</p>
+          <p><strong>两种进入方式：</strong>① 输入常用邮箱 → 邮件服务发送一封含 6 位验证码的邮件（发件人 <code>noreply@mail.app.supabase.io</code>，标题里也会出现验证码）→ 填入验证码，由服务端一次性核验；10 分钟内有效、仅可使用一次。② 或直接输入展厅密码 → 服务端比对后同样签发展厅读取地址；密码不写在页面源码里，连续多次输错会短暂限速。刷新页面后均需重新验证。</p>
         </div>
       </section>
 
-      <section class="access-card" aria-label="邮箱验证入口">
+      <section class="access-card" aria-label="入场验证入口：邮箱验证码或密码">
         <div class="card-head"><span class="dot"></span><span>ACCESS · 入场验证</span><span class="right">LINK ONLY</span></div>
-        <div class="steps" aria-hidden="true">
-          <span class="step on" id="step1Badge"><b>01</b> 邮箱</span>
-          <span class="sep"></span>
-          <span class="step" id="step2Badge"><b>02</b> 验证码</span>
+
+        <div class="mode-tabs" role="tablist" aria-label="选择验证方式">
+          <button class="mode-tab on" id="modeEmail" type="button" role="tab" aria-selected="true" aria-controls="emailPane"><b>01</b><strong>邮箱验证码</strong><small>EMAIL OTP · 6 DIGITS</small></button>
+          <button class="mode-tab" id="modePassword" type="button" role="tab" aria-selected="false" aria-controls="passwordPane"><b>02</b><strong>展厅密码</strong><small>PASSWORD · DIRECT</small></button>
         </div>
 
-        <form id="sendForm" novalidate autocomplete="on">
-          <label class="field-label" for="email">邮箱地址 <span>用于接收一次性验证码</span></label>
-          <div class="input-shell">
-            <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="your@email.com" spellcheck="false" maxlength="160" required>
+        <div class="auth-pane" id="emailPane" role="tabpanel" aria-labelledby="modeEmail">
+          <div class="steps" aria-hidden="true">
+            <span class="step on" id="step1Badge"><b>01</b> 邮箱</span>
+            <span class="sep"></span>
+            <span class="step" id="step2Badge"><b>02</b> 验证码</span>
           </div>
-          <button class="btn gold" id="sendBtn" type="submit"><span id="sendText">发送验证码</span></button>
-          <div class="change-row"><button class="link-btn" id="changeEmail" type="button" hidden>更换邮箱</button></div>
-        </form>
 
-        <div class="step-two" id="stepTwo" hidden>
-          <label class="field-label" for="otp">6 位邮箱验证码 <span>见邮件正文「code」</span></label>
-          <p class="email-pill">验证码已发往 <b id="sentEmail"></b></p>
-          <div class="input-shell code">
-            <input id="otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="输入 6 位验证码" maxlength="6" pattern="[0-9]{6}" spellcheck="false" required>
+          <form id="sendForm" novalidate autocomplete="on">
+            <label class="field-label" for="email">邮箱地址 <span>用于接收一次性验证码</span></label>
+            <div class="input-shell">
+              <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="your@email.com" spellcheck="false" maxlength="160" required>
+            </div>
+            <button class="btn gold" id="sendBtn" type="submit"><span id="sendText">发送验证码</span></button>
+            <div class="change-row"><button class="link-btn" id="changeEmail" type="button" hidden>更换邮箱</button></div>
+          </form>
+
+          <div class="step-two" id="stepTwo" hidden>
+            <label class="field-label" for="otp">6 位邮箱验证码 <span>见邮件正文「code」</span></label>
+            <p class="email-pill">验证码已发往 <b id="sentEmail"></b></p>
+            <div class="input-shell code">
+              <input id="otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="输入 6 位验证码" maxlength="6" pattern="[0-9]{6}" spellcheck="false" required>
+            </div>
+            <div class="two-buttons">
+              <button class="btn primary" id="verifyBtn" type="button"><span id="verifyText">验证并进入展厅</span></button>
+              <button class="btn ghost" id="resendBtn" type="button">重新发送</button>
+            </div>
+            <p class="countdown" id="countdown" aria-live="polite"></p>
           </div>
-          <div class="two-buttons">
-            <button class="btn primary" id="verifyBtn" type="button"><span id="verifyText">验证并进入展厅</span></button>
-            <button class="btn ghost" id="resendBtn" type="button">重新发送</button>
-          </div>
-          <p class="countdown" id="countdown" aria-live="polite"></p>
+        </div>
+
+        <div class="auth-pane" id="passwordPane" role="tabpanel" aria-labelledby="modePassword" hidden>
+          <form id="pwForm" novalidate autocomplete="off">
+            <label class="field-label" for="pw">展厅密码 <span>服务端比对 · 页面不保存密码</span></label>
+            <div class="input-shell with-eye">
+              <input id="pw" name="pw" type="password" autocomplete="current-password" placeholder="输入展厅密码" maxlength="200" spellcheck="false" required>
+              <button class="pw-eye" id="pwEye" type="button" aria-label="显示密码" aria-pressed="false">显示</button>
+            </div>
+            <button class="btn gold" id="pwBtn" type="submit"><span id="pwText">用密码进入展厅</span></button>
+            <p class="pw-hint">密码经 HTTPS 只发送给验证服务；连续输错会短暂限速。验证通过后服务端同样只签发 5 分钟有效的展厅读取地址。</p>
+          </form>
         </div>
 
         <div class="status" id="status" role="status" aria-live="polite"></div>
-        <p class="trust">你的邮箱只用于这一次验证码发送；验证码在服务端生成并核验，成功后立即作废。展厅 HTML 不内嵌在本页，验证通过后服务端才签发 5 分钟有效的读取地址。页面不写入 localStorage / Cookie，刷新页面即退出验证状态。</p>
+        <p class="trust">邮箱只用于这一次验证码发送；密码只在本次验证请求中使用，服务端比对后即丢弃，不写入页面源码、localStorage 或 Cookie。验证码一次性使用；展厅 HTML 不内嵌在本页，任一方式通过后才签发 5 分钟有效的读取地址。刷新页面即退出验证状态。</p>
       </section>
     </div>
 
     <footer class="foot">
       <p>本页不加入站点导航、不写入 sitemap，并标记 <code>noindex,nofollow</code>；只把链接发给受邀对象。展厅 HTML 保存在私有存储，验证通过后才由服务端签发短期读取地址；原件目录随展厅内链接工作。</p>
-      <div class="foot-side">PRIVATE PREVIEW · 2026.12.15—19<br>通过邮箱验证后按需查看</div>
+      <div class="foot-side">PRIVATE PREVIEW · 2026.12.15—19<br>通过邮箱验证码或密码验证后按需查看</div>
     </footer>
   </div>
 
@@ -255,10 +291,20 @@ const verifyBtn = $('verifyBtn');
 const verifyText = $('verifyText');
 const resendBtn = $('resendBtn');
 const countdownEl = $('countdown');
+const modeEmail = $('modeEmail');
+const modePassword = $('modePassword');
+const emailPane = $('emailPane');
+const passwordPane = $('passwordPane');
+const pwForm = $('pwForm');
+const pwInput = $('pw');
+const pwEye = $('pwEye');
+const pwBtn = $('pwBtn');
+const pwText = $('pwText');
 
 let otpState = null;
 let sending = false;
 let verifying = false;
+let pwBusy = false;
 let resendTimer = null;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -478,41 +524,161 @@ async function verifyCode(){
   setStatus('ok','身份验证通过（服务端已核销一次性验证码），正在打开展厅…');
 
   try{
-    const contentUrl = data.content_url;
-    if(!contentUrl) throw new Error('服务端未返回展厅内容地址');
-    let html = null;
-    let lastErr = '';
-    for(let attempt = 0; attempt < 2 && html === null; attempt++){
-      const ctrl2 = new AbortController();
-      const t2 = setTimeout(()=> ctrl2.abort(), 25000);
-      try{
-        const cres = await fetch(contentUrl, {cache:'no-store', signal: ctrl2.signal});
-        if(cres.ok){ html = await cres.text(); }
-        else { lastErr = 'HTTP ' + cres.status; }
-      }catch(e){
-        lastErr = (e && e.name === 'AbortError') ? '读取超时' : String(e && e.message ? e.message : e);
-      } finally { clearTimeout(t2); }
-      if(html === null && attempt === 0) await new Promise(r=> setTimeout(r, 800));
-    }
-    if(html === null) throw new Error('展厅内容读取失败（' + (lastErr || '网络错误') + '）；请刷新页面后重新验证');
-    const baseHref = new URL('./', location.href).href;
-    const withBase = html.replace(/<head>/i, `<head><base href="${baseHref}">`);
-    const blobUrl = URL.createObjectURL(new Blob([withBase], {type:'text/html;charset=utf-8'}));
-    const viewer = $('viewer');
-    const frame = $('showcaseFrame');
-    frame.src = blobUrl;
-    viewer.hidden = false;
-    document.body.classList.add('is-viewing');
-    $('transition').hidden = true;
-    // keep gate state gone; refresh returns to login.
+    await openShowcase(data.content_url);
   }catch(e){
     verifying = false;
     verifyBtn.disabled = false;
     verifyText.textContent = '验证并进入展厅';
     $('transition').hidden = true;
-    setStatus('err','展厅加载失败：' + (e && e.message ? e.message : String(e)));
+    setStatus('err','展厅加载失败：' + (e && e.message ? e.message : String(e)) + '；请刷新页面后重试。');
   }
 }
+
+async function openShowcase(contentUrl){
+  if(!contentUrl) throw new Error('服务端未返回展厅内容地址');
+  let html = null;
+  let lastErr = '';
+  for(let attempt = 0; attempt < 2 && html === null; attempt++){
+    const ctrl2 = new AbortController();
+    const t2 = setTimeout(()=> ctrl2.abort(), 25000);
+    try{
+      const cres = await fetch(contentUrl, {cache:'no-store', signal: ctrl2.signal});
+      if(cres.ok){ html = await cres.text(); }
+      else { lastErr = 'HTTP ' + cres.status; }
+    }catch(e){
+      lastErr = (e && e.name === 'AbortError') ? '读取超时' : String(e && e.message ? e.message : e);
+    } finally { clearTimeout(t2); }
+    if(html === null && attempt === 0) await new Promise(r=> setTimeout(r, 800));
+  }
+  if(html === null) throw new Error('展厅内容读取失败（' + (lastErr || '网络错误') + '）');
+  const baseHref = new URL('./', location.href).href;
+  const withBase = html.replace(/<head>/i, `<head><base href="${baseHref}">`);
+  const blobUrl = URL.createObjectURL(new Blob([withBase], {type:'text/html;charset=utf-8'}));
+  const viewer = $('viewer');
+  const frame = $('showcaseFrame');
+  frame.src = blobUrl;
+  viewer.hidden = false;
+  document.body.classList.add('is-viewing');
+  $('transition').hidden = true;
+  // Keep gate state gone; refresh returns to login.
+}
+
+function setMode(next){
+  if(next !== 'email' && next !== 'password') return;
+  if(verifying || pwBusy || sending) return;
+  const isEmail = next === 'email';
+  modeEmail.classList.toggle('on', isEmail);
+  modePassword.classList.toggle('on', !isEmail);
+  modeEmail.setAttribute('aria-selected', String(isEmail));
+  modePassword.setAttribute('aria-selected', String(!isEmail));
+  emailPane.hidden = !isEmail;
+  passwordPane.hidden = isEmail;
+  setStatus('', '');
+  if(isEmail){ emailInput.focus(); } else { pwInput.focus(); }
+}
+
+pwEye.addEventListener('click', ()=>{
+  const reveal = pwInput.type === 'password';
+  pwInput.type = reveal ? 'text' : 'password';
+  pwEye.textContent = reveal ? '隐藏' : '显示';
+  pwEye.setAttribute('aria-label', reveal ? '隐藏密码' : '显示密码');
+  pwEye.setAttribute('aria-pressed', String(reveal));
+  pwInput.focus();
+});
+
+async function loginWithPassword(){
+  if(pwBusy || verifying) return;
+  const value = pwInput.value;
+  if(!value){
+    setStatus('err','请输入展厅密码。');
+    pwInput.focus();
+    return;
+  }
+
+  pwBusy = true;
+  pwBtn.disabled = true;
+  pwText.textContent = '正在验证密码…';
+  setStatus('info','正在由服务端比对展厅密码…');
+
+  let data = null;
+  let netErr = '';
+  try{
+    const ctrl = new AbortController();
+    const t = setTimeout(()=> ctrl.abort(), 15000);
+    const res = await fetch(AUTH_ENDPOINT, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({action: 'password', password: value}),
+      signal: ctrl.signal
+    });
+    clearTimeout(t);
+    const text = await res.text();
+    try{ data = JSON.parse(text); }catch(e){}
+    if(!data) netErr = 'HTTP ' + res.status;
+  }catch(e){
+    netErr = (e && e.name === 'AbortError') ? 'TIMEOUT' : String(e && e.message ? e.message : e);
+  }
+
+  pwBusy = false;
+  pwBtn.disabled = false;
+  pwText.textContent = '用密码进入展厅';
+
+  if(!data){
+    setStatus('err','验证服务暂时不可用（' + netErr + '），请稍后重试。');
+    return;
+  }
+
+  if(data.ok !== true){
+    const err = data.error || 'INVALID_PASSWORD';
+    if(err === 'TOO_MANY_ATTEMPTS'){
+      const wait = Math.max(1, Math.ceil((Number(data.retry_after_seconds) || 600) / 60));
+      setStatus('err', `密码连续输错次数过多，已暂时限制尝试；请约 ${wait} 分钟后重试，或改用邮箱验证码。`);
+    } else if(err === 'INVALID_PASSWORD'){
+      setStatus('err','密码不正确，请检查后重试；连续多次输错会触发短暂限速。');
+      pwInput.focus();
+      pwInput.select();
+    } else if(err === 'PASSWORD_LOGIN_UNAVAILABLE'){
+      setStatus('err','密码登录暂时不可用，请改用邮箱验证码进入。');
+    } else if(err === 'CONTENT_SIGN_FAILED' || err === 'INTERNAL_ERROR'){
+      setStatus('err','服务端暂时无法打开展厅，请稍后重试或改用邮箱验证码。');
+    } else {
+      setStatus('err','密码验证失败：' + err + '，请稍后重试。');
+    }
+    return;
+  }
+
+  // Success: wipe the typed password and any reveal state from the page.
+  pwInput.value = '';
+  pwInput.type = 'password';
+  pwEye.textContent = '显示';
+  pwEye.setAttribute('aria-label','显示密码');
+  pwEye.setAttribute('aria-pressed','false');
+  pwBtn.disabled = true;
+  pwText.textContent = '密码通过 · 正在打开…';
+  $('transition').hidden = false;
+  setStatus('ok','密码验证通过，正在打开展厅…');
+
+  try{
+    await openShowcase(data.content_url);
+  }catch(e){
+    pwBusy = false;
+    pwBtn.disabled = false;
+    pwText.textContent = '用密码进入展厅';
+    $('transition').hidden = true;
+    setStatus('err','展厅加载失败：' + (e && e.message ? e.message : String(e)) + '；请刷新页面后重试。');
+  }
+}
+
+modeEmail.addEventListener('click', ()=> setMode('email'));
+modePassword.addEventListener('click', ()=> setMode('password'));
+
+pwForm.addEventListener('submit', (e)=>{
+  e.preventDefault();
+  loginWithPassword();
+});
+pwInput.addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter'){ e.preventDefault(); pwForm.requestSubmit(); }
+});
 
 $('sendForm').addEventListener('submit', (e)=>{
   e.preventDefault();
