@@ -1,0 +1,165 @@
+{
+  "id": "1f5bffa3-2f9e-4fdd-b11c-5d1847ba7c1c",
+  "title": "ARACHNID — Studio Exploration Mech",
+  "revision": 12,
+  "settings": {
+    "engine": "CYCLES",
+    "samples": 96,
+    "resolutionScale": 150,
+    "fps": 24,
+    "frameStart": 1,
+    "frameEnd": 241,
+    "lensMm": 70,
+    "exposure": -0.25,
+    "clayMode": false
+  },
+  "checkpoints": [
+    {
+      "id": "b2d43b6e-2fc5-4ece-8a34-9f945efe893b",
+      "note": "Final material pass (brushed titanium rods brightened, amber eye gradient tuned) + studio lighting/camera — QC-3D 100/A"
+    },
+    {
+      "id": "3df2ba9e-a228-4889-8424-6d80e024ab82",
+      "note": "Lookdev + material passes complete: dark mechanics, orange armor, graphite stripe, brushed metal, optics, emissives, AgX"
+    },
+    {
+      "id": "57027044-710a-4e26-9628-04f8161c919c",
+      "note": "Geometry + IK rig + camera choreography — QC-3D 100/A baseline before lookdev"
+    },
+    {
+      "id": "4745b17a-d804-4fda-8827-79cb19c03a01",
+      "note": "Auto snapshot (R4)"
+    },
+    {
+      "id": "0d94a624-9823-4d48-ab88-c3d68bb73119",
+      "note": "Auto snapshot (R3)"
+    },
+    {
+      "id": "7960645c-570c-4cfd-a882-941e7b5e8e04",
+      "note": "Auto snapshot (R2)"
+    }
+  ],
+  "artifacts": [
+    {
+      "kind": "contact_sheet",
+      "revision": 11,
+      "file": "contact_sheet.png",
+      "size": 1200376
+    },
+    {
+      "kind": "contact_sheet",
+      "revision": 10,
+      "file": "contact_sheet.png",
+      "size": 1200371
+    },
+    {
+      "kind": "contact_sheet",
+      "revision": 7,
+      "file": "contact_sheet.png",
+      "size": 423472
+    }
+  ],
+  "lastQC": {
+    "score": 100,
+    "grade": "A",
+    "issues": []
+  },
+  "workflowEvents": [
+    {
+      "seq": 1,
+      "kind": "project_init",
+      "status": "ok",
+      "summary": "blank-stage · CYCLES 64spp"
+    },
+    {
+      "seq": 2,
+      "kind": "script_update",
+      "status": "ok",
+      "summary": "custom · 51173 chars → v2"
+    },
+    {
+      "seq": 3,
+      "kind": "script_update",
+      "status": "ok",
+      "summary": "custom · 52473 chars → v3"
+    },
+    {
+      "seq": 4,
+      "kind": "script_update",
+      "status": "ok",
+      "summary": "custom · 115352 chars → v4"
+    },
+    {
+      "seq": 5,
+      "kind": "script_update",
+      "status": "ok",
+      "summary": "custom · 115525 chars → v5"
+    },
+    {
+      "seq": 6,
+      "kind": "checkpoint_save",
+      "status": "ok",
+      "summary": "快照「Geometry + IK rig + camera choreography — QC-3D 100/A baseline before lookdev」"
+    },
+    {
+      "seq": 7,
+      "kind": "lookdev_update",
+      "status": "ok",
+      "summary": "v7 · clayMode"
+    },
+    {
+      "seq": 8,
+      "kind": "contact_sheet",
+      "status": "ok",
+      "summary": "QC-3D 100/A"
+    },
+    {
+      "seq": 9,
+      "kind": "script_update",
+      "status": "ok",
+      "summary": "custom · 115527 chars → v8"
+    },
+    {
+      "seq": 10,
+      "kind": "lookdev_update",
+      "status": "ok",
+      "summary": "v9 · samples, resolutionScale, lensMm, exposure, clayMode"
+    },
+    {
+      "seq": 11,
+      "kind": "checkpoint_save",
+      "status": "ok",
+      "summary": "快照「Lookdev + material passes complete: dark mechanics, orange armor, graphite stripe, brushed metal, optics, emissives, AgX」"
+    },
+    {
+      "seq": 12,
+      "kind": "contact_sheet",
+      "status": "ok",
+      "summary": "QC-3D 100/A"
+    },
+    {
+      "seq": 13,
+      "kind": "preview_still",
+      "status": "skipped",
+      "summary": "cancelled"
+    },
+    {
+      "seq": 14,
+      "kind": "script_update",
+      "status": "ok",
+      "summary": "custom · 115527 chars → v11"
+    },
+    {
+      "seq": 15,
+      "kind": "contact_sheet",
+      "status": "ok",
+      "summary": "QC-3D 100/A"
+    },
+    {
+      "seq": 16,
+      "kind": "checkpoint_save",
+      "status": "ok",
+      "summary": "快照「Final material pass (brushed titanium rods brightened, amber eye gradient tuned) + studio lighting/camera — QC-3D 100/A」"
+    }
+  ]
+}

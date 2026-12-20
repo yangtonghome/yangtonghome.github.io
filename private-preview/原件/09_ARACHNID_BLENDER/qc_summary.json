@@ -1,0 +1,292 @@
+{
+  "frame_base": 0,
+  "frame_end": 240,
+  "fps": 24,
+  "duration_s": 10.0,
+  "ik_target_error_max_m": 2e-06,
+  "ik_target_error_frame": 226,
+  "foot_orientation_error_max_rad": 0.0,
+  "min_planted_feet_count": 2,
+  "zero_contact_frames": [],
+  "planted_target_slide_max_m": 0.0,
+  "rest_pose_rig_world_bounds_m": {
+    "x_min": -0.951,
+    "x_max": 1.193,
+    "y_min": -1.307,
+    "y_max": 1.307,
+    "z_min": -0.0,
+    "z_max": 1.241
+  },
+  "hero_framing_frame": {
+    "frame": 0,
+    "t": 0.0,
+    "ndc_x_min": 0.141,
+    "ndc_x_max": 0.849,
+    "ndc_y_min": 0.131,
+    "ndc_y_max": 0.878,
+    "visible_point_fraction": 1.0,
+    "any_rig_geometry_in_frame": true,
+    "min_z": -0.0,
+    "min_z_object": "GEO_Leg_FL_FootRubberPad",
+    "points": 86326
+  },
+  "animation_visibility_samples": [
+    {
+      "frame": 0,
+      "t": 0.0,
+      "ndc_x_min": 0.141,
+      "ndc_x_max": 0.849,
+      "ndc_y_min": 0.131,
+      "ndc_y_max": 0.878,
+      "visible_point_fraction": 1.0,
+      "any_rig_geometry_in_frame": true,
+      "min_z": -0.0,
+      "min_z_object": "GEO_Leg_FL_FootRubberPad",
+      "points": 86326
+    },
+    {
+      "frame": 12,
+      "t": 0.5,
+      "ndc_x_min": 0.141,
+      "ndc_x_max": 0.849,
+      "ndc_y_min": 0.131,
+      "ndc_y_max": 0.878,
+      "visible_point_fraction": 1.0,
+      "any_rig_geometry_in_frame": true,
+      "min_z": -0.0,
+      "min_z_object": "GEO_Leg_FL_FootRubberPad",
+      "points": 86326
+    },
+    {
+      "frame": 24,
+      "t": 1.0,
+      "ndc_x_min": 0.141,
+      "ndc_x_max": 0.849,
+      "ndc_y_min": 0.131,
+      "ndc_y_max": 0.878,
+      "visible_point_fraction": 1.0,
+      "any_rig_geometry_in_frame": true,
+      "min_z": -0.0,
+      "min_z_object": "GEO_Leg_FL_FootRubberPad",
+      "points": 86326
+    },
+    {
+      "frame": 36,
+      "t": 1.5,
+      "ndc_x_min": 0.137,
+      "ndc_x_max": 0.842,
+      "ndc_y_min": 0.139,
+      "ndc_y_max": 0.88,
+      "visible_point_fraction": 1.0,
+      "any_rig_geometry_in_frame": true,
+      "min_z": -0.0,
+      "min_z_object": "GEO_Leg_FR_FootRubberPad",
+      "points": 86326
+    },
+    {
+      "frame": 48,
+      "t": 2.0,
+      "ndc_x_min": 0.128,
+      "ndc_x_max": 0.804,
+      "ndc_y_min": 0.185,
+      "ndc_y_max": 0.907,
+      "visible_point_fraction": 1.0,
+      "any_rig_geometry_in_frame": true,
+      "min_z": -0.0,
+      "min_z_object": "GEO_Leg_RR_FootRubberPad",
+      "points": 86326
+    },
+    {
+      "frame": 53,
+      "t": 2.208,
+      "ndc_x_min": 0.125,
+      "ndc_x_max": 0.782,
+      "ndc_y_min": 0.205,
+      "ndc_y_max": 0.919,
+      "visible_point_fraction": 1.0,
+      "any_rig_geometry_in_frame": true,
+      "min_z": -0.0,
+      "min_z_object": "GEO_Leg_FL_FootRubberPad",
+      "points": 86326
+    },
+    {
+      "frame": 60,
+      "t": 2.5,
+      "ndc_x_min": 0.117,
+      "ndc_x_max": 0.77,
+      "ndc_y_min": 0.17,
+      "ndc_y_max": 0.925,
+      "visible_point_fraction": 1.0,
+      "any_rig_geometry_in_frame": true,
+      "min_z": -0.0,
+      "min_z_object": "GEO_Leg_RL_FootRubberPad",
+      "points": 86326
+    },
+    {
+      "frame": 96,
+      "t": 4.0,
+      "ndc_x_min": 0.119,
+      "ndc_x_max": 0.77,
+      "ndc_y_min": 0.224,
+      "ndc_y_max": 0.958,
+      "visible_point_fraction": 1.0,
+      "any_rig_geometry_in_frame": true,
+      "min_z": 0.0,
+      "min_z_object": "GEO_Leg_FL_FootRubberPad",
+      "points": 86326
+    },
+    {
+      "frame": 144,
+      "t": 6.0,
+      "ndc_x_min": 0.205,
+      "ndc_x_max": 0.932,
+      "ndc_y_min": 0.031,
+      "ndc_y_max": 0.861,
+      "visible_point_fraction": 1.0,
+      "any_rig_geometry_in_frame": true,
+      "min_z": -0.0,
+      "min_z_object": "GEO_Leg_FR_FootRubberPad",
+      "points": 86326
+    },
+    {
+      "frame": 168,
+      "t": 7.0,
+      "ndc_x_min": 0.326,
+      "ndc_x_max": 1.153,
+      "ndc_y_min": -0.238,
+      "ndc_y_max": 0.814,
+      "visible_point_fraction": 0.68,
+      "any_rig_geometry_in_frame": true,
+      "min_z": -0.0,
+      "min_z_object": "GEO_Leg_FR_FootRubberPad",
+      "points": 86326
+    },
+    {
+      "frame": 180,
+      "t": 7.5,
+      "ndc_x_min": 0.399,
+      "ndc_x_max": 1.331,
+      "ndc_y_min": -0.428,
+      "ndc_y_max": 0.752,
+      "visible_point_fraction": 0.392,
+      "any_rig_geometry_in_frame": true,
+      "min_z": -0.0,
+      "min_z_object": "GEO_Leg_FR_FootRubberPad",
+      "points": 86326
+    },
+    {
+      "frame": 192,
+      "t": 8.0,
+      "ndc_x_min": 0.489,
+      "ndc_x_max": 1.552,
+      "ndc_y_min": -0.672,
+      "ndc_y_max": 0.645,
+      "visible_point_fraction": 0.243,
+      "any_rig_geometry_in_frame": true,
+      "min_z": -0.0,
+      "min_z_object": "GEO_Leg_FR_FootRubberPad",
+      "points": 86326
+    },
+    {
+      "frame": 204,
+      "t": 8.5,
+      "ndc_x_min": 0.601,
+      "ndc_x_max": 1.822,
+      "ndc_y_min": -0.98,
+      "ndc_y_max": 0.562,
+      "visible_point_fraction": 0.087,
+      "any_rig_geometry_in_frame": true,
+      "min_z": -0.0,
+      "min_z_object": "GEO_Leg_FR_FootRubberPad",
+      "points": 86326
+    },
+    {
+      "frame": 216,
+      "t": 9.0,
+      "ndc_x_min": 0.738,
+      "ndc_x_max": 2.162,
+      "ndc_y_min": -1.245,
+      "ndc_y_max": 0.521,
+      "visible_point_fraction": 0.022,
+      "any_rig_geometry_in_frame": true,
+      "min_z": 0.0,
+      "min_z_object": "GEO_Leg_FL_FootRubberPad",
+      "points": 86326
+    },
+    {
+      "frame": 228,
+      "t": 9.5,
+      "ndc_x_min": 0.905,
+      "ndc_x_max": 2.601,
+      "ndc_y_min": -1.679,
+      "ndc_y_max": 0.488,
+      "visible_point_fraction": 0.0,
+      "any_rig_geometry_in_frame": false,
+      "min_z": 0.0,
+      "min_z_object": "GEO_Leg_FL_FootRubberPad",
+      "points": 86326
+    },
+    {
+      "frame": 240,
+      "t": 10.0,
+      "ndc_x_min": 1.118,
+      "ndc_x_max": 3.184,
+      "ndc_y_min": -2.353,
+      "ndc_y_max": 0.4,
+      "visible_point_fraction": 0.0,
+      "any_rig_geometry_in_frame": false,
+      "min_z": 0.0,
+      "min_z_object": "GEO_Leg_FL_FootRubberPad",
+      "points": 86326
+    }
+  ],
+  "polygon_count": 84413,
+  "triangle_count": 170404,
+  "collections": {
+    "ARACHNID_Body": {
+      "objects": 33,
+      "polygons": 6363,
+      "triangles": 12304
+    },
+    "ARACHNID_Chassis": {
+      "objects": 99,
+      "polygons": 22256,
+      "triangles": 44800
+    },
+    "ARACHNID_Optics": {
+      "objects": 87,
+      "polygons": 10452,
+      "triangles": 21288
+    },
+    "ARACHNID_Sensor": {
+      "objects": 16,
+      "polygons": 4114,
+      "triangles": 7980
+    },
+    "ARACHNID_Walk_Legs": {
+      "objects": 176,
+      "polygons": 29536,
+      "triangles": 60048
+    },
+    "ARACHNID_Manipulators": {
+      "objects": 94,
+      "polygons": 11692,
+      "triangles": 23984
+    }
+  },
+  "bones": 40,
+  "rigged_mesh_objects": 505,
+  "static_meshes": 1,
+  "blend_path": "/Users/yang/Downloads/blender\u6d4b\u8bd5/spider_run/arachnid.blend",
+  "scene_stats": {
+    "objects": 528,
+    "meshes": 506,
+    "collections": 10,
+    "materials": 18,
+    "lights": 6,
+    "cameras": 1,
+    "armatures": 1,
+    "actions": 12
+  },
+  "elapsed_build_s": 3.01
+}
