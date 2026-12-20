@@ -1,0 +1,46 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>EMBER SIGNAL playback quality watch</title></head>
+<body style="margin:0;background:#000;color:#ddd;font:14px system-ui">
+<video id="v" src="../擎天柱-余烬信号.mp4" autoplay muted playsinline preload="auto" style="width:1280px;height:536px;background:#000"></video>
+<pre id="out" style="padding:8px;font:12px monospace"></pre>
+<script>
+const video = document.getElementById('v');
+const out = document.getElementById('out');
+const state = { t0: performance.now(), events: [], samples: [], rvfcCount: 0, firstPresentedWall: null, lastPresentedWall: null, lastRvfcMeta: null, done: false, ended: false, error: null, playError: null, startedAt: null };
+window.__playback = state;
+let rvfcActive = true;
+function frameCallback(now, meta) {
+  state.rvfcCount += 1;
+  if (state.firstPresentedWall === null) state.firstPresentedWall = now;
+  state.lastPresentedWall = now;
+  state.lastRvfcMeta = { presentedFrames: meta.presentedFrames, mediaTime: meta.mediaTime, presentedAt: meta.presentedAt };
+  if (!rvfcActive) return;
+  video.requestVideoFrameCallback(frameCallback);
+}
+if (typeof video.requestVideoFrameCallback === 'function') video.requestVideoFrameCallback(frameCallback);
+for (const ev of ['loadedmetadata','loadeddata','canplay','canplaythrough','playing','pause','waiting','stalled','ended','error','seeking','seeked','suspend']) {
+  video.addEventListener(ev, () => {
+    if (ev === 'playing' && state.startedAt === null) state.startedAt = performance.now();
+    if (ev === 'ended') { state.ended = true; state.endWall = performance.now(); setTimeout(finalize, 30); }
+    if (ev === 'error') state.error = video.error ? { code: video.error.code, message: video.error.message } : 'unknown media error';
+    state.events.push({ type: ev, wallMs: Math.round(performance.now()-state.t0), mediaMs: Math.round(video.currentTime*1000), readyState: video.readyState });
+  });
+}
+function finalize() {
+  const q = video.getVideoPlaybackQuality();
+  const duration = Number.isFinite(video.duration) ? video.duration : null;
+  state.media = { currentTime: +video.currentTime.toFixed(3), duration: duration === null ? null : +duration.toFixed(3), videoWidth: video.videoWidth, videoHeight: video.videoHeight, ended: video.ended, paused: video.paused, readyState: video.readyState, networkState: video.networkState, mediaTimeMs: state.lastRvfcMeta ? state.lastRvfcMeta.mediaTime : null };
+  state.playbackQuality = { totalVideoFrames: q.totalVideoFrames, droppedVideoFrames: q.droppedVideoFrames, corruptedVideoFrames: q.corruptedVideoFrames, creationTime: q.creationTime, totalInterrupted: (typeof q.totalInterrupted === 'number' ? q.totalInterrupted : null) };
+  state.wallElapsedMs = state.startedAt !== null ? Math.round(state.endWall - state.startedAt) : null;
+  state.done = true; rvfcActive = false;
+  out.textContent = JSON.stringify(state, null, 2);
+}
+const iv = setInterval(() => {
+  if (state.done || state.ended) return;
+  const q = video.getVideoPlaybackQuality ? video.getVideoPlaybackQuality() : null;
+  state.samples.push({ t: Math.round(performance.now()-state.t0), mediaTime: +video.currentTime.toFixed(3), readyState: video.readyState, paused: video.paused, rvfcCount: state.rvfcCount, q: q ? { totalVideoFrames: q.totalVideoFrames, droppedVideoFrames: q.droppedVideoFrames, corruptedVideoFrames: q.corruptedVideoFrames } : null });
+}, 1000);
+setTimeout(() => { if (!state.done) { state.stuck = true; state.done = true; rvfcActive = false; finalize(); out.textContent = JSON.stringify(state, null, 2); } }, 60000);
+try { const p = video.play(); if (p && p.catch) p.catch(e => { state.playError = String(e); }); } catch (e) { state.playError = String(e); }
+</script>
+</body></html>
