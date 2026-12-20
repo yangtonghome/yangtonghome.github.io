@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>倒着下的雨 / RAIN FALLING BACKWARDS</title>
+<style>
+:root{
+  --ink:#06090d; --cream:#f5e8d2; --gold:#e8bf85; --accent:#8fe0d0; --mint:#8fe0d0;
+  --line:rgba(245,232,210,.13); --line2:rgba(245,232,210,.24);
+  --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",Georgia,serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --mono:"SFMono-Regular","JetBrains Mono","Menlo","Consolas","Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#06090d;color:var(--cream);font-family:var(--sans);line-height:1.5}
+body{background:
+  radial-gradient(850px 480px at 88% -8%, rgba(232,191,133,.15), transparent 65%),
+  radial-gradient(650px 400px at 3% 110%, rgba(143,224,208,.08), transparent 60%),
+  linear-gradient(180deg,#06080b 0%,#0a1016 100%);}
+.v{height:100vh;display:flex;flex-direction:column;padding:clamp(9px,1.6vw,18px) clamp(11px,2.2vw,22px);gap:6px;position:relative;z-index:1}
+.vhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:6px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.vbrand{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0;flex:1 1 auto}
+.vn{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--accent);border:1px solid rgba(232,191,133,.35);border-radius:5px;padding:2px 6px;white-space:nowrap}
+.vt{font-family:var(--serif);font-size:clamp(15px,2.1vw,23px);font-weight:500;line-height:1.15;color:#f6ecd8;text-wrap:balance}
+.vsub{font-size:10px;line-height:1.5;color:#a8a196;max-width:620px}
+.vcredit{margin-left:auto;font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;color:#918a7c;white-space:nowrap}
+.rail{display:flex;gap:6px;overflow-x:auto;flex-wrap:nowrap;padding:2px 0 4px;flex:0 0 auto;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.vtab{appearance:none;border:1px solid var(--line2);background:rgba(255,243,220,.04);color:#cfc8ba;padding:5px 8px;border-radius:7px;font-family:var(--mono);font-size:9.5px;letter-spacing:.03em;cursor:pointer;white-space:nowrap;transition:.15s;flex:0 0 auto}
+.vtab:hover{color:#fff;border-color:var(--gold)}
+.vtab.on{background:var(--accent);border-color:var(--accent);color:#0b1015;font-weight:600}
+.slide{position:relative;min-height:0;flex:1 1 0;border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:#05080c;box-shadow:inset 0 0 70px rgba(0,0,0,.35)}
+.slide video.fill{width:100%;height:100%;object-fit:contain;background:#05080c;display:block}
+.slide .imagefill{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#05080c;padding:2px}
+.slide .imagefill img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block;border-radius:4px}
+.grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:5px;padding:5px;overflow-y:auto;align-content:start}
+.grid figure{margin:0;position:relative;border-radius:8px;overflow:hidden;background:#080c11;border:1px solid var(--line)}
+.grid img{display:block;width:100%;height:auto;object-fit:contain;background:#070b10}
+.grid .gcap{position:absolute;left:5px;right:5px;bottom:4px;font-family:var(--mono);font-size:7.5px;letter-spacing:.02em;color:#f1e7d4;background:rgba(5,8,11,.78);border-radius:4px;padding:2px 4px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.facts{position:absolute;inset:0;padding:10px 14px;overflow-y:auto;background:linear-gradient(160deg,rgba(16,23,31,.94),rgba(7,10,14,.9));display:flex;flex-direction:column;gap:7px}
+.fact{display:flex;gap:8px;align-items:flex-start;font-size:11px;line-height:1.65;color:#d9d2c5}
+.fact .fdot{flex:0 0 auto;font-family:var(--mono);font-size:9px;color:var(--mint);padding-top:1px}
+.fact b{color:var(--gold);font-weight:600}
+.vfoot{display:flex;justify-content:space-between;gap:10px;align-items:center;padding-top:4px;border-top:1px solid var(--line);flex:0 0 auto;font-size:10px;line-height:1.5;color:#9e978a}
+.cap{min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.keys{font-family:var(--mono);font-size:8.5px;letter-spacing:.04em;color:#7e786d;white-space:nowrap}
+.playov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(180deg,rgba(5,8,11,.50),rgba(5,8,11,.78));z-index:3;transition:.2s}
+.playov.hide{display:none}
+.playov button{appearance:none;border:1px solid rgba(232,191,133,.7);border-radius:99px;background:rgba(15,21,28,.9);color:#f6ecd8;font-family:var(--sans);font-size:13px;font-weight:600;padding:10px 18px;cursor:pointer;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.playov button:hover{background:#e8bf85;color:#0b1015}
+.playov small{font-family:var(--mono);font-size:8.5px;letter-spacing:.06em;color:#a49d8f}
+@media (max-width:560px){
+  .vhead{gap:6px;padding-bottom:4px}
+  .vsub{display:none}
+  .vcredit{display:none}
+  .vt{font-size:16px}
+  .v{padding:8px 10px;gap:4px}
+  .slide{border-radius:9px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:3px}
+  .grid .gcap{font-size:6.5px;padding:1px 3px}
+  .facts{padding:7px 9px;gap:4px}
+  .fact{font-size:9px;line-height:1.5}
+  .vfoot{font-size:8.5px}
+  .keys{display:none}
+  .playov button{font-size:10px;padding:7px 12px}
+  .playov small{font-size:6.5px}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="v">
+  <header class="vhead">
+    <div class="vbrand"><span class="vn">P1 · 13</span><strong class="vt">倒着下的雨 / RAIN FALLING BACKWARDS</strong><span class="vsub">黎明前湿石巷的8秒无缝循环：雨大多向下，只有路灯照到的水珠与金色涟漪倒着发生</span></div>
+    <div class="vcredit">Blender 5.3.1 · EEVEE + Geometry Nodes</div>
+  </header>
+  <nav class="rail" id="rail" role="navigation" aria-label="视图切换"></nav>
+  <section class="slide" id="slide" aria-live="polite"></section>
+  <footer class="vfoot"><span class="cap" id="cap"></span><span class="keys">← → / 1–6 · 点上方标签切换视图</span></footer>
+</div>
+<script>
+const DATA = [{"label": "01 主视觉", "kind": "image", "src": "viewer/hero_0190.jpg", "alt": "黎明前湿石巷：暖琥珀路灯、冷灰拱门、积水与下落的雨线", "caption": "8.0s / 24fps / 192 帧 / 1920×1080 · 固定低机位 24mm · 暖路灯 + 冷灰石巷"}, {"label": "02 成片 8s", "kind": "video", "src": "final/rain_loop_8s_1920x1080_24fps.mp4", "poster": "viewer/hero_0190.jpg", "audio": false, "caption": "8.000s · 1920×1080 · 24fps · 192 帧 · EEVEE 32spp · 无重复帧 193 · 静音循环"}, {"label": "03 两遍接缝预览", "kind": "video", "src": "preview/rain_loop_preview_2loops_960x540_24fps.mp4", "poster": "viewer/hero_0190.jpg", "audio": false, "caption": "16.0s · 960×540 · 384 帧 · 循环 A 1–192 + 循环 B 193–384 · 24spp 预览"}, {"label": "04 成片抽检", "kind": "image", "src": "viewer/contact_sheet.jpg", "alt": "成片抽检联系表：8 个采样帧覆盖 0–7s", "caption": "最终 192 帧成片抽检联系表：f001/025/049/073/097/121/145/169"}, {"label": "05 接缝证据", "kind": "grid", "cols": 2, "items": [{"src": "viewer/seam_start_compare.jpg", "caption": "解码预览 #001 vs #193：同一相位，不插重复帧"}, {"src": "viewer/seam_strip.jpg", "caption": "预览接缝六帧对照：1 / 192 / 193 / 194"}], "caption": "接缝 QA：同相位解码 PSNR 40.7 dB；未压缩帧1/193最大RGB差仅1/255"}, {"label": "06 数据牌", "kind": "facts", "caption": "雨 / 反向水珠 / 周期 / 实测", "items": ["成片：192 帧 / 24fps / 8.000s / 1920×1080 / 16:9 / H.264；帧序列只到 rain_0192.png，rain_0193.png 不存在；无重复帧入片。预览：384 帧 / 16.0s / 960×540 / 24fps，含循环 A+B 两遍。", "无缝实测：循环对象第1帧与第193帧求值顶点集合 SHA-256 逐一相等，组合摘要 b00001b2…89b0c5；未压缩探测帧1/193 RGB 最大差 1/255，24spp PSNR 98.6dB、正式32spp PSNR 91.85dB；192→193亮度差1.537 vs 相邻均值1.425（比1.08）；解码预览同相位 PSNR 40.7dB。", "画面：近层30条向下雨（10暖金20冷青蓝，周期16/24/32/48帧）；远层96条小而慢的冷蓝雨；仅12个暖灯水洼落点发生反向水珠（周期96/192帧、上升弹道 z=z0+lift·p·(1+(ballistic−1)(1−p)) ），并生成2–4条向内金环 R(p)=rmax(1−p)^1.15；另有8个普通雨落点向外冷环 + 积水三组Z波。", "机位与氛围：低机位0.34m、24mm定焦固定；不规则湿青石板+镜面积水+露出的石板岛，左前暖琥珀路灯、深巷尽头石拱与冷灰天幕；固定种子20260117，全程序化几何/材质、无外链贴图。", "实跑：预览385.7s；成片192帧548.5s（约2.86s/帧）+编码约5.5s；EEVEE32spp；成片 QA 结论 FINAL OK，预览/成片接缝报告均保存。", "边界：hero/抽检为预览质量抽帧，成片以 1920×1080 MP4 为准；无缝以状态指纹/像素/亮度统计验证，不是仅靠肉眼；画面是同时存在的向下雨、反演水珠、内向金环、向外冷环与水面波动，不是整段倒放；无音轨。"]}];
+const rail = document.getElementById('rail');
+const slide = document.getElementById('slide');
+const cap = document.getElementById('cap');
+function esc(s){ return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function link(root, rel){ return rel; }
+function render(i){
+  const a = DATA[i];
+  slide.innerHTML = '';
+  if(a.kind === 'image'){
+    slide.innerHTML = `<div class="imagefill"><img src="${esc(a.src)}" alt="${esc(a.alt||a.caption||'')}" decoding="async"></div>`;
+  } else if(a.kind === 'video'){
+    const poster = a.poster ? ` poster="${esc(a.poster)}"` : '';
+    if(a.audio){
+      slide.innerHTML = `<video class="fill" id="film" controls playsinline preload="metadata"${poster}><source src="${esc(a.src)}" type="video/mp4"></video><div class="playov" id="playov"><button type="button" id="playbtn">${esc(a.playLabel || '▶ 播放影片')}</button><small>${esc(a.playNote || '')}</small></div>`;
+      const v = document.getElementById('film'), ov = document.getElementById('playov'), pb = document.getElementById('playbtn');
+      if(v && pb){
+        pb.addEventListener('click', async()=>{ try{ await v.play(); ov.classList.add('hide'); }catch(e){ ov.classList.remove('hide'); } });
+        v.addEventListener('play', ()=> ov.classList.add('hide'));
+        v.addEventListener('ended', ()=> ov.classList.remove('hide'));
+        v.addEventListener('pause', ()=>{ if(v.currentTime === 0) ov.classList.remove('hide'); });
+        v.addEventListener('click', ()=>{ if(v.paused) v.play().catch(()=>{}); });
+      }
+    } else {
+      slide.innerHTML = `<video class="fill" id="film" controls playsinline muted autoplay loop${poster}><source src="${esc(a.src)}" type="video/mp4"></video>`;
+      const v = document.getElementById('film');
+      if(v){ try{ v.muted = true; v.play().catch(()=>{}); }catch(e){} }
+    }
+  } else if(a.kind === 'grid'){
+    slide.innerHTML = `<div class="grid" style="--cols:${a.cols||3}">${a.items.map(it=>`<figure><img src="${esc(it.src)}" alt="${esc(it.caption||'')}" loading="eager" decoding="async"><figcaption class="gcap">${esc(it.caption||'')}</figcaption></figure>`).join('')}</div>`;
+  } else if(a.kind === 'facts'){
+    slide.innerHTML = `<div class="facts">${a.items.map(t=>`<div class="fact"><span class="fdot">◇</span><p>${esc(t)}</p></div>`).join('')}</div>`;
+  }
+  cap.textContent = a.caption || '';
+  for(const b of rail.querySelectorAll('.vtab')) b.classList.toggle('on', Number(b.dataset.i) === i);
+}
+rail.innerHTML = DATA.map((a,i)=>`<button type="button" class="vtab" data-i="${i}">${esc(a.label)}</button>`).join('');
+rail.addEventListener('click', e=>{ const b=e.target.closest('.vtab'); if(b) render(Number(b.dataset.i)); });
+window.addEventListener('keydown', e=>{
+  if(e.key === 'ArrowRight'){ e.preventDefault(); const on = rail.querySelector('.vtab.on'); if(on) render((Number(on.dataset.i)+1)%DATA.length); }
+  if(e.key === 'ArrowLeft'){ e.preventDefault(); const on = rail.querySelector('.vtab.on'); if(on) render((Number(on.dataset.i)-1+DATA.length)%DATA.length); }
+  if(/^[1-9]$/.test(e.key)){ const i = Number(e.key)-1; if(i < DATA.length) render(i); }
+});
+render(0);
+</script>
+</body>
+</html>
