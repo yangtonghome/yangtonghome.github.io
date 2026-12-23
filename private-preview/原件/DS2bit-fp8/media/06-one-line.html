@@ -1,0 +1,2095 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4ddc5">
+  <title>一日一线 · 一个普通人的一天</title>
+  <meta name="description" content="一根线画出一整天。镜头跟着线头，一笔画出小满普通的一天。">
+  <style>:root {
+  --serif-cn: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
+  --serif-en: "Baskerville", "Palatino Linotype", "Hoefler Text", Georgia, serif;
+  --sans: "Avenir Next", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --pad-x: clamp(20px, 3.5vw, 56px);
+  --gold: #ffbe7b;
+  --ui-ink: #202632;
+  --ui-muted: rgba(32, 38, 50, .66);
+  --ui-line: rgba(32, 38, 50, .27);
+  --ui-chip: rgba(255, 250, 240, .28);
+  --ui-accent: #d2875e;
+  --ui-on-ink: #f6ead3;
+  --ui-shadow: rgba(255, 248, 238, .45);
+  --ui-scrim: rgba(247, 221, 195, .94);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: #171216; color: var(--ui-ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; overflow: hidden; }
+button { font: inherit; color: inherit; }
+button, .timeline { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 3px; border-radius: 6px; }
+
+.app { position: fixed; inset: 0; overflow: hidden; isolation: isolate; }
+#stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sr-only { position: absolute !important; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; padding: 0; }
+.noscript { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: #f6ead3; background: #17141d; font-family: var(--serif-cn); }
+
+/* ───────────────────────── top bar ───────────────────────── */
+.topbar {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 10;
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 18px;
+  padding: clamp(18px, 2.8vh, 34px) var(--pad-x);
+  pointer-events: none;
+  transition: opacity .5s ease;
+}
+.brand { display: flex; align-items: center; gap: 13px; color: var(--ui-ink); text-shadow: 0 0 10px var(--ui-shadow), 0 0 24px var(--ui-shadow); transition: color .25s ease; }
+.brand-sigil { width: 44px; height: 22px; display: block; color: var(--ui-accent); }
+.brand-sigil svg { width: 100%; height: 100%; overflow: visible; }
+.brand-sigil path { stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.brand-title { font-family: var(--serif-cn); font-weight: 600; font-size: 20px; letter-spacing: .17em; line-height: 1.08; }
+.brand-sub { margin-top: 4px; font-family: var(--serif-en); font-style: italic; font-size: 10px; letter-spacing: .22em; opacity: .58; }
+.top-actions { display: flex; align-items: center; gap: 10px; pointer-events: auto; }
+.tracker { display: inline-flex; align-items: center; gap: 9px; margin-right: 7px; color: var(--ui-muted); font-size: 10.5px; font-weight: 600; letter-spacing: .16em; white-space: nowrap; transition: color .35s ease; }
+.tracker-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ui-accent); box-shadow: 0 0 0 3px rgba(255, 190, 125, .18); animation: trackerPulse 2.8s ease-in-out infinite; }
+@keyframes trackerPulse { 0%, 100% { box-shadow: 0 0 0 3px rgba(255, 190, 125, .16); } 50% { box-shadow: 0 0 0 8px rgba(255, 190, 125, .04); } }
+.pill-btn {
+  appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 32px; padding: 0 13px; border: 1px solid var(--ui-line); border-radius: 999px;
+  background: var(--ui-chip); color: var(--ui-ink); font-size: 12px; font-weight: 500; letter-spacing: .08em;
+  cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  transition: background .25s ease, border-color .25s ease, color .25s ease, transform .2s ease;
+}
+.pill-btn svg { width: 16px; height: 16px; flex: none; }
+.pill-btn.icon-only { width: 32px; padding: 0; }
+.pill-btn:hover { border-color: var(--ui-accent); }
+.pill-btn:active { transform: translateY(1px); }
+.pill-btn.is-on { color: var(--ui-accent); border-color: var(--ui-accent); }
+
+/* ───────────────────────── opening card ───────────────────────── */
+.intro {
+  position: absolute; inset: 0; z-index: 20; display: grid; place-items: center;
+  padding: 96px 24px 150px; pointer-events: none; color: var(--ui-ink);
+  opacity: 1; transform: translateY(0);
+  transition: opacity .7s ease, transform .7s ease;
+}
+.intro.is-hidden { opacity: 0; visibility: hidden; transform: translateY(-9px); transition: opacity .7s ease, transform .7s ease, visibility 0s linear .7s; }
+.intro-inner { position: relative; max-width: 820px; text-align: center; text-shadow: 0 1px 26px var(--ui-shadow); }
+.intro-inner::before { content: ""; position: absolute; inset: -80px -70px; z-index: -1; background: radial-gradient(ellipse at center, rgba(255, 247, 233, .58) 0%, rgba(255, 247, 233, .18) 46%, transparent 72%); filter: blur(8px); }
+.intro-kicker { margin: 0 0 24px; font-family: var(--serif-en); font-style: italic; font-size: 12px; letter-spacing: .26em; text-transform: uppercase; color: var(--ui-accent); }
+.intro-title { margin: 0; font-family: var(--serif-cn); font-weight: 600; font-size: clamp(46px, 8.2vw, 112px); line-height: 1.08; letter-spacing: .07em; text-wrap: balance; }
+.intro-sub { max-width: 560px; margin: 25px auto 0; font-family: var(--serif-cn); font-size: clamp(14px, 1.55vw, 19px); line-height: 1.9; letter-spacing: .05em; color: var(--ui-muted); }
+.intro-credit { margin: 25px 0 0; font-family: var(--serif-cn); font-size: 12px; letter-spacing: .16em; color: var(--ui-muted); opacity: .7; }
+
+/* ───────────────────────── chapter copy ───────────────────────── */
+.chapter { position: absolute; left: var(--pad-x); bottom: clamp(100px, 13.5vh, 138px); width: clamp(240px, 18vw, 280px); z-index: 9; pointer-events: none; }
+.chapter-copy { position: relative; z-index: 1; padding-left: 18px; color: var(--ui-ink); text-shadow: 0 0 9px var(--ui-shadow), 0 0 26px var(--ui-shadow); opacity: 0; transform: translateY(9px); transition: opacity .4s ease, transform .4s ease, color .25s ease, text-shadow .25s ease; }
+.chapter-copy.is-shown { opacity: 1; transform: translateY(0); }
+.chapter { isolation: isolate; }
+.chapter.is-visible::before { opacity: 1; }
+.chapter::before { content: ""; opacity: 0; transition: opacity .5s ease; position: absolute; left: -80px; right: -100px; top: -70px; bottom: -40px; z-index: 0; border-radius: 50%; background: radial-gradient(ellipse at 50% 50%, var(--ui-scrim) 0%, var(--ui-scrim) 52%, transparent 95%); pointer-events: none; }
+.chapter.is-visible::after { opacity: 1; }
+.chapter::after { content: ""; opacity: 0; transition: opacity .4s ease; position: absolute; left: 0; top: 3px; bottom: 3px; width: 1px; background: linear-gradient(to bottom, var(--ui-line) 0%, var(--ui-line) 30%, transparent 100%); }
+.chapter-kicker { display: flex; align-items: center; gap: 7px; margin-bottom: 9px; font-size: 10px; font-weight: 600; letter-spacing: .16em; color: var(--ui-muted); }
+.chapter-kicker .sep { opacity: .45; }
+.chapter-en { margin-left: 8px; font-family: var(--serif-en); font-style: italic; font-size: 11px; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; color: var(--ui-accent); }
+.chapter-time { font-family: var(--serif-en); font-size: clamp(34px, 3.1vw, 48px); font-weight: 500; line-height: 1; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.chapter-title { margin: 9px 0 0; font-family: var(--serif-cn); font-weight: 600; font-size: clamp(22px, 1.95vw, 29px); line-height: 1.3; letter-spacing: .04em; }
+.chapter-caption { margin: 10px 0 0; font-family: var(--serif-cn); font-size: clamp(13px, .99vw, 14.4px); line-height: 1.9; letter-spacing: .03em; color: var(--ui-muted); }
+
+/* ───────────────────────── playback controls ───────────────────────── */
+.controls { position: absolute; right: var(--pad-x); bottom: clamp(100px, 13.5vh, 138px); z-index: 11; display: flex; align-items: center; gap: 10px; transition: opacity .5s ease; }
+.ctrl-btn {
+  appearance: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--ui-line);
+  background: var(--ui-chip); color: var(--ui-ink); display: grid; place-items: center; cursor: pointer;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  transition: background .25s ease, border-color .25s ease, color .25s ease, transform .2s ease;
+}
+.ctrl-btn svg { width: 19px; height: 19px; display: block; }
+.ctrl-btn:hover { border-color: var(--ui-accent); }
+.ctrl-btn:active { transform: translateY(1px); }
+.ctrl-btn.primary { width: 52px; height: 52px; border-color: transparent; background: var(--ui-ink); color: var(--ui-on-ink); }
+.ctrl-btn.primary:hover { background: var(--ui-accent); color: #1c1816; }
+
+/* ───────────────────────── day timeline ───────────────────────── */
+.timeline-wrap { position: absolute; left: 0; right: 0; bottom: 0; z-index: 12; padding: 0 var(--pad-x) max(16px, env(safe-area-inset-bottom)); pointer-events: none; transition: opacity .5s ease; }
+.timeline { position: relative; height: 68px; pointer-events: auto; cursor: pointer; touch-action: none; color: var(--ui-ink); }
+.timeline:focus { outline: none; }
+.timeline:focus-visible .rail { box-shadow: 0 0 0 2px var(--ui-accent); }
+.rail { position: absolute; left: 0; right: 0; top: 21px; height: 2px; border-radius: 2px; background: var(--ui-line); overflow: hidden; pointer-events: none; }
+.rail-fill { width: 0%; height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--ui-accent), var(--ui-ink)); transition: background .35s ease; }
+.thumb { position: absolute; top: 21px; left: 0%; width: 9px; height: 9px; margin-left: 0; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 4px rgba(255, 190, 125, .20), 0 0 14px rgba(255, 190, 125, .45); transform: translate(-50%, -50%); pointer-events: none; z-index: 2; }
+.ticks { position: absolute; inset: 0; pointer-events: none; }
+.tick { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 0 2px; border: 0; background: none; color: var(--ui-muted); cursor: pointer; font-family: var(--sans); font-size: 10px; font-weight: 500; line-height: 1; letter-spacing: .07em; pointer-events: auto; transition: color .25s ease; }
+.tick-dot { width: 6px; height: 6px; margin-top: 18px; border-radius: 50%; background: var(--ui-line); transition: background .25s ease, box-shadow .25s ease, transform .25s ease; }
+.tick-label { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tick:hover { color: var(--ui-ink); }
+.tick:hover .tick-dot { background: var(--ui-accent); transform: scale(1.3); }
+.tick.is-active { color: var(--ui-ink); font-weight: 600; }
+.tick.is-active .tick-dot { background: var(--ui-accent); box-shadow: 0 0 0 4px rgba(255, 190, 125, .16); }
+
+/* ───────────────────────── ending card ───────────────────────── */
+.end-overlay {
+  position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; text-align: center;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 47%, rgba(8, 13, 23, .86) 0%, rgba(8, 13, 23, .68) 32%, rgba(8, 13, 23, .32) 64%, rgba(8, 13, 23, 0) 100%);
+  transition: opacity 1.4s ease, visibility 0s linear 1.4s;
+}
+.app.is-ended .end-overlay { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 1.4s ease, visibility 0s linear 0s; }
+.end-inner { max-width: 720px; padding: 0 28px; color: #f6e7cf; }
+.end-kicker { margin: 0 0 24px; font-family: var(--serif-en); font-style: italic; font-size: 12px; letter-spacing: .26em; text-transform: uppercase; color: #ffd098; }
+.end-title { margin: 0; font-family: var(--serif-cn); font-weight: 600; font-size: clamp(48px, 7.2vw, 100px); line-height: 1.1; letter-spacing: .06em; text-shadow: 0 0 48px rgba(255, 214, 162, .28); }
+.end-title span { color: #ffce8d; }
+.end-copy { margin: 25px 0 0; font-family: var(--serif-cn); font-size: clamp(15px, 1.5vw, 20px); line-height: 2; letter-spacing: .06em; color: rgba(247, 233, 210, .82); }
+.end-replay { appearance: none; display: inline-flex; align-items: center; gap: 10px; margin-top: 34px; padding: 13px 25px; border-radius: 999px; border: 1px solid rgba(255, 214, 166, .42); background: rgba(255, 225, 183, .10); color: #ffe1b6; font-family: var(--sans); font-size: 13px; font-weight: 500; letter-spacing: .12em; cursor: pointer; backdrop-filter: blur(8px); transition: background .25s ease, color .25s ease, border-color .25s ease, transform .2s ease; }
+.end-replay:hover { background: #ffd49a; color: #1c1720; border-color: #ffd49a; transform: translateY(-1px); }
+.end-replay-icon { font-family: var(--serif-en); font-size: 17px; line-height: 1; }
+.end-foot { margin: 28px 0 0; font-size: 10px; letter-spacing: .2em; color: rgba(247, 233, 210, .48); text-transform: uppercase; }
+
+.app.is-ended .topbar, .app.is-ended .chapter, .app.is-ended .controls, .app.is-ended .timeline-wrap { opacity: 0; pointer-events: none; }
+.app.is-ended .brand, .app.is-ended .tracker { pointer-events: none; }
+
+/* ───────────────────────── responsive ───────────────────────── */
+@media (max-width: 1020px) {
+  .tracker { display: none; }
+  .chapter { width: clamp(220px, 22vw, 260px); }
+  .chapter-time { font-size: 38px; }
+  .chapter-title { font-size: 25px; }
+}
+@media (max-width: 760px) {
+  :root { --pad-x: 20px; }
+  .topbar { padding-top: max(18px, env(safe-area-inset-top)); gap: 10px; }
+  .brand { gap: 10px; }
+  .brand-sigil { width: 33px; height: 18px; }
+  .brand-title { font-size: 18px; letter-spacing: .14em; }
+  .brand-sub { font-size: 9px; letter-spacing: .18em; }
+  .top-actions { gap: 8px; }
+  .pill-btn { height: 34px; padding: 0; width: 34px; }
+  .pill-btn span { display: none; }
+  .pill-btn.icon-only { width: 34px; }
+  .intro { padding: 90px 20px 170px; }
+  .intro-kicker { font-size: 11px; letter-spacing: .2em; margin-bottom: 18px; }
+  .intro-title { font-size: clamp(40px, 11.5vw, 58px); letter-spacing: .05em; }
+  .intro-sub { max-width: 310px; font-size: 14px; line-height: 1.8; margin-top: 20px; }
+  .intro-credit { display: none; }
+  .chapter { left: 20px; width: calc(100% - 150px); max-width: 330px; bottom: clamp(122px, 17vh, 145px); }
+  .chapter-copy { padding-left: 14px; }
+  .chapter-kicker { font-size: 9px; letter-spacing: .12em; margin-bottom: 8px; }
+  .chapter-en { display: none; }
+  .chapter-time { font-size: 36px; }
+  .chapter-title { font-size: 23px; margin-top: 7px; letter-spacing: .03em; }
+  .chapter-caption { font-size: 13px; line-height: 1.8; margin-top: 9px; }
+  .controls { right: 20px; bottom: clamp(112px, 15.5vh, 135px); gap: 8px; }
+  .ctrl-btn { width: 42px; height: 42px; }
+  .ctrl-btn.primary { width: 48px; height: 48px; }
+  .timeline-wrap { padding: 0 16px max(12px, env(safe-area-inset-bottom)); }
+  .timeline { height: 60px; }
+  .rail { top: 20px; }
+  .thumb { top: 20px; }
+  .tick { font-size: 8.5px; letter-spacing: .02em; gap: 6px; padding: 0 1px; }
+  .tick-dot { margin-top: 17px; width: 5px; height: 5px; }
+  .end-inner { padding: 0 20px; }
+  .end-kicker { font-size: 10px; margin-bottom: 20px; }
+  .end-title { font-size: clamp(38px, 10vw, 58px); }
+  .end-copy { font-size: 14px; line-height: 1.9; margin-top: 20px; }
+  .end-replay { margin-top: 28px; font-size: 12px; padding: 12px 22px; }
+  .end-foot { display: none; }
+}
+@media (max-width: 480px) {
+  .tick-label { font-size: 8px; letter-spacing: 0; }
+  .chapter { bottom: 114px; }
+  .controls { bottom: 108px; }
+  .chapter-caption { font-size: 12.5px; }
+  .chapter-title { font-size: 22px; }
+}
+html.snap *, html.snap *::before, html.snap *::after { transition: none !important; animation: none !important; }
+html.snap .intro.is-hidden { visibility: hidden; opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tracker-dot { animation: none; }
+  .intro, .chapter-copy, .end-overlay, .topbar, .controls, .timeline-wrap { transition-duration: .2s; }
+}</style>
+</head>
+<body>
+<div class="app" id="app">
+  <canvas id="stage" role="img" aria-label="一根连续的手绘线随镜头移动，依次画出小满的一天：晨光中醒来、早餐、公交、工位、午餐、落日归途、晚餐、夜晚入睡。"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-sigil" aria-hidden="true">
+        <svg viewBox="0 0 48 24" fill="none"><path d="M2 19C8 2 15 12 21 11C27 10 30 18 36 10C39 6 42 7 46 4"/></svg>
+      </span>
+      <div>
+        <div class="brand-title">一日一线</div>
+        <div class="brand-sub">ONE DAY, ONE LINE</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="tracker" aria-hidden="true"><span class="tracker-dot"></span><span>镜头 · 跟随线头</span></div>
+      <button class="pill-btn" id="soundBtn" type="button" aria-pressed="false" aria-label="开启环境声音">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9.5V14.5H7.5L12 18V6L7.5 9.5H4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 9C17.3 10.4 17.3 13.6 15.5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M18.3 6.5C21.2 9 21.2 15 18.3 17.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span id="soundLabel">声音</span>
+      </button>
+      <button class="pill-btn icon-only" id="fsBtn" type="button" aria-label="全屏观看">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="intro" id="intro" aria-hidden="true">
+    <div class="intro-inner">
+      <p class="intro-kicker">06:28 — 22:46 · 小满的一天</p>
+      <h2 class="intro-title">一根线，一整天</h2>
+      <p class="intro-sub">镜头跟着线头走。不抬笔，把平常的一天，一笔画完。</p>
+      <p class="intro-credit">给每一个普通的、值得记住的日子</p>
+    </div>
+  </div>
+
+  <section class="chapter" id="chapter" aria-label="当前章节">
+    <div class="chapter-copy" id="chapterCopy">
+      <div class="chapter-kicker"><span id="chapterNo">01</span><span class="sep">/</span><span>08</span><span class="chapter-en" id="chapterEn">WAKING</span></div>
+      <div class="chapter-time" id="chapterTime">06:28</div>
+      <h2 class="chapter-title" id="chapterTitle">先醒来的是窗</h2>
+      <p class="chapter-caption" id="chapterCaption">光比闹钟早一点，落在枕头上。</p>
+    </div>
+  </section>
+
+  <div class="controls" id="controls" role="group" aria-label="播放控制">
+    <button class="ctrl-btn primary" id="playBtn" type="button" aria-label="播放"></button>
+    <button class="ctrl-btn" id="restartBtn" type="button" aria-label="从头播放">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.2 8.2A7.4 7.4 0 1 1 4.7 12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M5.8 4.4V8.7H10.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+  <div class="timeline-wrap">
+    <div class="timeline" id="timeline" role="slider" tabindex="0" aria-label="一天的时间线" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="rail" aria-hidden="true"><div class="rail-fill" id="railFill"></div></div>
+      <div class="ticks" id="ticks"></div>
+      <div class="thumb" id="thumb" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <div class="end-overlay" id="endOverlay" aria-hidden="true">
+    <div class="end-inner">
+      <p class="end-kicker">22:46 · 一日一线</p>
+      <h2 class="end-title">晚安，<span>小满</span>。</h2>
+      <p class="end-copy">明天，太阳会照常升起，<br>这根线也会继续。</p>
+      <button class="end-replay" id="replayBtn" type="button"><span class="end-replay-icon">↻</span><span>再看一遍</span></button>
+      <p class="end-foot">FOR ORDINARY DAYS · 给每一个平常的日子</p>
+    </div>
+  </div>
+
+  <div class="sr-only" id="live" aria-live="polite"></div>
+  <noscript><p class="noscript">请开启 JavaScript 以观看《一日一线》。</p></noscript>
+</div>
+<script>/* One-line world: shared path helpers (dev source) */
+(function(){
+  const ART = { meta: [], centers: [], raw: [], chapters: [], points: [], cum: [], total: 0 };
+  globalThis.ART = ART;
+  const TAU = Math.PI * 2;
+  const rad = d => d * Math.PI / 180;
+
+  ART.meta = [
+    { id: 'wake', time: '06:28', title: '先醒来的是窗', en: 'WAKING', caption: '光比闹钟早一点，落在枕头上。' },
+    { id: 'breakfast', time: '07:10', title: '把清晨煮开', en: 'BREAKFAST', caption: '水汽升起来，一天才有了温度。' },
+    { id: 'commute', time: '08:05', title: '城市刚睡醒', en: 'COMMUTE', caption: '车窗一格一格，把她送进白天。' },
+    { id: 'work', time: '09:25', title: '把时间折进表格', en: 'AT WORK', caption: '光标一格格亮，像一条小小的线。' },
+    { id: 'lunch', time: '12:15', title: '一碗热汤', en: 'LUNCH', caption: '正午停一停，先把胃暖好。' },
+    { id: 'dusk', time: '17:48', title: '把落日带回家', en: 'GOING HOME', caption: '下班的路，总比上班的路慢一点。' },
+    { id: 'dinner', time: '19:32', title: '灯亮起来', en: 'AT HOME', caption: '灯一亮，屋子就活了。' },
+    { id: 'night', time: '22:46', title: '把今天收好', en: 'GOOD NIGHT', caption: '晚安。明天，这根线还会继续。' }
+  ];
+
+  ART.centers = [
+    { x: 0, y: 0 }, { x: 1100, y: 25 }, { x: 2200, y: -30 }, { x: 3300, y: 20 },
+    { x: 4400, y: -10 }, { x: 5500, y: 35 }, { x: 6600, y: 20 }, { x: 7700, y: 0 }
+  ];
+
+  function makePen(sx, sy) {
+    const pts = [[sx, sy]];
+    let cx = sx, cy = sy;
+    const push = (x, y) => { pts.push([x, y]); cx = x; cy = y; };
+    const api = {
+      pts,
+      get x() { return cx; }, get y() { return cy; },
+      lineTo(x, y) { push(x, y); },
+      cubic(c1x, c1y, c2x, c2y, x, y, n = 22) {
+        if (arguments.length !== 7) throw new Error('cubic expects 7 arguments, got ' + arguments.length + ' at ' + cx + ',' + cy);
+        const x0 = cx, y0 = cy;
+        for (let i = 1; i <= n; i++) {
+          const t = i / n, u = 1 - t;
+          const px = u*u*u*x0 + 3*u*u*t*c1x + 3*u*t*t*c2x + t*t*t*x;
+          const py = u*u*u*y0 + 3*u*u*t*c1y + 3*u*t*t*c2y + t*t*t*y;
+          push(px, py);
+        }
+      },
+      quad(ax, ay, x, y, n = 16) {
+        if (arguments.length !== 5) throw new Error('quad expects 5 arguments');
+        const x0 = cx, y0 = cy;
+        for (let i = 1; i <= n; i++) {
+          const t = i / n, u = 1 - t;
+          push(u*u*x0 + 2*u*t*ax + t*t*x, u*u*y0 + 2*u*t*ay + t*t*y);
+        }
+      },
+      arcD(cx0, cy0, rx, ry, a0, a1, n = 40) {
+        if (arguments.length !== 7) throw new Error('arcD expects 7 arguments, got ' + arguments.length + ' at ' + cx + ',' + cy);
+        const sa = rad(a0), ea = rad(a1);
+        for (let i = 0; i <= n; i++) {
+          const a = sa + (ea - sa) * i / n;
+          push(cx0 + rx * Math.cos(a), cy0 + ry * Math.sin(a));
+        }
+      },
+      rrect(x1, y1, x2, y2, r = 10) {
+        if (arguments.length !== 5) throw new Error('rrect expects 5 arguments, got ' + arguments.length + ' at ' + cx + ',' + cy);
+        const k = 0.5523; r = Math.min(r, Math.abs(x2 - x1) / 2, Math.abs(y2 - y1) / 2);
+        push(x1 + r, y1); push(x2 - r, y1);
+        api.cubic(x2 - r + k*r, y1, x2, y1 + r - k*r, x2, y1 + r, 10);
+        api.lineTo(x2, y2 - r);
+        api.cubic(x2, y2 - r + k*r, x2 - r + k*r, y2, x2 - r, y2, 10);
+        api.lineTo(x1 + r, y2);
+        api.cubic(x1 + r - k*r, y2, x1, y2 - r + k*r, x1, y2 - r, 10);
+        api.lineTo(x1, y1 + r);
+        api.cubic(x1, y1 + r - k*r, x1 + r - k*r, y1, x1 + r, y1, 10);
+      },
+      star(x, y, s = 7) {
+        const ptsStar = [[x, y - s], [x + s * 0.25, y - s * 0.25], [x + s, y], [x + s * 0.25, y + s * 0.25], [x, y + s], [x - s * 0.25, y + s * 0.25], [x - s, y], [x - s * 0.25, y - s * 0.25]];
+        for (const q of ptsStar) push(q[0], q[1]);
+        push(x, y - s);
+      },
+    };
+    return api;
+  }
+  globalThis.makePen = makePen;
+  globalThis.rad = rad;
+})();
+/* Scene 1 — WAKING: sunrise, window, alarm, bed, sleeping 小满 */
+(function(){
+  const p = makePen(150, -177);
+
+  /* the little sun that starts the whole day */
+  p.arcD(150, -145, 32, 32, -90, 270, 64);
+  p.cubic(166, -199, 200, -231, 225, -245, 20);
+
+  /* window frame, clockwise from top-right */
+  p.lineTo(-118, -245);
+  p.cubic(-132, -245, -140, -237, -140, -223, 10);
+  p.lineTo(-140, -57);
+  p.cubic(-140, -43, -132, -35, -118, -35, 10);
+  p.lineTo(207, -35);
+  p.cubic(219, -35, 225, -43, 225, -55, 10);
+  p.lineTo(225, -245);
+
+  /* curtain rod + left curtain, falling in folds */
+  p.cubic(250, -258, 278, -264, 298, -264, 14);
+  p.arcD(298, -264, 5, 5, 0, 360, 14);
+  p.lineTo(-210, -264);
+  p.cubic(-229, -246, -230, -218, -216, -197, 18);
+  p.cubic(-202, -176, -224, -158, -214, -135, 18);
+  p.cubic(-202, -112, -224, -96, -211, -73, 18);
+  p.cubic(-199, -49, -218, -43, -200, -37, 18);
+  p.cubic(-193, -43, -183, -45, -187, -33, 12);
+
+  /* sill and a slow line down to the bedside table */
+  p.cubic(-150, -35, 80, -35, 290, -38, 22);
+  p.cubic(310, -30, 354, 104, 383, 188, 28);
+
+  /* nightstand */
+  p.lineTo(245, 188);
+  p.cubic(240, 188, 237, 192, 237, 198, 8);
+  p.lineTo(235, 232);
+  p.cubic(235, 237, 239, 239, 244, 239, 8);
+  p.lineTo(386, 239);
+  p.cubic(391, 239, 394, 236, 394, 231, 8);
+  p.cubic(394, 222, 392, 208, 383, 188, 12);
+
+  /* alarm clock: face, hands, bells, ring */
+  p.cubic(374, 189, 352, 186, 320, 185, 14);
+  p.arcD(320, 148, 37, 37, 90, 450, 72);
+  p.cubic(320, 178, 320, 162, 320, 148, 12);
+  p.lineTo(326, 177);
+  p.lineTo(320, 148);
+  p.lineTo(315, 168);
+  p.lineTo(320, 148);
+  p.arcD(320, 148, 4, 4, 0, 360, 12);
+  p.cubic(320, 134, 320, 122, 320, 111, 12);
+  p.cubic(333, 111, 347, 107, 355, 101, 12);
+  p.arcD(342, 101, 13, 13, 0, -180, 24);
+  p.cubic(330, 96, 327, 82, 320, 80, 12);
+  p.cubic(313, 82, 310, 96, 311, 101, 12);
+  p.arcD(298, 101, 13, 13, 0, -180, 24);
+
+  /* a small ringing curl, then the line settles down the side of the alarm */
+  p.cubic(276, 96, 267, 82, 271, 69, 12);
+  p.cubic(274, 62, 283, 62, 288, 69, 8);
+  p.cubic(292, 77, 289, 91, 291, 99, 8);
+  p.cubic(283, 112, 269, 124, 257, 143, 16);
+  p.cubic(246, 161, 237, 184, 235, 206, 16);
+  p.cubic(234, 220, 234, 228, 235, 233, 10);
+
+  /* floor line over to the bed */
+  p.cubic(220, 237, 185, 237, 150, 236, 14);
+  /* bed frame: foot -> base -> headboard */
+  p.lineTo(-397, 232);
+  p.cubic(-399, 210, -400, 150, -386, 104, 24);
+  p.cubic(-382, 94, -374, 96, -370, 102, 12);
+
+  /* pillow */
+  p.cubic(-365, 112, -360, 126, -355, 130, 14);
+  p.cubic(-350, 118, -292, 112, -245, 124, 20);
+  p.cubic(-226, 132, -220, 152, -225, 170, 16);
+  p.cubic(-231, 186, -268, 194, -310, 192, 20);
+  p.cubic(-348, 190, -368, 174, -366, 150, 18);
+  p.cubic(-365, 138, -361, 132, -355, 130, 10);
+
+  /* sleeping head */
+  p.cubic(-352, 139, -334, 156, -307, 164, 16);
+  p.arcD(-285, 145, 29, 29, 140, 500, 60);
+  /* hair */
+  p.cubic(-307, 156, -318, 130, -304, 116, 18);
+  p.cubic(-293, 108, -265, 111, -252, 123, 16);
+  p.cubic(-267, 117, -280, 119, -288, 128, 12);
+  p.arcD(-320, 120, 12, 12, 20, 335, 24);
+  p.cubic(-328, 133, -324, 145, -310, 147, 10);
+  /* closed eye, brow, nose, lips */
+  p.cubic(-281, 141, -277, 138, -272, 141, 8);
+  p.cubic(-282, 136, -278, 133, -273, 134, 6);
+  p.cubic(-270, 139, -258, 145, -256, 149, 8);
+  p.cubic(-257, 151, -263, 152, -266, 151, 6);
+  p.cubic(-276, 161, -271, 165, -266, 161, 8);
+
+  /* blanket: shoulder -> knee -> foot */
+  p.cubic(-258, 170, -238, 170, -222, 158, 14);
+  p.cubic(-208, 142, -186, 122, -150, 118, 18);
+  p.cubic(-101, 111, -36, 108, 25, 105, 20);
+  p.cubic(72, 104, 112, 92, 132, 108, 18);
+  p.cubic(150, 124, 154, 144, 154, 170, 16);
+  p.cubic(155, 190, 152, 212, 150, 236, 16);
+
+  /* a last soft fold, leaving the bed */
+  p.cubic(166, 228, 196, 216, 214, 199, 16);
+  p.cubic(222, 188, 212, 180, 200, 186, 12);
+  p.cubic(192, 194, 198, 204, 211, 200, 12);
+
+  ART.raw[0] = p.pts;
+})();
+/* Scene 2 — BREAKFAST: alarm ring becomes steam; mug, plate, egg & toast */
+(function(){
+  const p = makePen(-175, -140);
+
+  /* steam: three rising curls that fall into the mug */
+  p.cubic(-158, -164, -112, -174, -93, -148, 18);
+  p.cubic(-72, -121, -73, -86, -96, -82, 18);
+  p.cubic(-119, -79, -140, -52, -154, -44, 16);
+  p.cubic(-169, -35, -176, -4, -160, 18, 18);
+  p.cubic(-148, 38, -186, 48, -200, 72, 16);
+  p.lineTo(-202, 88);
+
+  /* mug: rim, taper, base */
+  p.arcD(-100, 88, 102, 27, 180, 360, 48);
+  p.cubic(3, 109, 6, 145, -22, 181, 18);
+  p.cubic(-28, 188, -48, 195, -72, 196, 12);
+  p.cubic(-105, 198, -146, 195, -165, 181, 18);
+  p.cubic(-190, 164, -203, 130, -202, 88, 18);
+  /* surface */
+  p.arcD(-100, 88, 90, 19, 180, 360, 40);
+  /* handle */
+  p.cubic(8, 94, 32, 98, 50, 112, 14);
+  p.cubic(67, 127, 66, 153, 46, 171, 16);
+  p.cubic(34, 181, 12, 181, 2, 170, 12);
+  p.cubic(-4, 162, -2, 150, 2, 142, 10);
+
+  /* saucer, then the table line */
+  p.cubic(8, 165, 24, 188, 50, 203, 14);
+  p.arcD(-100, 206, 150, 18, 0, 360, 64);
+  p.cubic(30, 214, -150, 225, -350, 223, 18);
+  p.lineTo(398, 223);
+
+  /* breakfast plate: top rim, contents, bottom rim */
+  p.cubic(398, 214, 390, 180, 380, 145, 14);
+  p.arcD(190, 145, 190, 58, 360, 180, 48);
+  p.cubic(30, 150, 55, 155, 78, 152, 12);
+  /* sunny-side-up egg */
+  p.cubic(70, 135, 72, 112, 92, 100, 16);
+  p.cubic(112, 87, 142, 80, 165, 82, 16);
+  p.cubic(195, 86, 223, 100, 232, 125, 16);
+  p.cubic(238, 150, 220, 169, 194, 174, 16);
+  p.cubic(166, 179, 130, 173, 110, 168, 16);
+  p.cubic(88, 163, 76, 160, 78, 152, 12);
+  p.cubic(88, 148, 120, 136, 132, 131, 12);
+  p.arcD(158, 127, 26, 26, 180, 540, 44);
+
+  /* toast, with a butter pat */
+  p.cubic(170, 137, 205, 151, 248, 170, 16);
+  p.cubic(240, 158, 238, 130, 243, 108, 14);
+  p.cubic(248, 94, 268, 86, 292, 90, 14);
+  p.cubic(318, 82, 348, 88, 360, 98, 16);
+  p.cubic(370, 108, 374, 140, 370, 166, 16);
+  p.cubic(366, 178, 345, 180, 325, 177, 14);
+  p.cubic(300, 184, 270, 183, 252, 176, 14);
+  p.cubic(247, 174, 246, 171, 248, 170, 8);
+  /* crust echo */
+  p.cubic(250, 162, 252, 122, 264, 100, 16);
+  p.cubic(290, 98, 330, 98, 354, 108, 16);
+  p.cubic(362, 130, 364, 154, 354, 166, 14);
+  p.cubic(332, 172, 286, 172, 262, 168, 14);
+  p.cubic(255, 166, 250, 165, 250, 162, 8);
+  /* butter */
+  p.cubic(284, 136, 292, 124, 310, 126, 12);
+  p.cubic(323, 128, 334, 137, 329, 149, 12);
+  p.cubic(324, 159, 306, 160, 297, 155, 12);
+  p.cubic(286, 150, 280, 142, 284, 136, 8);
+
+  /* close the plate and end on its rim */
+  p.cubic(320, 170, 354, 160, 380, 145, 14);
+  p.arcD(190, 145, 190, 58, 0, 180, 48);
+
+  ART.raw[1] = p.pts;
+})();
+
+/* Scene 3 — COMMUTE: plate rim becomes bus wheel; morning city bus with a passenger */
+(function(){
+  const p = makePen(-275, 237);
+  /* rear wheel: outer, rim, hub */
+  p.arcD(-275, 197, 40, 40, 90, 450, 72);
+  p.arcD(-275, 197, 26, 26, 90, 450, 40);
+  p.arcD(-275, 197, 12, 12, 90, 450, 24);
+  p.lineTo(-275, 237);
+  /* ground line to the front wheel */
+  p.lineTo(150, 237);
+  /* front wheel */
+  p.arcD(150, 197, 40, 40, 90, 450, 72);
+  p.arcD(150, 197, 26, 26, 90, 450, 40);
+  p.arcD(150, 197, 12, 12, 90, 450, 24);
+  p.lineTo(150, 237);
+  /* wheel arch up to the bumper */
+  p.cubic(196, 232, 238, 211, 240, 184, 20);
+
+  /* bus shell: front, roof, back, underside */
+  p.cubic(262, 186, 289, 180, 297, 166, 14);
+  p.cubic(300, 134, 303, 86, 302, 55, 16);
+  p.cubic(302, 24, 293, -72, 270, -125, 26);
+  p.cubic(252, -141, 240, -146, 228, -146, 12);
+  p.lineTo(-330, -146);
+  p.cubic(-362, -146, -378, -134, -380, -108, 16);
+  p.cubic(-381, -50, -383, 80, -380, 170, 22);
+  p.cubic(-379, 178, -374, 181, -366, 181, 10);
+  p.cubic(-200, 184, 80, 185, 240, 184, 30);
+
+  /* retrace the shell's outline up to the rear pane, so no interior diagonal is needed */
+  p.cubic(262, 186, 289, 180, 297, 166, 8);
+  p.cubic(300, 134, 303, 86, 302, 55, 8);
+  p.cubic(302, 24, 293, -72, 270, -125, 20);
+  p.cubic(252, -141, 240, -146, 228, -146, 10);
+  p.lineTo(-330, -146);
+  p.cubic(-345, -143, -350, -126, -340, -112, 14);
+  p.lineTo(-330, -106);
+
+  /* rear pane */
+  p.rrect(-342, -106, -257, 16, 12);
+  /* second pane, where 小满 sits looking out */
+  p.rrect(-230, -106, -145, 16, 12);
+
+  /* hair bun, head, bob, face */
+  p.cubic(-226, -100, -222, -92, -221, -86, 10);
+  p.arcD(-217, -79, 9, 9, 180, 540, 20);
+  p.cubic(-222, -70, -222, -62, -218, -57, 8);
+  p.arcD(-197, -57, 20, 20, 180, 540, 48);
+  p.cubic(-217, -57, -224, -73, -213, -88, 12);
+  p.cubic(-202, -98, -182, -98, -170, -86, 12);
+  p.cubic(-160, -79, -153, -63, -158, -47, 12);
+  p.cubic(-163, -35, -177, -31, -190, -34, 10);
+  /* closed eye, nose, smile */
+  p.cubic(-196, -58, -191, -61, -186, -58, 8);
+  p.cubic(-177, -53, -173, -50, -178, -47, 8);
+  p.cubic(-182, -40, -176, -40, -172, -37, 8);
+  /* shoulder and coat, leaning toward the glass */
+  p.cubic(-177, -33, -199, -29, -214, -30, 12);
+  p.cubic(-224, -12, -224, 2, -216, 8, 14);
+  p.lineTo(-174, 8);
+  p.cubic(-168, -1, -170, -24, -184, -32, 12);
+  p.cubic(-180, -24, -168, -13, -164, -7, 10);
+  p.cubic(-162, -4, -155, -7, -154, -14, 8);
+  p.cubic(-157, -20, -166, -20, -172, -20, 8);
+
+  /* third and fourth panes, ending on the big front window */
+  p.cubic(-182, -38, -160, -70, -142, -106, 18);
+  p.rrect(-142, -106, -57, 16, 12);
+  p.rrect(-42, -106, 138, 16, 12);
+
+  ART.raw[2] = p.pts;
+})();
+/* Scene 4 — AT WORK: bus window becomes laptop screen; chart, keyboard, plant, tea, clock */
+(function(){
+  const p = makePen(-185, -192);
+
+  /* laptop screen bezel + display */
+  p.rrect(-185, -195, 155, -40, 16);
+  p.rrect(-165, -180, 135, -55, 8);
+
+  /* a dashboard: axes and a quietly rising line */
+  p.cubic(-157, -180, -152, -170, -148, -164, 8);
+  p.lineTo(-146, -82);
+  p.lineTo(116, -82);
+  p.lineTo(-144, -82);
+  p.cubic(-141, -86, -134, -100, -124, -99, 10);
+  p.cubic(-117, -98, -112, -104, -104, -105, 10);
+  p.cubic(-98, -107, -92, -109, -86, -109, 10);
+  p.cubic(-82, -109, -75, -109, -70, -112, 10);
+  p.cubic(-65, -117, -58, -122, -50, -121, 10);
+  p.cubic(-44, -119, -40, -123, -34, -125, 10);
+  p.cubic(-28, -129, -22, -134, -16, -134, 10);
+  p.cubic(-10, -132, -6, -139, 2, -143, 10);
+  p.cubic(8, -148, 14, -151, 22, -151, 10);
+  p.cubic(28, -150, 34, -156, 42, -160, 10);
+  p.cubic(48, -164, 54, -163, 60, -162, 10);
+  p.cubic(66, -160, 70, -168, 82, -171, 10);
+  p.cubic(88, -173, 96, -170, 102, -170, 10);
+
+  /* leave the screen along its right edge, then wrap the laptop base from the hinge */
+  p.cubic(116, -166, 148, -108, 170, -40, 24);
+  p.cubic(180, -10, 191, 58, 192, 100, 20);
+  p.cubic(192, 104, 190, 106, 186, 106, 8);
+  p.lineTo(-186, 106);
+  p.cubic(-190, 106, -192, 104, -192, 100, 8);
+  p.cubic(-191, 58, -180, -10, -170, -40, 20);
+  p.lineTo(170, -40);
+
+  /* keyboard, wrapped top-right -> left -> bottom -> right, with serpentine rows and trackpad */
+  p.cubic(168, -32, 158, -22, 147, -14, 12);
+  p.lineTo(-147, -14);
+  p.cubic(-151, -14, -155, -18, -155, -22, 8);
+  p.lineTo(-155, 76);
+  p.cubic(-155, 80, -151, 84, -147, 84, 8);
+  p.lineTo(147, 84);
+  p.cubic(151, 84, 155, 80, 155, 76, 8);
+  p.lineTo(155, -22);
+  p.cubic(155, -18, 151, -14, 147, -14, 8);
+  p.lineTo(142, 3);
+  p.lineTo(-142, 3);
+  p.lineTo(-142, 17);
+  p.lineTo(142, 17);
+  p.lineTo(142, 31);
+  p.lineTo(-142, 31);
+  p.lineTo(-142, 45);
+  p.lineTo(142, 45);
+  p.cubic(100, 50, 80, 56, 60, 60, 12);
+  p.lineTo(-44, 60);
+  p.cubic(-48, 60, -50, 63, -50, 67, 6);
+  p.lineTo(-50, 73);
+  p.cubic(-50, 77, -46, 79, -42, 79, 6);
+  p.lineTo(52, 79);
+  p.cubic(56, 79, 60, 77, 60, 73, 6);
+  p.cubic(60, 80, 58, 93, 56, 104, 10);
+  p.lineTo(56, 116);
+  p.cubic(30, 116, 0, 116, -30, 116, 12);
+
+  /* desk line, then a small plant at the left edge */
+  p.lineTo(-385, 116);
+  p.lineTo(-360, 116);
+  p.cubic(-374, 80, -380, 72, -370, 64, 12);
+  p.cubic(-378, 52, -388, 36, -384, 14, 16);
+  p.cubic(-376, 0, -361, 2, -359, 18, 12);
+  p.cubic(-361, 36, -366, 54, -370, 64, 10);
+  p.cubic(-364, 48, -346, 36, -324, 18, 16);
+  p.cubic(-313, 2, -300, 2, -302, 18, 14);
+  p.cubic(-305, 32, -330, 52, -356, 59, 12);
+  p.cubic(-365, 63, -369, 66, -370, 64, 6);
+  p.cubic(-368, 48, -364, 22, -346, -8, 16);
+  p.cubic(-336, -24, -318, -22, -318, -6, 14);
+  p.cubic(-319, 14, -334, 34, -352, 48, 12);
+  p.cubic(-360, 54, -366, 58, -370, 64, 8);
+  /* pot: rim, right side, base */
+  p.lineTo(-360, 82);
+  p.arcD(-335, 82, 25, 4, 180, 360, 16);
+  p.cubic(-310, 90, -310, 104, -310, 116, 12);
+  p.lineTo(-360, 116);
+
+  /* desk runs on to the mug */
+  p.lineTo(206, 116);
+  /* mug: left wall, a curl of steam, rim, handle, right wall, base */
+  p.cubic(210, 108, 208, 96, 208, 82, 12);
+  p.cubic(206, 76, 199, 66, 204, 55, 12);
+  p.cubic(209, 45, 220, 47, 219, 58, 10);
+  p.cubic(218, 65, 214, 74, 208, 82, 10);
+  p.arcD(236, 82, 28, 9, 180, 360, 32);
+  p.cubic(265, 86, 265, 89, 264, 93, 10);
+  p.cubic(274, 88, 284, 89, 289, 95, 10);
+  p.cubic(294, 103, 291, 112, 281, 115, 10);
+  p.cubic(271, 116, 265, 112, 264, 104, 8);
+  p.cubic(264, 110, 262, 115, 258, 116, 8);
+  p.cubic(252, 116, 232, 116, 214, 116, 10);
+  /* desk continues toward the clock */
+  p.cubic(230, 116, 270, 116, 300, 116, 12);
+  p.lineTo(395, 116);
+  p.cubic(394, 116, 380, 112, 368, 115, 10);
+  p.cubic(360, 115, 353, 115, 345, 116, 10);
+
+  /* clock face: outer rim, hands set to 09:25, back to the bottom */
+  p.arcD(345, 80, 36, 36, 90, 450, 72);
+  p.cubic(345, 110, 345, 98, 345, 80, 14);
+  p.lineTo(326, 76);
+  p.lineTo(345, 80);
+  p.lineTo(360, 105);
+  p.lineTo(345, 80);
+  p.arcD(345, 80, 4, 4, 0, 360, 12);
+  p.cubic(345, 92, 345, 104, 345, 116, 14);
+
+  ART.raw[3] = p.pts;
+})();
+/* Scene 5 — LUNCH: clock face becomes bowl rim; noodles, egg, naruto, chopsticks, steam */
+(function(){
+  const p = makePen(-200, 115);
+
+  /* bowl: rim, taper, foot, back to rim */
+  p.arcD(-30, 115, 170, 48, 180, 360, 48);
+  p.cubic(141, 134, 134, 168, 104, 190, 20);
+  p.cubic(92, 200, 55, 207, -30, 207, 14);
+  p.cubic(-96, 207, -175, 200, -191, 175, 20);
+  p.cubic(-200, 160, -203, 138, -200, 115, 16);
+  /* inner rim / soup surface */
+  p.arcD(-30, 115, 158, 37, 180, 360, 44);
+
+  /* noodle nest, starting from the right side */
+  p.cubic(118, 100, 97, 103, 84, 81, 16);
+  p.cubic(74, 58, 42, 50, 27, 72, 16);
+  p.cubic(14, 95, 30, 119, 52, 122, 12);
+  p.cubic(73, 124, 88, 109, 98, 101, 10);
+
+  /* soft-boiled egg, right of centre */
+  p.cubic(95, 99, 87, 98, 72, 99, 10);
+  p.cubic(40, 96, 38, 76, 50, 58, 14);
+  p.cubic(60, 44, 92, 43, 105, 58, 14);
+  p.cubic(118, 73, 114, 94, 96, 104, 14);
+  p.cubic(84, 110, 64, 106, 48, 100, 12);
+  p.cubic(50, 86, 55, 75, 62, 68, 10);
+  p.arcD(78, 78, 18, 18, 180, 540, 38);
+
+  /* a little fish-cake swirl on the left */
+  p.cubic(36, 90, 6, 84, -20, 70, 14);
+  p.cubic(-50, 60, -88, 66, -112, 88, 14);
+  p.arcD(-95, 94, 21, 21, 210, 560, 36);
+  p.arcD(-95, 94, 15, 15, 230, 500, 28);
+  p.arcD(-95, 94, 9, 9, 250, 470, 20);
+  p.cubic(-90, 90, -94, 96, -100, 95, 8);
+  p.cubic(-108, 95, -111, 88, -101, 84, 10);
+
+  /* a few scallion leaves floating in the broth */
+  p.cubic(-68, 87, -74, 73, -61, 67, 12);
+  p.cubic(-48, 65, -41, 77, -47, 87, 10);
+  p.cubic(-54, 94, -65, 94, -70, 88, 8);
+  p.cubic(-52, 80, -63, 79, -64, 92, 8);
+  p.cubic(-35, 67, -28, 56, -16, 55, 10);
+  p.cubic(-6, 58, -2, 68, -12, 75, 10);
+  p.cubic(-20, 76, -30, 74, -34, 66, 8);
+
+  /* chopsticks: lifted from the bowl, tips resting in the noodles */
+  p.cubic(-4, 82, 56, 60, 130, 30, 18);
+  p.cubic(130, 30, 194, 8, 250, 24, 16);
+  p.cubic(232, 48, 162, 80, 95, 105, 18);
+  p.cubic(88, 111, 80, 112, 76, 106, 8);
+  p.cubic(77, 100, 82, 98, 86, 101, 6);
+  p.cubic(154, 70, 210, 36, 236, 12, 18);
+  p.cubic(242, 4, 252, 6, 250, 18, 10);
+  p.cubic(248, 26, 244, 28, 242, 22, 8);
+
+  /* steam rises out of the bowl and curls toward the sunset */
+  p.cubic(225, 36, 180, 76, 120, 78, 18);
+  p.cubic(112, 58, 82, 45, 78, 26, 16);
+  p.cubic(74, 6, 92, -16, 104, -32, 16);
+  p.cubic(112, -44, 100, -62, 78, -66, 14);
+  p.cubic(52, -70, 48, -50, 62, -38, 12);
+  p.cubic(82, -22, 68, 2, 50, 10, 14);
+  p.cubic(32, 22, 30, -2, 44, -20, 16);
+  p.cubic(52, -32, 40, -52, 22, -66, 14);
+  p.cubic(2, -84, 4, -108, 24, -120, 16);
+  p.cubic(38, -128, 48, -146, 40, -164, 14);
+  p.cubic(36, -178, 50, -188, 70, -182, 14);
+
+  ART.raw[4] = p.pts;
+})();
+/* Scene 6 — GOING HOME: steam becomes sunset; skyline, tree, walking 小满, streetlamp */
+(function(){
+  const p = makePen(70, -208);
+
+  /* sunset sun */
+  p.arcD(70, -140, 68, 68, -90, 270, 72);
+
+  /* evening arc down to the first rooftops */
+  p.cubic(-10, -224, -285, -98, -392, 55, 28);
+  p.lineTo(-392, 24);
+  p.cubic(-386, 10, -375, -4, -368, -5, 10);
+  p.lineTo(-344, 20);
+  p.lineTo(-344, 46);
+  p.lineTo(-318, 46);
+  p.lineTo(-318, 20);
+  p.lineTo(-306, 4);
+  p.lineTo(-288, 20);
+  p.lineTo(-288, 50);
+  p.lineTo(-260, 50);
+  p.lineTo(-260, 36);
+  p.lineTo(-242, 36);
+  p.lineTo(-242, 28);
+  p.lineTo(-222, 28);
+  p.lineTo(-222, 55);
+  /* instead of a horizon line cutting through 小满, the skyline rises into a gentle evening ridge */
+  p.cubic(-190, 40, -155, -12, -95, -18, 24);
+  p.cubic(-40, -24, 20, 2, 75, 8, 22);
+  p.cubic(130, 14, 196, 36, 238, 48, 20);
+
+  /* a plane tree above the horizon: three leaf clusters and a trunk */
+  p.cubic(244, 42, 238, 26, 224, 12, 12);
+  p.cubic(216, 5, 212, -5, 218, -12, 10);
+  p.cubic(204, -22, 198, -40, 208, -55, 16);
+  p.cubic(218, -70, 240, -66, 251, -50, 14);
+  p.cubic(260, -36, 257, -16, 242, -4, 14);
+  p.cubic(232, 2, 222, -2, 218, -12, 10);
+  p.cubic(228, -22, 238, -32, 250, -42, 10);
+  p.cubic(248, -58, 252, -82, 270, -96, 18);
+  p.cubic(286, -108, 307, -98, 316, -80, 16);
+  p.cubic(324, -64, 317, -42, 298, -34, 14);
+  p.cubic(280, -27, 262, -34, 250, -42, 10);
+  p.cubic(266, -34, 282, -26, 300, -20, 10);
+  p.cubic(318, -16, 344, -24, 364, -12, 16);
+  p.cubic(382, 0, 382, 20, 364, 31, 14);
+  p.cubic(344, 39, 320, 32, 306, 16, 14);
+  p.cubic(300, 4, 300, -12, 310, -20, 10);
+  p.cubic(301, -6, 288, 24, 284, 72, 18);
+  p.cubic(281, 112, 279, 170, 276, 238, 20);
+
+  /* ground line runs away to the left */
+  p.lineTo(-392, 238);
+  p.lineTo(-198, 238);
+
+  /* back shoe and back leg */
+  p.cubic(-198, 238, -188, 236, -178, 233, 8);
+  p.cubic(-174, 228, -170, 222, -167, 216, 10);
+  p.cubic(-160, 204, -151, 192, -145, 184, 12);
+  p.cubic(-139, 176, -133, 172, -131, 171, 12);
+
+  /* coat: hem flare, back, shoulder */
+  p.cubic(-142, 182, -151, 179, -153, 170, 10);
+  p.cubic(-157, 146, -157, 112, -150, 88, 16);
+  p.cubic(-149, 80, -140, 78, -132, 81, 10);
+
+  /* neck, head, bob */
+  p.cubic(-137, 78, -140, 74, -142, 67, 10);
+  p.cubic(-144, 60, -147, 51, -147, 45, 8);
+  p.arcD(-122, 45, 26, 26, 180, 540, 56);
+  p.arcD(-153, 54, 8, 8, 0, 360, 18);
+  p.cubic(-148, 36, -148, 28, -140, 22, 12);
+  p.cubic(-132, 16, -116, 10, -102, 15, 16);
+  p.cubic(-86, 21, -70, 34, -68, 50, 14);
+  p.cubic(-68, 65, -75, 78, -88, 84, 12);
+  p.cubic(-97, 88, -103, 88, -106, 84, 8);
+
+  /* brow, eye, nose, a small smile */
+  p.cubic(-111, 40, -107, 37, -102, 40, 8);
+  p.cubic(-112, 48, -107, 45, -102, 48, 8);
+  p.cubic(-102, 49, -107, 51, -112, 50, 7);
+  p.cubic(-100, 42, -94, 46, -92, 51, 8);
+  p.cubic(-93, 55, -99, 55, -101, 53, 7);
+  p.cubic(-104, 62, -99, 63, -96, 60, 8);
+
+  /* neck front, shoulder front, and a small tote carried on the shoulder */
+  p.cubic(-99, 72, -96, 80, -89, 89, 12);
+  p.cubic(-86, 92, -76, 108, -58, 126, 14);
+  p.cubic(-52, 138, -36, 152, -14, 160, 10);
+  p.cubic(-22, 158, -29, 162, -32, 170, 10);
+  p.cubic(-36, 180, -36, 192, -30, 200, 10);
+  p.cubic(-26, 205, -14, 208, 0, 208, 10);
+  p.cubic(12, 208, 22, 203, 26, 195, 10);
+  p.cubic(29, 186, 28, 174, 22, 166, 10);
+  p.cubic(17, 161, 4, 158, -8, 159, 10);
+  p.cubic(-12, 159, -15, 159, -14, 160, 6);
+  p.cubic(-28, 150, -48, 125, -70, 102, 16);
+  p.cubic(-79, 96, -84, 92, -88, 90, 8);
+
+  /* coat front edge, to the hem */
+  p.cubic(-83, 96, -77, 112, -72, 134, 14);
+  p.cubic(-69, 148, -67, 164, -67, 177, 12);
+
+  /* front leg, mid-stride */
+  p.cubic(-68, 189, -68, 198, -65, 207, 10);
+  p.cubic(-61, 219, -56, 229, -47, 234, 12);
+  p.cubic(-43, 238, -34, 239, -27, 238, 8);
+  p.cubic(-31, 234, -39, 232, -47, 234, 8);
+  p.cubic(-53, 237, -61, 239, -67, 238, 8);
+
+  /* pavement path to the streetlamp */
+  p.cubic(-60, 238, 50, 239, 170, 238, 16);
+  p.lineTo(408, 238);
+  p.cubic(407, 200, 405, 130, 408, 80, 18);
+  p.cubic(411, 50, 405, 30, 392, 22, 16);
+  p.cubic(384, 20, 375, 35, 370, 48, 12);
+  p.cubic(372, 47, 368, 49, 364, 45, 8);
+  p.arcD(364, 57, 12, 12, -90, 270, 30);
+  p.cubic(361, 53, 358, 63, 360, 77, 10);
+
+  ART.raw[5] = p.pts;
+})();
+/* Scene 7 — AT HOME: streetlamp becomes pendant lamp; dinner, tea, sleeping cat */
+(function(){
+  const p = makePen(35, -255);
+
+  /* pendant lamp: cord, shade, bulb */
+  p.cubic(35, -255, 35, -240, 35, -216, 16);
+  p.cubic(27, -214, 6, -188, -5, -166, 18);
+  p.arcD(35, -166, 40, 10, 180, 0, 32);
+  p.cubic(76, -183, 61, -198, 44, -212, 16);
+  p.lineTo(35, -212);
+  p.lineTo(35, -186);
+  p.arcD(35, -174, 12, 12, -90, 270, 30);
+
+  /* the lamp pours itself down to the table */
+  p.cubic(55, -168, 235, -10, 322, 145, 28);
+  p.lineTo(-308, 145);
+
+  /* 小满, seated three-quarter from behind, leaning in */
+  p.cubic(-302, 118, -296, 58, -290, 18, 18);
+  p.cubic(-290, -3, -282, -30, -268, -44, 14);
+  p.cubic(-278, -55, -290, -64, -289, -80, 12);
+  p.arcD(-279, -86, 15, 15, 180, 540, 30);
+  /* hair cap, forehead */
+  p.cubic(-274, -100, -254, -112, -234, -112, 18);
+  p.cubic(-212, -112, -194, -96, -196, -76, 16);
+  p.cubic(-196, -72, -204, -60, -204, -54, 10);
+  /* nose, lips, chin, jaw */
+  p.cubic(-203, -57, -192, -53, -196, -46, 10);
+  p.cubic(-193, -43, -196, -41, -202, -41, 8);
+  p.cubic(-202, -37, -207, -34, -208, -30, 8);
+  p.cubic(-203, -27, -203, -25, -209, -25, 6);
+  p.cubic(-208, -22, -217, -20, -224, -28, 10);
+  p.cubic(-229, -34, -236, -44, -237, -56, 10);
+  p.cubic(-236, -44, -235, -30, -230, -22, 12);
+  /* shoulder, sleeve, wrist, hand */
+  p.cubic(-227, -18, -216, -19, -208, -24, 10);
+  p.cubic(-207, -21, -186, -2, -172, 15, 14);
+  p.cubic(-160, 29, -147, 40, -120, 48, 14);
+  p.cubic(-108, 51, -100, 57, -96, 56, 8);
+  p.cubic(-91, 55, -90, 63, -98, 67, 8);
+  p.cubic(-104, 69, -110, 65, -111, 59, 8);
+
+  /* spoon, then the bowl of soup */
+  p.cubic(-104, 62, -75, 74, -55, 84, 12);
+  p.cubic(-45, 80, -33, 84, -31, 94, 10);
+  p.cubic(-30, 104, -43, 109, -55, 106, 10);
+  p.cubic(-68, 104, -73, 94, -66, 87, 10);
+  p.cubic(-63, 83, -59, 80, -55, 82, 8);
+  p.cubic(-90, 88, -114, 98, -125, 112, 12);
+  p.arcD(-20, 112, 105, 30, 180, 360, 48);
+  p.cubic(86, 126, 80, 151, 60, 166, 16);
+  p.cubic(50, 174, 30, 178, -20, 178, 12);
+  p.cubic(-64, 178, -105, 166, -118, 145, 16);
+  p.cubic(-123, 136, -125, 124, -125, 112, 8);
+  p.arcD(-20, 112, 96, 24, 180, 360, 40);
+  /* a swirl of soup, with a few floating scallion rings */
+  p.cubic(60, 100, 35, 88, 8, 96, 14);
+  p.cubic(-10, 104, -42, 102, -60, 90, 14);
+  p.cubic(-74, 82, -93, 94, -99, 108, 14);
+  p.arcD(-52, 92, 9, 9, 20, 380, 20);
+  p.arcD(20, 96, 8, 8, 20, 380, 20);
+
+  /* steam drifts up, then hangs toward the side plate */
+  p.cubic(-98, 92, -76, 80, -68, 64, 16);
+  p.cubic(-62, 46, -72, 28, -88, 24, 14);
+  p.cubic(-106, 18, -116, 2, -98, -12, 16);
+  p.cubic(-80, -22, -64, -38, -72, -56, 14);
+  p.cubic(-80, -72, -104, -80, -100, -96, 14);
+  p.cubic(-96, -110, -68, -108, -52, -96, 14);
+  p.cubic(-34, -82, -20, -70, -2, -78, 14);
+
+  /* dumplings on a small plate */
+  p.cubic(30, -20, 35, 80, 55, 122, 24);
+  p.arcD(150, 122, 95, 22, 180, 360, 40);
+  p.cubic(212, 120, 210, 100, 196, 96, 14);
+  p.cubic(184, 93, 170, 100, 170, 112, 12);
+  p.cubic(170, 124, 184, 130, 197, 126, 10);
+  p.cubic(202, 122, 210, 122, 212, 120, 8);
+  p.cubic(170, 99, 158, 92, 145, 94, 12);
+  p.cubic(132, 98, 124, 107, 124, 116, 10);
+  p.cubic(124, 126, 138, 132, 150, 128, 10);
+  p.cubic(162, 126, 168, 116, 160, 104, 12);
+  p.cubic(135, 93, 111, 97, 101, 114, 12);
+  p.cubic(100, 123, 112, 131, 124, 128, 8);
+  p.cubic(140, 125, 148, 112, 140, 98, 10);
+  p.cubic(105, 106, 90, 104, 55, 122, 14);
+  p.arcD(150, 122, 95, 22, 180, 0, 40);
+
+  /* a small cup of tea, still warm */
+  p.cubic(250, 126, 260, 126, 268, 125, 8);
+  p.arcD(290, 125, 22, 8, 180, 360, 26);
+  p.cubic(312, 128, 314, 136, 307, 143, 10);
+  p.cubic(297, 142, 286, 142, 276, 143, 8);
+  p.cubic(268, 136, 268, 128, 268, 125, 8);
+  p.cubic(314, 128, 328, 124, 330, 136, 8);
+  p.cubic(326, 144, 318, 142, 312, 138, 8);
+  p.cubic(294, 112, 280, 101, 294, 86, 12);
+  p.cubic(300, 80, 306, 84, 302, 94, 8);
+  p.cubic(298, 102, 306, 110, 300, 116, 8);
+
+  /* the cat, curled on its cushion on the right */
+  p.cubic(300, 170, 285, 184, 232, 207, 12);
+  p.arcD(310, 207, 78, 23, 180, 540, 48);
+  p.cubic(239, 205, 243, 203, 247, 202, 8);
+  /* one contour for the head and its two ears */
+  p.cubic(241, 190, 243, 175, 249, 163, 10);
+  p.cubic(254, 168, 261, 177, 262, 182, 8);
+  p.cubic(268, 174, 276, 165, 283, 169, 10);
+  p.cubic(289, 174, 290, 186, 288, 196, 10);
+  p.cubic(285, 204, 276, 210, 265, 210, 12);
+  p.cubic(255, 211, 248, 207, 247, 202, 8);
+  /* curled back and rump */
+  p.cubic(250, 190, 275, 176, 305, 174, 16);
+  p.cubic(328, 174, 350, 183, 360, 197, 14);
+  p.cubic(364, 206, 357, 216, 345, 222, 12);
+  /* tail curling up into the night */
+  p.cubic(362, 219, 384, 206, 395, 185, 16);
+  p.cubic(401, 168, 387, 154, 376, 161, 14);
+  p.cubic(367, 168, 370, 182, 382, 187, 10);
+  p.cubic(392, 192, 396, 200, 388, 206, 10);
+
+  ART.raw[6] = p.pts;
+})();
+/* Scene 8 — GOOD NIGHT: cat's tail curls into crescent moon; stars, window, bed, phone */
+(function(){
+  const p = makePen(131.1, -199.54);
+
+  /* crescent moon: outer arc left, inner arc back up */
+  p.arcD(105, -150, 56, 56, -62.2, -297.8, 64);
+  p.arcD(119, -150, 51, 51, 76.3, 283.7, 56);
+
+  /* a constellation of small hand-drawn stars */
+  p.cubic(60, -216, -20, -204, -72, -190, 18);
+  p.star(-75, -188, 7);
+  p.cubic(-55, -205, -20, -221, 24, -220, 14);
+  p.star(24, -220, 6);
+  p.cubic(50, -210, 100, -205, 180, -213, 14);
+  p.star(180, -213, 8);
+  p.cubic(160, -237, 40, -251, -135, -242, 18);
+
+  /* the window frame */
+  p.rrect(-135, -245, 220, -40, 16);
+  /* a curtain edge at the left, echoing the morning */
+  p.cubic(-128, -242, -148, -232, -150, -215, 14);
+  p.cubic(-138, -195, -152, -175, -147, -154, 14);
+  p.cubic(-139, -134, -153, -113, -146, -94, 14);
+  p.cubic(-139, -71, -152, -54, -145, -42, 14);
+
+  /* a ribbon of moonlight falls across the bed */
+  p.cubic(-120, -25, 80, 80, 150, 236, 32);
+
+  /* bed frame: foot, base, headboard */
+  p.lineTo(-397, 232);
+  p.cubic(-399, 210, -400, 150, -386, 104, 24);
+  p.cubic(-382, 94, -374, 96, -370, 102, 12);
+
+  /* pillow */
+  p.cubic(-365, 112, -360, 126, -355, 130, 14);
+  p.cubic(-350, 118, -292, 112, -245, 124, 20);
+  p.cubic(-226, 132, -220, 152, -225, 170, 16);
+  p.cubic(-231, 186, -268, 194, -310, 192, 20);
+  p.cubic(-348, 190, -368, 174, -366, 150, 18);
+  p.cubic(-365, 138, -361, 132, -355, 130, 10);
+
+  /* sleeping head, loosened hair */
+  p.cubic(-352, 139, -334, 156, -307, 164, 16);
+  p.arcD(-285, 145, 29, 29, 140, 500, 60);
+  p.cubic(-307, 156, -318, 130, -304, 116, 18);
+  p.cubic(-293, 108, -265, 111, -252, 123, 16);
+  p.cubic(-267, 117, -280, 119, -288, 128, 12);
+  p.arcD(-320, 120, 12, 12, 20, 335, 24);
+  p.cubic(-328, 133, -324, 145, -310, 147, 10);
+  /* closed eye, brow, nose, lips, a strand of hair on the pillow */
+  p.cubic(-281, 141, -277, 138, -272, 141, 8);
+  p.cubic(-282, 136, -278, 133, -273, 134, 6);
+  p.cubic(-270, 139, -258, 145, -256, 149, 8);
+  p.cubic(-257, 151, -263, 152, -266, 151, 6);
+  p.cubic(-276, 161, -271, 165, -266, 161, 8);
+  p.cubic(-311, 178, -296, 186, -276, 184, 10);
+
+  /* blanket: shoulder -> knee -> foot, ending at the foot of the bed */
+  p.cubic(-258, 170, -238, 170, -222, 158, 14);
+  p.cubic(-208, 142, -186, 122, -150, 118, 18);
+  p.cubic(-101, 111, -36, 108, 25, 105, 20);
+  p.cubic(72, 104, 112, 92, 132, 108, 18);
+  p.cubic(150, 124, 154, 144, 154, 170, 16);
+  p.cubic(155, 190, 152, 212, 150, 236, 16);
+
+  /* nightstand */
+  p.lineTo(250, 236);
+  p.lineTo(250, 172);
+  p.cubic(250, 168, 254, 166, 260, 166, 8);
+  p.lineTo(386, 166);
+  p.cubic(392, 166, 394, 170, 394, 176, 8);
+  p.lineTo(394, 236);
+  p.lineTo(250, 236);
+
+  /* glass of water */
+  p.cubic(264, 226, 266, 196, 274, 166, 12);
+  p.arcD(276, 140, 14, 5, 180, 360, 22);
+  p.cubic(290, 143, 291, 157, 284, 166, 12);
+  p.cubic(279, 166, 270, 166, 268, 166, 8);
+  p.cubic(266, 160, 267, 150, 268, 145, 8);
+  p.arcD(276, 150, 12, 4, 180, 0, 16);
+
+  /* phone face-down / charging, screen still faintly awake */
+  p.cubic(288, 160, 294, 142, 304, 132, 12);
+  p.rrect(303, 126, 357, 168, 9);
+  p.rrect(311, 133, 349, 160, 5);
+  p.cubic(327, 145, 330, 145, 331, 148, 6);
+  p.cubic(331, 154, 333, 149, 336, 150, 6);
+  p.arcD(329, 149, 4, 4, 300, 500, 12);
+  /* charger cable curls down and away */
+  p.cubic(326, 168, 326, 176, 334, 180, 10);
+  p.cubic(346, 183, 360, 184, 369, 196, 12);
+  p.cubic(375, 206, 367, 218, 353, 216, 12);
+  p.cubic(343, 214, 339, 204, 346, 199, 10);
+  p.cubic(354, 193, 361, 198, 358, 205, 8);
+
+  ART.raw[7] = p.pts;
+})();
+/* Assemble one unbroken line: translate scenes, draw bridges, measure arc length */
+(function(){
+  const ART = globalThis.ART;
+  const centers = ART.centers;
+  const raw = ART.raw;
+  const world = raw.map((pts, k) => pts.map(q => [q[0] + centers[k].x, q[1] + centers[k].y]));
+
+  function bridgeTo(k, from, to) {
+    const p = makePen(from[0], from[1]);
+    if (k === 1) {
+      /* bed -> steam: a rising, curling ribbon */
+      p.cubic(300, 189, 425, 176, 520, 126, 24);
+      p.cubic(560, 101, 598, 62, 620, 18, 18);
+      p.cubic(638, -15, 686, -68, 748, -82, 20);
+      p.cubic(790, -89, 824, -69, 835, -40, 16);
+      p.cubic(843, -13, 845, 15, 871, 2, 14);
+      p.cubic(892, -8, 902, -58, 925, -115, 20);
+    } else if (k === 2) {
+      /* plate -> bus wheel: a rolling hop */
+      p.cubic(1220, 170, 1365, 205, 1480, 205, 24);
+      p.cubic(1590, 205, 1665, 153, 1775, 143, 22);
+      p.cubic(1820, 139, 1885, 168, 1925, 207, 20);
+    } else if (k === 3) {
+      /* bus window -> laptop screen: a long smooth slide */
+      p.cubic(2320, -138, 2520, -158, 2700, -152, 26);
+      p.cubic(2840, -148, 2970, -122, 3035, -112, 22);
+      p.cubic(3070, -104, 3104, -140, 3115, -172, 18);
+    } else if (k === 4) {
+      /* desk clock -> bowl rim: a soft lilt */
+      p.cubic(3725, 100, 3860, 72, 3990, 70, 22);
+      p.cubic(4070, 71, 4145, 88, 4200, 105, 20);
+    } else if (k === 5) {
+      /* steam -> sunset: the long arc of the evening */
+      p.cubic(4605, -195, 4780, -210, 4940, -180, 24);
+      p.cubic(5060, -158, 5210, -104, 5350, -118, 22);
+      p.cubic(5435, -128, 5510, -190, 5570, -173, 20);
+    } else if (k === 6) {
+      /* streetlamp -> pendant lamp: light carried indoors */
+      p.cubic(5960, 92, 6170, -40, 6350, -206, 26);
+      p.cubic(6415, -260, 6510, -280, 6585, -250, 20);
+      p.cubic(6615, -237, 6600, -246, 6635, -235, 14);
+    } else if (k === 7) {
+      /* cat's tail -> crescent moon: the last upward curl */
+      p.cubic(7130, 207, 7270, 166, 7410, 92, 24);
+      p.cubic(7520, 32, 7630, -76, 7720, -140, 24);
+      p.cubic(7758, -165, 7795, -196, 7831.1, -199.54, 20);
+    }
+    p.pts[p.pts.length - 1] = [to[0], to[1]];
+    return p.pts;
+  }
+
+  const out = [];
+  const chapters = [];
+  for (let k = 0; k < 8; k++) {
+    const sw = world[k];
+    if (k === 0) {
+      for (const q of sw) out.push(q);
+      chapters.push({ k, startIdx: 0, bridgeEndIdx: 0, sceneStartIdx: 0, endIdx: out.length - 1, center: centers[k] });
+    } else {
+      const prevEnd = out[out.length - 1];
+      const startIdx = out.length - 1;
+      const bridge = bridgeTo(k, prevEnd, sw[0]);
+      for (let i = 1; i < bridge.length; i++) out.push(bridge[i]);
+      const bridgeEndIdx = out.length - 1;
+      for (let i = 1; i < sw.length; i++) out.push(sw[i]);
+      chapters.push({ k, startIdx, bridgeEndIdx, sceneStartIdx: bridgeEndIdx, endIdx: out.length - 1, center: centers[k] });
+    }
+  }
+
+  const cum = [0];
+  for (let i = 1; i < out.length; i++) {
+    cum[i] = cum[i - 1] + Math.hypot(out[i][0] - out[i - 1][0], out[i][1] - out[i - 1][1]);
+  }
+  ART.points = out;
+  ART.cum = cum;
+  ART.total = cum[cum.length - 1];
+  ART.chapters = chapters.map(ch => ({
+    ...ch,
+    startDist: cum[ch.startIdx],
+    bridgeEndDist: cum[ch.bridgeEndIdx],
+    endDist: cum[ch.endIdx],
+    startWorld: out[ch.startIdx],
+    bridgeEndWorld: out[ch.bridgeEndIdx],
+    endWorld: out[ch.endIdx]
+  }));
+  /* in-scene bounds for camera blending: bridgeEndIdx..endIdx is the scene art; bridges are before it */
+  for (const ch of ART.chapters) {
+    ch.sceneStartDist = ch.bridgeEndDist;
+    ch.sceneEndDist = ch.endDist;
+  }
+})();
+/* Optional ambient sound: a soft generative pad + room air + small chimes. Off by default. */
+(function () {
+  "use strict";
+  const CHORDS = [
+    [220.00, 329.63, 110.00],
+    [261.63, 392.00, 130.81],
+    [293.66, 440.00, 146.83],
+    [220.00, 329.63, 110.00],
+    [261.63, 392.00, 130.81],
+    [174.61, 261.63, 87.31],
+    [220.00, 329.63, 110.00],
+    [146.83, 220.00, 73.42]
+  ];
+  const CHIMES = [
+    [440.00, 659.25], [523.25, 783.99], [587.33, 880.00], [440.00, 659.25],
+    [523.25, 783.99], [349.23, 523.25], [440.00, 659.25], [293.66, 440.00]
+  ];
+
+  function OneLineAudio() {
+    this.ctx = null;
+    this.enabled = false;
+    this.playing = false;
+    this.chapter = 0;
+    this.master = null;
+    this.pads = [];
+    this.air = null;
+    this.failed = false;
+    this.lastChime = -10;
+    this.suspendTimer = 0;
+    this.chord = CHORDS[0].slice();
+  }
+  OneLineAudio.prototype.isEnabled = function () { return this.enabled; };
+  OneLineAudio.prototype.toggle = function () {
+    this.setEnabled(!this.enabled);
+  };
+  OneLineAudio.prototype.setEnabled = function (on) {
+    on = !!on;
+    if (this.failed) { this.enabled = false; return; }
+    this.enabled = on;
+    if (on) {
+      if (!this.ctx) this.init();
+      if (!this.ctx) { this.enabled = false; return; }
+      clearTimeout(this.suspendTimer);
+      if (this.ctx.state === "suspended") this.ctx.resume();
+      this.applyLevel();
+      if (this.playing) this.scheduleChime(0.06);
+    } else {
+      clearTimeout(this.suspendTimer);
+      if (this.master) this.fadeMaster(0, 0.15);
+      this.suspendTimer = setTimeout(() => {
+        if (this.ctx && !this.enabled && this.ctx.state === "running") this.ctx.suspend();
+      }, 900);
+    }
+  };
+  OneLineAudio.prototype.setPlaying = function (p) {
+    this.playing = !!p;
+    if (this.ctx) this.applyLevel();
+  };
+  OneLineAudio.prototype.setChapter = function (k) {
+    k = Math.max(0, Math.min(7, k || 0));
+    if (k === this.chapter) return;
+    this.chapter = k;
+    this.chord = CHORDS[k].slice();
+    if (this.ctx) {
+      this.glideChord();
+      if (this.enabled && this.playing) this.scheduleChime(0.04);
+    }
+  };
+  OneLineAudio.prototype.init = function () {
+    const Ctor = window.AudioContext || window.webkitAudioContext;
+    if (!Ctor) { this.failed = true; return; }
+    try {
+      this.ctx = new Ctor();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0;
+      this.master.connect(this.ctx.destination);
+
+      const makePad = (freq, type, level) => {
+        const osc = this.ctx.createOscillator();
+        osc.type = type;
+        osc.frequency.value = freq;
+        const g = this.ctx.createGain();
+        g.gain.value = level;
+        osc.connect(g); g.connect(this.master);
+        osc.start();
+        return { osc, gain: g, level: level };
+      };
+      this.pads = [
+        makePad(CHORDS[this.chapter][0], "sine", 0.105),
+        makePad(CHORDS[this.chapter][1], "triangle", 0.050),
+        makePad(CHORDS[this.chapter][2], "sine", 0.085)
+      ];
+
+      /* room air: low-passed brown noise */
+      const seconds = 4, sr = this.ctx.sampleRate;
+      const buf = this.ctx.createBuffer(1, seconds * sr, sr);
+      const d = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < d.length; i++) {
+        const white = Math.random() * 2 - 1;
+        last = (last + 0.02 * white) / 1.02;
+        d[i] = last * 1.6;
+      }
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf; src.loop = true;
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = "lowpass"; lp.frequency.value = 520; lp.Q.value = 0.5;
+      const airGain = this.ctx.createGain(); airGain.gain.value = 0.18;
+      src.connect(lp); lp.connect(airGain); airGain.connect(this.master);
+      src.start();
+      this.air = src;
+
+      this.applyLevel();
+    } catch (err) {
+      this.failed = true; this.enabled = false;
+    }
+  };
+  OneLineAudio.prototype.applyLevel = function () {
+    if (!this.ctx || !this.master) return;
+    let target = 0;
+    if (this.enabled) target = this.playing ? 0.15 : 0.07;
+    this.fadeMaster(target, 0.8);
+  };
+  OneLineAudio.prototype.fadeMaster = function (target, seconds) {
+    if (!this.master) return;
+    const now = this.ctx.currentTime;
+    const g = this.master.gain;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(g.value, now);
+    g.linearRampToValueAtTime(target, now + seconds);
+  };
+  OneLineAudio.prototype.glideChord = function () {
+    if (!this.pads.length || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const speeds = [1.8, 2.2, 2.0];
+    for (let i = 0; i < this.pads.length; i++) {
+      const target = this.chord[i];
+      const f = this.pads[i].osc.frequency;
+      f.cancelScheduledValues(now);
+      f.setTargetAtTime(target, now, speeds[i]);
+    }
+  };
+  OneLineAudio.prototype.chime = function (freq, at, peak, dur) {
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime + at;
+    const osc = this.ctx.createOscillator();
+    osc.type = "sine"; osc.frequency.setValueAtTime(freq, now);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(peak, now + 0.022);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(g); g.connect(this.master);
+    osc.start(now); osc.stop(now + dur + 0.08);
+  };
+  OneLineAudio.prototype.scheduleChime = function (delay) {
+    if (!this.ctx || !this.enabled || !this.playing) return;
+    const nowMs = Date.now();
+    if (nowMs - this.lastChime < 700) return;
+    this.lastChime = nowMs;
+    const pair = CHIMES[this.chapter] || CHIMES[0];
+    this.chime(pair[0], delay || 0, 0.028, 2.6);
+    this.chime(pair[1], (delay || 0) + 0.16, 0.018, 3.4);
+  };
+  window.OneLineAudio = OneLineAudio;
+})();
+
+(function () {
+  "use strict";
+  const ART = globalThis.ART;
+  if (!ART) return;
+  const meta = ART.meta;
+  const centers = ART.centers;
+  const TAU = Math.PI * 2;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const softEase = (u) => u - 0.04 * Math.sin(2 * Math.PI * u);
+  const smooth01 = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+  const easeInOutCubic = (x) => { x = clamp(x, 0, 1); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+
+  /* ───────────── timeline ───────────── */
+  const INTRO = 2.4;
+  const OUTRO = 5.2;
+  const ART_DUR = [9.0, 8.85, 10.55, 11.25, 6.0, 9.2, 9.55, 9.8];
+  const BRIDGE_DUR = [0, 1.35, 1.2, 1.9, 0.95, 1.6, 1.4, 1.2];
+  const CH_START = new Array(8).fill(0);
+  const ART_START = new Array(8).fill(0);
+  const ART_END = new Array(8).fill(0);
+  const RUNS = [];
+  RUNS.push({ kind: "hold", k: 0, t0: 0, t1: INTRO, s0: 0, s1: 0, ease: false });
+  let cursor = INTRO;
+  CH_START[0] = cursor; ART_START[0] = cursor;
+  RUNS.push({ kind: "art", k: 0, t0: cursor, t1: cursor + ART_DUR[0], s0: ART.chapters[0].startDist, s1: ART.chapters[0].endDist, ease: true });
+  cursor += ART_DUR[0]; ART_END[0] = cursor;
+  for (let k = 1; k < 8; k++) {
+    CH_START[k] = cursor;
+    const ch = ART.chapters[k];
+    RUNS.push({ kind: "bridge", k: k, t0: cursor, t1: cursor + BRIDGE_DUR[k], s0: ch.startDist, s1: ch.bridgeEndDist, ease: true });
+    cursor += BRIDGE_DUR[k]; ART_START[k] = cursor;
+    RUNS.push({ kind: "art", k: k, t0: cursor, t1: cursor + ART_DUR[k], s0: ch.bridgeEndDist, s1: ch.endDist, ease: true });
+    cursor += ART_DUR[k]; ART_END[k] = cursor;
+  }
+  const DRAW_END = cursor;
+  const TOTAL = DRAW_END + OUTRO;
+  RUNS.push({ kind: "outro", k: 7, t0: DRAW_END, t1: TOTAL, s0: ART.total, s1: ART.total, ease: false });
+  RUNS.sort((a, b) => a.t0 - b.t0);
+  const END_OVERLAY_AT = DRAW_END + 0.8;
+
+  function findRun(tt) {
+    for (let i = 0; i < RUNS.length; i++) {
+      const r = RUNS[i];
+      if (tt >= r.t0 && tt < r.t1) return r;
+    }
+    return RUNS[RUNS.length - 1];
+  }
+  function sAtTime(tt) {
+    if (tt <= 0) return 0;
+    for (let i = 0; i < RUNS.length; i++) {
+      const r = RUNS[i];
+      if (tt >= r.t0 && tt < r.t1) {
+        if (!r.ease) return r.s0;
+        const u = (tt - r.t0) / (r.t1 - r.t0);
+        return r.s0 + (r.s1 - r.s0) * softEase(u);
+      }
+    }
+    return ART.total;
+  }
+
+  const PTS = ART.points, CUM = ART.cum;
+  function distState(s) {
+    s = clamp(s, 0, ART.total);
+    let lo = 0, hi = CUM.length - 1;
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (CUM[mid] <= s) lo = mid; else hi = mid - 1; }
+    const i = lo;
+    let frac = 0;
+    if (i < CUM.length - 1 && s > CUM[i]) frac = (s - CUM[i]) / (CUM[i + 1] - CUM[i]);
+    const p = PTS[i];
+    const q = PTS[Math.min(i + 1, PTS.length - 1)];
+    const tip = [p[0] + (q[0] - p[0]) * frac, p[1] + (q[1] - p[1]) * frac];
+    return { i: i, frac: frac, tip: tip };
+  }
+  function chapterIndexAt(tt) {
+    if (tt < ART_START[0]) return -1;
+    let k = 0;
+    for (let i = 0; i < 8; i++) if (tt >= ART_START[i]) k = i;
+    return k;
+  }
+
+  /* ───────────── camera: follows the nib with a gentle spring ───────────── */
+  const cameraTrack = (function () {
+    const hz = 60, dt = 1 / hz, N = Math.ceil(TOTAL * hz) + 2;
+    const out = [];
+    const start = ART.chapters[0].startWorld;
+    let cam = [start[0], start[1]], vel = [0, 0];
+    const K = 64, D = 16;
+    for (let i = 0; i < N; i++) {
+      const tt = i * dt;
+      out.push([cam[0], cam[1]]);
+      const run = findRun(tt);
+      const tip = distState(sAtTime(tt)).tip;
+      let tx = tip[0], ty = tip[1];
+      if (tt >= INTRO && run.kind === "outro") { tx = ART.centers[7].x; ty = ART.centers[7].y; }
+      else if (tt >= INTRO && run.kind === "art") {
+        const c = ART.centers[run.k];
+        const u = clamp((tt - run.t0) / (run.t1 - run.t0), 0, 1);
+        const w = 0.40 * smooth01(u / 0.10);
+        tx = tip[0] + (c.x - tip[0]) * w;
+        ty = tip[1] + (c.y - tip[1]) * w;
+      }
+      const ax = K * (tx - cam[0]) - D * vel[0];
+      const ay = K * (ty - cam[1]) - D * vel[1];
+      vel[0] += ax * dt; vel[1] += ay * dt;
+      cam[0] += vel[0] * dt; cam[1] += vel[1] * dt;
+    }
+    return out;
+  })();
+
+  function getCamera(tt) {
+    const pos = clamp(tt, 0, TOTAL) * 60;
+    const i = Math.floor(pos), f = pos - i;
+    const a = cameraTrack[Math.min(i, cameraTrack.length - 1)];
+    const b = cameraTrack[Math.min(i + 1, cameraTrack.length - 1)];
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+  }
+  function zoomAt(tt) {
+    if (tt < INTRO) return 1 + 0.95 * (1 - easeInOutCubic(tt / INTRO));
+    if (tt > DRAW_END) return 1 - 0.015 * smooth01((tt - DRAW_END) / 1.4);
+    return 1;
+  }
+
+  /* ───────────── palettes: morning paper turns into evening light ───────────── */
+  function hexToRgb(h) {
+    const v = parseInt(h.replace('#', ''), 16);
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  }
+  const PALETTE_DEFS = [
+    { top: '#c9c5db', mid: '#e9d2c8', bottom: '#f7ddc3', accent: '#d2875e' },
+    { top: '#f9eacf', mid: '#f5ddbb', bottom: '#efc692', accent: '#c36d40' },
+    { top: '#dce8ea', mid: '#d1e0e2', bottom: '#bdd2d9', accent: '#5f90a6' },
+    { top: '#edf0e3', mid: '#e3e8d4', bottom: '#d7dfca', accent: '#a66442' },
+    { top: '#f9edcf', mid: '#f6dbb0', bottom: '#f2c584', accent: '#d18548' },
+    { top: '#1f1f31', mid: '#3d3247', bottom: '#684753', accent: '#ffb374' },
+    { top: '#2c2430', mid: '#221b28', bottom: '#17141d', accent: '#ffca84' },
+    { top: '#0a1525', mid: '#0e1e31', bottom: '#192d47', accent: '#c6dcff' }
+  ];
+  const PAL = PALETTE_DEFS.map(p => ({ top: hexToRgb(p.top), mid: hexToRgb(p.mid), bottom: hexToRgb(p.bottom), accent: hexToRgb(p.accent) }));
+  const mix3 = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+  function mixPal(a, b, u) { return { top: mix3(a.top, b.top, u), mid: mix3(a.mid, b.mid, u), bottom: mix3(a.bottom, b.bottom, u), accent: mix3(a.accent, b.accent, u) }; }
+  const PAL_KEYS = [{ t: 0, p: PAL[0] }];
+  for (let k = 1; k < 8; k++) {
+    const late = k === 5;
+    PAL_KEYS.push({ t: late ? ART_START[k] : CH_START[k], p: PAL[k - 1] });
+    PAL_KEYS.push({ t: late ? ART_START[k] + 0.8 : ART_START[k] + 0.25, p: PAL[k] });
+  }
+  PAL_KEYS.push({ t: TOTAL, p: PAL[7] });
+  function paletteAt(tt) {
+    if (tt <= PAL_KEYS[0].t) return PAL_KEYS[0].p;
+    const d0 = ART_START[5], d1 = d0 + 0.8;
+    if (tt >= d0 && tt < d1) {
+      const u = clamp((tt - d0) / (d1 - d0), 0, 1);
+      return mixPal(PAL[4], PAL[5], smooth01((u - 0.2) / 0.6));
+    }
+    for (let i = 1; i < PAL_KEYS.length; i++) {
+      if (tt < PAL_KEYS[i].t) {
+        const a = PAL_KEYS[i - 1], b = PAL_KEYS[i];
+        const u = smooth01((tt - a.t) / (b.t - a.t));
+        return mixPal(a.p, b.p, u);
+      }
+    }
+    return PAL_KEYS[PAL_KEYS.length - 1].p;
+  }
+  const luminance = (c) => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+  const INK_DARK = [26, 32, 44];
+  const INK_LIGHT = [248, 237, 216];
+  const rgb = (c) => "rgb(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + ")";
+  const rgba = (c, a) => "rgba(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + "," + clamp(a, 0, 1).toFixed(3) + ")";
+
+  function isDarkPal(p) { return luminance(p.mid) < 0.40; }
+
+  let lastUIKey = "";
+  function applyUI(p) {
+    const dark = isDarkPal(p);
+    const ink = dark ? INK_LIGHT : INK_DARK;
+    const vals = {
+      "--ui-ink": rgb(ink),
+      "--ui-muted": rgba(ink, dark ? 0.66 : 0.65),
+      "--ui-line": rgba(ink, dark ? 0.30 : 0.26),
+      "--ui-chip": dark ? "rgba(13,14,22,.36)" : "rgba(255,250,240,.28)",
+      "--ui-accent": rgb(p.accent),
+      "--ui-on-ink": dark ? "#191720" : "#f5ead4",
+      "--ui-shadow": dark ? "rgba(11,10,16,.70)" : "rgba(255,249,240,.72)",
+      "--ui-scrim": rgba(p.bottom, dark ? 0.96 : 0.94)
+    };
+    const key = vals["--ui-ink"] + vals["--ui-accent"] + vals["--ui-line"] + vals["--ui-chip"] + vals["--ui-shadow"] + vals["--ui-scrim"];
+    if (key === lastUIKey) return;
+    lastUIKey = key;
+    for (const k in vals) document.documentElement.style.setProperty(k, vals[k]);
+  }
+
+  /* ───────────── scene lighting & soft washes (local coordinates) ───────────── */
+  const FX = [
+    { glows: [ { x: 150, y: -145, r: 245, c: [255, 214, 168], a: 0.82 } ] },
+    { glows: [ { x: 255, y: -40, r: 280, c: [255, 226, 178], a: 0.55 }, { x: -25, y: 20, r: 230, c: [255, 226, 170], a: 0.25 } ] },
+    { glows: [ { x: -25, y: -115, r: 330, c: [216, 239, 255], a: 0.42 }, { x: 20, y: 75, r: 240, c: [255, 246, 222], a: 0.18 } ] },
+    { glows: [ { x: -20, y: -95, r: 255, c: [201, 236, 222], a: 0.58 }, { x: -330, y: 30, r: 180, c: [255, 242, 212], a: 0.32 } ] },
+    { glows: [ { x: 100, y: 15, r: 335, c: [255, 233, 191], a: 0.62 } ], washes: [ { x: -30, y: 214, rx: 120, ry: 8, c: [96, 60, 34], a: 0.2 } ] },
+    { glows: [
+        { x: 70, y: -140, r: 300, c: [255, 181, 105], a: 0.95 },
+        { x: 70, y: 40, r: 410, c: [255, 143, 78], a: 0.28 },
+        { x: -382, y: 32, r: 6, c: [255, 205, 132], a: 0.9 }, { x: -368, y: 34, r: 6, c: [255, 198, 122], a: 0.8 },
+        { x: -305, y: 36, r: 6, c: [255, 208, 138], a: 0.9 }, { x: -290, y: 31, r: 5, c: [255, 198, 122], a: 0.78 },
+        { x: -253, y: 42, r: 5, c: [255, 205, 132], a: 0.8 }, { x: -238, y: 42, r: 5, c: [255, 197, 124], a: 0.72 }
+      ], washes: [ { x: -250, y: 238, rx: 155, ry: 10, c: [30, 12, 20], a: 0.55 }, { x: 270, y: 241, rx: 56, ry: 6, c: [30, 12, 20], a: 0.4 } ] },
+    { glows: [ { x: 35, y: -178, r: 310, c: [255, 190, 112], a: 0.9 }, { x: -20, y: 80, r: 370, c: [255, 145, 88], a: 0.22 }, { x: 280, y: 110, r: 70, c: [255, 205, 140], a: 0.32 }, { x: 310, y: 197, r: 78, c: [255, 181, 108], a: 0.20 } ], washes: [ { x: 10, y: 174, rx: 250, ry: 11, c: [7, 5, 9], a: 0.45 } ] },
+    { glows: [ { x: 105, y: -150, r: 265, c: [172, 205, 255], a: 0.42 }, { x: 105, y: -150, r: 115, c: [255, 227, 187], a: 0.28 }, { x: 332, y: 146, r: 62, c: [255, 206, 145], a: 0.45 }, { x: -75, y: -188, r: 6, c: [255, 235, 205], a: 0.5 }, { x: 24, y: -220, r: 5, c: [240, 240, 255], a: 0.45 }, { x: 180, y: -213, r: 6, c: [240, 240, 255], a: 0.45 } ], washes: [ { x: -100, y: 241, rx: 310, ry: 7, c: [0, 0, 0], a: 0.4 } ] }
+  ];
+
+  function fxWeights(tt) {
+    if (tt < CH_START[1]) return [{ k: 0, w: 1 }];
+    for (let k = 1; k < 8; k++) {
+      const late = k === 5;
+      const trStart = late ? ART_START[k] : CH_START[k], trEnd = late ? ART_START[k] + 0.8 : ART_START[k] + 0.25;
+      if (tt >= trStart && tt < trEnd) {
+        const u = smooth01((tt - trStart) / (trEnd - trStart));
+        const m = late ? smooth01((u - 0.2) / 0.6) : u;
+        return [{ k: k - 1, w: 1 - m }, { k: k, w: m }];
+      }
+    }
+    for (let k = 7; k >= 0; k--) if (tt >= ART_START[k]) return [{ k: k, w: 1 }];
+    return [{ k: 0, w: 1 }];
+  }
+
+  /* ───────────── canvas ───────────── */
+  const cv = document.getElementById("stage");
+  const ctx = cv.getContext("2d");
+  let W = 0, H = 0, DPR = 1, BASE_W = 1400, CY = 0;
+  let grainPattern = null;
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let SNAP = false;
+
+  function computeView() {
+    const aspect = W / H;
+    if (aspect >= 1.75) BASE_W = Math.max(1600, 780 * aspect);
+    else if (aspect >= 1.4) BASE_W = 1600;
+    else if (aspect >= 1) BASE_W = 1300;
+    else BASE_W = 980;
+    CY = aspect < 1 ? H * 0.39 : H * 0.5;
+  }
+  function resizeCanvas() {
+    const r = cv.getBoundingClientRect();
+    W = r.width; H = r.height; DPR = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    computeView();
+    renderAt(t);
+  }
+
+  function createGrain() {
+    const n = 512;
+    const off = document.createElement("canvas"); off.width = n; off.height = n;
+    const g = off.getContext("2d");
+    const data = g.createImageData(n, n); const d = data.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const light = Math.random() > 0.5;
+      d[i] = d[i + 1] = d[i + 2] = light ? 255 : 0;
+      d[i + 3] = Math.floor(Math.random() * 15);
+    }
+    g.putImageData(data, 0, 0);
+    for (let j = 0; j < 30; j++) {
+      const x = Math.random() * n, y = Math.random() * n;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.bezierCurveTo(x + (Math.random() - 0.5) * 80, y + (Math.random() - 0.5) * 40, x + (Math.random() - 0.5) * 120, y + (Math.random() - 0.5) * 50, x + (Math.random() - 0.5) * 90, y + (Math.random() - 0.5) * 70);
+      g.strokeStyle = Math.random() > 0.5 ? "rgba(255,255,255,.024)" : "rgba(0,0,0,.03)";
+      g.lineWidth = 0.7; g.stroke();
+    }
+    grainPattern = ctx.createPattern(off, "repeat");
+  }
+
+  function applyCam(g, cam, z) {
+    const scale = (W / BASE_W) * z;
+    g.translate(W / 2, CY);
+    g.scale(scale, scale);
+    g.translate(-cam[0], -cam[1]);
+  }
+
+  function drawBackground(p) {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, rgb(p.top));
+    g.addColorStop(0.55, rgb(p.mid));
+    g.addColorStop(1, rgb(p.bottom));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+
+  function drawFX(tt, cam, z) {
+    const weights = fxWeights(tt);
+    ctx.save();
+    applyCam(ctx, cam, z);
+    for (const item of weights) {
+      const k = item.k, w = item.w, c = ART.centers[k];
+      if (w <= 0.001) continue;
+      const fx = FX[k];
+      if (fx && fx.glows) {
+        for (const gl of fx.glows) {
+          const gx = c.x + gl.x, gy = c.y + gl.y, a = gl.a * w;
+          const grad = ctx.createRadialGradient(gx, gy, 0, gx, gy, gl.r);
+          grad.addColorStop(0, rgba(gl.c, a));
+          grad.addColorStop(0.47, rgba(gl.c, a * 0.62));
+          grad.addColorStop(1, rgba(gl.c, 0));
+          ctx.fillStyle = grad;
+          ctx.fillRect(gx - gl.r, gy - gl.r, gl.r * 2, gl.r * 2);
+        }
+      }
+      if (fx && fx.washes) {
+        for (const sh of fx.washes) {
+          const a = sh.a * w;
+          ctx.save();
+          ctx.translate(c.x + sh.x, c.y + sh.y);
+          ctx.scale(1, sh.ry / sh.rx);
+          const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, sh.rx);
+          grad.addColorStop(0, rgba(sh.c, a));
+          grad.addColorStop(0.55, rgba(sh.c, a * 0.55));
+          grad.addColorStop(1, rgba(sh.c, 0));
+          ctx.fillStyle = grad;
+          ctx.fillRect(-sh.rx, -sh.rx, sh.rx * 2, sh.rx * 2);
+          ctx.restore();
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawVignette(p) {
+    const lum = luminance(p.mid);
+    const v = 0.10 + 0.31 * clamp((0.55 - lum) / 0.45, 0, 1);
+    const g = ctx.createRadialGradient(W / 2, CY, Math.min(W, H) * 0.34, W / 2, CY, Math.max(W, H) * 0.86);
+    g.addColorStop(0, "rgba(0,0,0,0)");
+    g.addColorStop(0.68, "rgba(0,0,0," + (v * 0.32).toFixed(3) + ")");
+    g.addColorStop(1, "rgba(0,0,0," + v.toFixed(3) + ")");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+
+  function drawGrain() {
+    if (!grainPattern) return;
+    ctx.save(); ctx.fillStyle = grainPattern; ctx.fillRect(0, 0, W, H); ctx.restore();
+  }
+
+  function drawInk(tt, ds, cam, z, p, dark) {
+    if (ds.i <= 0 && ds.frac <= 0.00001) return;
+    const scale = (W / BASE_W) * z;
+    const mainPx = (W < 760 ? 2.0 : 2.4) + (dark ? 0.12 : 0);
+    const bleedPx = dark ? 9.0 : 7.0;
+    ctx.save();
+    applyCam(ctx, cam, z);
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(PTS[0][0], PTS[0][1]);
+    for (let j = 1; j <= ds.i; j++) ctx.lineTo(PTS[j][0], PTS[j][1]);
+    if (ds.frac > 0) ctx.lineTo(ds.tip[0], ds.tip[1]);
+    const ink = dark ? INK_LIGHT : INK_DARK;
+    ctx.strokeStyle = rgba(ink, dark ? 0.16 : 0.075);
+    ctx.lineWidth = bleedPx / scale;
+    ctx.stroke();
+    ctx.strokeStyle = rgba(ink, dark ? 0.95 : 0.96);
+    ctx.lineWidth = mainPx / scale;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawTip(tt, s, tip, cam, z, p, dark) {
+    const scale = (W / BASE_W) * z;
+    const x = W / 2 + (tip[0] - cam[0]) * scale;
+    const y = CY + (tip[1] - cam[1]) * scale;
+    const now = performance.now() / 1000;
+    const pulse = 0.5 + 0.5 * Math.sin(now * 2.6);
+    const haloR = 26 + 7 * pulse;
+    ctx.save();
+    const halo = ctx.createRadialGradient(x, y, 0, x, y, haloR);
+    halo.addColorStop(0, "rgba(255,188,118,.42)");
+    halo.addColorStop(0.45, "rgba(255,188,118,.15)");
+    halo.addColorStop(1, "rgba(255,188,118,0)");
+    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, haloR, 0, TAU); ctx.fill();
+    const ink = dark ? INK_LIGHT : INK_DARK;
+    if (s < 0.0001) {
+      ctx.fillStyle = rgba(ink, 0.94);
+      ctx.beginPath(); ctx.arc(x, y, 4.2, 0, TAU); ctx.fill();
+    }
+    ctx.strokeStyle = rgba(p.accent, 0.55 + 0.12 * pulse);
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(x, y, 10.5 + 2.4 * pulse, 0, TAU); ctx.stroke();
+    ctx.fillStyle = "#ffd197";
+    ctx.beginPath(); ctx.arc(x, y, 3.5 + 0.55 * pulse, 0, TAU); ctx.fill();
+    ctx.fillStyle = "rgba(255,252,240,.9)";
+    ctx.beginPath(); ctx.arc(x - 1.1, y - 1.1, 1.15, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+
+  let t = 0;
+  let playing = false;
+  let dragging = false;
+  let wasPlaying = false;
+  let currentChapter = -1;
+  let lastFrameTime = 0;
+
+  function renderAt(tt) {
+    t = clamp(tt, 0, TOTAL);
+    const s = sAtTime(t);
+    const ds = distState(s);
+    const cam = getCamera(t);
+    const z = zoomAt(t);
+    const pal = paletteAt(t);
+    const dark = isDarkPal(pal);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    drawBackground(pal);
+    drawFX(t, cam, z);
+    drawVignette(pal);
+    drawGrain();
+    drawInk(t, ds, cam, z, pal, dark);
+    drawTip(t, s, ds.tip, cam, z, pal, dark);
+    applyUI(pal);
+  }
+
+  /* ───────────── DOM / UI ───────────── */
+  const app = document.getElementById("app");
+  const intro = document.getElementById("intro");
+  const chapterEl = document.querySelector(".chapter");
+  const copy = document.getElementById("chapterCopy");
+  const elNo = document.getElementById("chapterNo");
+  const elEn = document.getElementById("chapterEn");
+  const elTime = document.getElementById("chapterTime");
+  const elTitle = document.getElementById("chapterTitle");
+  const elCaption = document.getElementById("chapterCaption");
+  const timeline = document.getElementById("timeline");
+  const railFill = document.getElementById("railFill");
+  const thumb = document.getElementById("thumb");
+  const ticksEl = document.getElementById("ticks");
+  const playBtn = document.getElementById("playBtn");
+  const restartBtn = document.getElementById("restartBtn");
+  const replayBtn = document.getElementById("replayBtn");
+  const endOverlay = document.getElementById("endOverlay");
+  const soundBtn = document.getElementById("soundBtn");
+  const soundLabel = document.getElementById("soundLabel");
+  const fsBtn = document.getElementById("fsBtn");
+  const live = document.getElementById("live");
+
+  const ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5V18.5L19 12Z" fill="currentColor"/></svg>';
+  const ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="13" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>';
+  const ICON_REPLAY = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.2 8.2A7.4 7.4 0 1 1 4.7 12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M5.8 4.4V8.7H10.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  /* timeline ticks */
+  for (let k = 0; k < 8; k++) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "tick";
+    b.style.left = (ART_START[k] / TOTAL * 100).toFixed(4) + "%";
+    b.dataset.k = k;
+    b.setAttribute("aria-label", "第" + (k + 1) + "章，" + meta[k].time + " " + meta[k].title);
+    b.innerHTML = '<span class="tick-dot"></span><span class="tick-label">' + meta[k].time + '</span>';
+    b.addEventListener("click", function (ev) { ev.stopPropagation(); seekTo(ART_START[k]); });
+    ticksEl.appendChild(b);
+  }
+  timeline.setAttribute("aria-valuemax", TOTAL.toFixed(2));
+
+  const audio = (typeof window.OneLineAudio === "function") ? new window.OneLineAudio() : null;
+  if (audio) {
+    soundBtn.addEventListener("click", function () { audio.toggle(); syncSoundUI(); });
+  } else {
+    soundBtn.style.display = "none";
+  }
+  function syncSoundUI() {
+    if (!audio) return;
+    const on = audio.isEnabled();
+    soundBtn.classList.toggle("is-on", on);
+    soundBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    soundBtn.setAttribute("aria-label", on ? "关闭环境声音" : "开启环境声音");
+    if (soundLabel) soundLabel.textContent = on ? "声音 · 开" : "声音";
+  }
+  syncSoundUI();
+
+  function updateChapter(k) {
+    if (k < 0) { currentChapter = -1; copy.classList.remove("is-shown"); for (const el of ticksEl.children) el.classList.remove("is-active"); return; }
+    if (k === currentChapter) return;
+    const m = meta[k];
+    currentChapter = k;
+    elNo.textContent = String(k + 1).padStart(2, "0");
+    elEn.textContent = m.en;
+    elTime.textContent = m.time;
+    elTitle.textContent = m.title;
+    elCaption.textContent = m.caption;
+    copy.classList.add("is-shown");
+    if (copy.animate && !SNAP) {
+      copy.animate([ { opacity: 0, transform: "translateY(7px)" }, { opacity: 1, transform: "translateY(0)" } ], { duration: 420, easing: "cubic-bezier(.22,.8,.28,1)" });
+    }
+    for (const el of ticksEl.children) el.classList.toggle("is-active", Number(el.dataset.k) === k);
+    live.textContent = "第" + (k + 1) + "章，" + m.time + "，" + m.title + "。" + m.caption;
+    if (audio) audio.setChapter(k);
+  }
+
+  let transportState = "";
+  function syncTransport() {
+    const state = playing ? "playing" : (t >= TOTAL - 0.03 ? "ended" : "paused");
+    if (state !== transportState) {
+      transportState = state;
+      playBtn.innerHTML = state === "playing" ? ICON_PAUSE : (state === "ended" ? ICON_REPLAY : ICON_PLAY);
+      playBtn.setAttribute("aria-label", state === "playing" ? "暂停" : (state === "ended" ? "再看一遍" : "播放"));
+    }
+  }
+
+  function updateUI(tt) {
+    const k = chapterIndexAt(tt);
+    if (k !== currentChapter) updateChapter(k);
+    const ended = tt >= END_OVERLAY_AT;
+    app.classList.toggle("is-ended", ended);
+    endOverlay.setAttribute("aria-hidden", ended ? "false" : "true");
+    intro.classList.toggle("is-hidden", ended || tt >= 1.45);
+    copy.classList.toggle("is-shown", k >= 0);
+    chapterEl.classList.toggle("is-visible", k >= 0);
+    const pct = clamp(tt / TOTAL, 0, 1) * 100;
+    railFill.style.width = pct + "%";
+    thumb.style.left = pct + "%";
+    timeline.setAttribute("aria-valuenow", tt.toFixed(1));
+    if (k >= 0) timeline.setAttribute("aria-valuetext", "第" + (k + 1) + "章，" + meta[k].time + " " + meta[k].title);
+    else timeline.setAttribute("aria-valuetext", "片头");
+    syncTransport();
+  }
+
+  function setPlaying(next) {
+    if (next && t >= TOTAL - 0.02) { restart(); return; }
+    playing = next;
+    if (audio) {
+      audio.setPlaying(playing);
+      audio.setChapter(chapterIndexAt(t));
+    }
+    syncTransport();
+  }
+
+  function togglePlaying() {
+    if (t >= TOTAL - 0.02 && !playing) { restart(); return; }
+    setPlaying(!playing);
+  }
+
+  function restart() {
+    t = 0; playing = true; currentChapter = -1; lastFrameTime = performance.now();
+    app.classList.remove("is-ended");
+    endOverlay.setAttribute("aria-hidden", "true");
+    intro.classList.remove("is-hidden");
+    transportState = "";
+    if (audio) { audio.setChapter(0); audio.setPlaying(true); }
+    syncTransport();
+    updateUI(0);
+    renderAt(0);
+  }
+
+  function seekTo(tt) {
+    t = clamp(tt, 0, TOTAL);
+    lastFrameTime = performance.now();
+    if (t >= TOTAL - 0.02) playing = false;
+    renderAt(t);
+    updateUI(t);
+    syncTransport();
+    if (audio) audio.setChapter(chapterIndexAt(t));
+  }
+
+  function valueFromX(clientX) {
+    const r = timeline.getBoundingClientRect();
+    return clamp((clientX - r.left) / r.width, 0, 1) * TOTAL;
+  }
+
+  timeline.addEventListener("pointerdown", function (e) {
+    if (e.target.closest && e.target.closest(".tick")) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.preventDefault();
+    dragging = true; wasPlaying = playing; playing = false;
+    if (audio) audio.setPlaying(false);
+    try { timeline.setPointerCapture(e.pointerId); } catch (err) {}
+    seekTo(valueFromX(e.clientX));
+    syncTransport();
+  });
+  timeline.addEventListener("pointermove", function (e) {
+    if (!dragging) return;
+    seekTo(valueFromX(e.clientX));
+  });
+  function finishDrag(e) {
+    if (!dragging) return;
+    dragging = false;
+    try { timeline.releasePointerCapture(e.pointerId); } catch (err) {}
+    if (wasPlaying && t < TOTAL - 0.02) { playing = true; if (audio) audio.setPlaying(true); }
+    else { playing = false; if (audio) audio.setPlaying(false); }
+    lastFrameTime = performance.now();
+    syncTransport();
+  }
+  timeline.addEventListener("pointerup", finishDrag);
+  timeline.addEventListener("pointercancel", finishDrag);
+
+  timeline.addEventListener("keydown", function (e) {
+    const key = e.key;
+    if (key === "ArrowLeft" || key === "ArrowRight") {
+      e.preventDefault(); e.stopPropagation();
+      const step = e.shiftKey ? 5 : 1;
+      seekTo(t + (key === "ArrowRight" ? step : -step));
+    } else if (key === "Home") { e.preventDefault(); e.stopPropagation(); seekTo(0); }
+    else if (key === "End") { e.preventDefault(); e.stopPropagation(); seekTo(TOTAL); }
+    else if (key === "PageUp" || key === "PageDown") {
+      e.preventDefault(); e.stopPropagation();
+      const k = Math.max(0, Math.min(7, (currentChapter < 0 ? 0 : currentChapter) + (key === "PageDown" ? 1 : -1)));
+      seekTo(ART_START[k]);
+    }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    const target = e.target;
+    const isButton = target && target.closest && target.closest("button");
+    if (e.code === "Space" || e.key === " ") {
+      if (isButton) return;
+      e.preventDefault(); togglePlaying(); return;
+    }
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      if (target === timeline) return;
+      e.preventDefault();
+      const step = e.shiftKey ? 5 : 1;
+      seekTo(t + (e.key === "ArrowRight" ? step : -step)); return;
+    }
+    if (e.key === "Home") { if (target === timeline) return; e.preventDefault(); seekTo(0); return; }
+    if (e.key === "End") { if (target === timeline) return; e.preventDefault(); seekTo(TOTAL); return; }
+    if (e.key === "PageUp" || e.key === "PageDown") {
+      if (target === timeline) return;
+      e.preventDefault();
+      const k = Math.max(0, Math.min(7, (currentChapter < 0 ? 0 : currentChapter) + (e.key === "PageDown" ? 1 : -1)));
+      seekTo(ART_START[k]); return;
+    }
+    if (e.key === "r" || e.key === "R") { restart(); }
+    if (e.key === "m" || e.key === "M") { if (audio) { audio.toggle(); syncSoundUI(); } }
+  });
+
+  playBtn.addEventListener("click", togglePlaying);
+  restartBtn.addEventListener("click", restart);
+  replayBtn.addEventListener("click", restart);
+
+  fsBtn.addEventListener("click", function () {
+    try {
+      let p = null;
+      if (!document.fullscreenElement) {
+        if (document.documentElement.requestFullscreen) p = document.documentElement.requestFullscreen();
+      } else if (document.exitFullscreen) {
+        p = document.exitFullscreen();
+      }
+      if (p && typeof p.catch === "function") p.catch(function () {});
+    } catch (err) {}
+  });
+
+  /* Mouse/touch clicks on a control should not leave keyboard focus parked on it,
+     so that Space can keep toggling playback after choosing a tick. */
+  document.addEventListener("pointerdown", function (e) {
+    const b = e.target && e.target.closest && e.target.closest("button");
+    if (b) setTimeout(function () { b.blur(); }, 0);
+  }, true);
+
+  window.addEventListener("resize", function () { resizeCanvas(); });
+  window.addEventListener("orientationchange", function () { resizeCanvas(); });
+
+  /* optional URL params for previewing exact moments: ?t=35&pause=1 */
+  const params = new URLSearchParams(window.location.search);
+  const qT = parseFloat(params.get("t"));
+  const qPause = params.get("pause") === "1" || params.get("paused") === "1";
+  if (Number.isFinite(qT)) { SNAP = true; document.documentElement.classList.add("snap"); t = clamp(qT, 0, TOTAL); playing = false; }
+  else if (qPause || reducedMotion) { playing = false; }
+  else { playing = true; }
+
+  createGrain();
+  resizeCanvas();
+  updateUI(t);
+  syncTransport();
+  renderAt(t);
+  lastFrameTime = performance.now();
+  if (audio) { audio.setChapter(chapterIndexAt(t)); audio.setPlaying(playing); }
+
+  function frame(now) {
+    const dt = clamp((now - lastFrameTime) / 1000, 0, 0.08);
+    lastFrameTime = now;
+    if (playing) {
+      t += dt;
+      if (t >= TOTAL) { t = TOTAL; playing = false; if (audio) audio.setPlaying(false); }
+    }
+    renderAt(t);
+    updateUI(t);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  window.__oneDay = {
+    TOTAL: TOTAL, DRAW_END: DRAW_END, CH_START: CH_START, ART_START: ART_START,
+    seek: seekTo, pause: function () { setPlaying(false); }, play: function () { setPlaying(true); },
+    state: function () { return { t: t, playing: playing, chapter: currentChapter }; }
+    , audio: audio
+  };
+})();</script>
+</body>
+</html>

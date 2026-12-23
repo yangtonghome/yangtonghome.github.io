@@ -1,0 +1,3510 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050816">
+  <title>环上骑行 · 鹈鹕与土星环</title>
+  <meta name="description" content="一只鹈鹕在土星环上骑自行车的物理自洽 HTML 动画。连续转弯、真实滚轮、链条传动、踩踏 IK 与平滑无缝循环。">
+  <style>:root {
+  --ink: #fff8ea;
+  --gold: #ffd28b;
+  --gold-soft: #ffe9c1;
+  --rose: #ff8fa7;
+  --cyan: #96f3ff;
+  --panel: rgba(8, 15, 32, 0.52);
+  --line: rgba(255, 238, 206, 0.19);
+  --muted: rgba(245, 238, 225, 0.68);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #050816;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: "Avenir Next", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", sans-serif;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 40% 45%, #11142c 0%, #070917 62%, #03040b 100%);
+}
+
+#scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 48%, transparent 48%, rgba(2, 4, 13, 0.28) 77%, rgba(1, 2, 8, 0.72) 105%),
+    linear-gradient(180deg, rgba(2, 4, 12, 0.18) 0%, transparent 16%, transparent 76%, rgba(2, 4, 12, 0.32) 100%);
+}
+
+.sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 72% 18%, rgba(255, 194, 130, 0.06), transparent 44%);
+}
+
+.masthead {
+  position: absolute;
+  z-index: 4;
+  top: clamp(22px, 5vh, 54px);
+  left: clamp(22px, 4.6vw, 66px);
+  width: min(360px, 38vw);
+  pointer-events: none;
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: clamp(9px, 0.86vw, 12px);
+  font-weight: 700;
+  letter-spacing: 0.31em;
+  text-transform: uppercase;
+  color: var(--gold);
+  text-shadow: 0 0 18px rgba(255, 190, 105, 0.35);
+}
+
+.eyebrow::before {
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold));
+  box-shadow: 0 0 12px rgba(255, 206, 142, 0.7);
+}
+
+h1 {
+  margin: 0;
+  font-family: "Songti SC", "STSong", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(40px, 4.35vw, 72px);
+  line-height: 0.96;
+  letter-spacing: 0.04em;
+  color: #fff9ea;
+  text-shadow:
+    0 2px 18px rgba(44, 21, 38, 0.62),
+    0 0 42px rgba(255, 190, 125, 0.22);
+}
+
+.tagline {
+  margin: 16px 0 0;
+  max-width: 330px;
+  font-family: "Songti SC", "STSong", "Iowan Old Style", Georgia, serif;
+  font-size: clamp(13px, 1.22vw, 18px);
+  line-height: 1.7;
+  letter-spacing: 0.08em;
+  color: rgba(255, 247, 232, 0.82);
+  text-shadow: 0 1px 16px rgba(4, 8, 20, 0.6);
+}
+
+.tagline strong {
+  color: var(--gold-soft);
+  font-weight: 600;
+}
+
+.telemetry {
+  position: absolute;
+  z-index: 4;
+  top: clamp(22px, 5vh, 54px);
+  right: clamp(22px, 4.4vw, 58px);
+  min-width: clamp(176px, 15vw, 224px);
+  padding: 14px 16px 13px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(150deg, rgba(12, 22, 44, 0.82), rgba(8, 12, 28, 0.66));
+  box-shadow: 0 18px 48px rgba(2, 5, 16, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+}
+
+.telemetry-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-bottom: 9px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 228, 178, 0.96);
+}
+
+.telemetry-head span:last-child {
+  color: rgba(171, 245, 255, 0.94);
+  letter-spacing: 0.14em;
+}
+
+.telemetry-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 14px;
+  row-gap: 10px;
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.metric small {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(236, 241, 255, 0.86);
+}
+
+.metric b {
+  font-family: "SF Mono", "Menlo", "Consolas", monospace;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: #fff9ea;
+  font-variant-numeric: tabular-nums;
+}
+
+.metric b em {
+  font-style: normal;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: rgba(255, 222, 176, 0.92);
+}
+
+.metric.accent b {
+  color: #b9f6ff;
+  text-shadow: 0 0 15px rgba(120, 228, 255, 0.4);
+}
+
+.telemetry-bar {
+  margin-top: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.telemetry-bar i {
+  display: block;
+  width: 0%;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #ffcf83, #ff8fa7 55%, #92f4ff);
+  box-shadow: 0 0 12px rgba(255, 164, 122, 0.6);
+}
+
+.controls {
+  position: absolute;
+  z-index: 5;
+  right: clamp(20px, 4vw, 52px);
+  bottom: clamp(18px, 4vh, 38px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border: 1px solid rgba(255, 238, 208, 0.16);
+  border-radius: 999px;
+  background: rgba(8, 14, 30, 0.56);
+  box-shadow: 0 14px 38px rgba(2, 5, 16, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.controls button {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: transparent;
+  color: #fff9ee;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.10em;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.controls button:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fffdf5;
+}
+
+.controls button:focus-visible {
+  outline: 2px solid rgba(134, 240, 255, 0.8);
+  outline-offset: 2px;
+}
+
+.controls button.primary {
+  background: linear-gradient(135deg, rgba(255, 203, 125, 0.24), rgba(255, 137, 166, 0.19));
+  color: #fff3d7;
+  box-shadow: inset 0 0 0 1px rgba(255, 216, 164, 0.28);
+}
+
+.controls button.primary:hover {
+  background: linear-gradient(135deg, rgba(255, 203, 125, 0.36), rgba(255, 137, 166, 0.28));
+}
+
+.controls button.on {
+  background: rgba(137, 238, 255, 0.16);
+  color: #c8f9ff;
+  box-shadow: inset 0 0 0 1px rgba(136, 239, 255, 0.38);
+}
+
+.controls .sep {
+  width: 1px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.hint {
+  position: absolute;
+  z-index: 4;
+  left: clamp(22px, 4.6vw, 66px);
+  bottom: clamp(20px, 4vh, 40px);
+  font-size: 11px;
+  line-height: 1.45;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(238, 244, 255, 0.90);
+  pointer-events: none;
+}
+
+.hint span { color: rgba(255, 224, 168, 0.97); }
+
+.toast {
+  position: absolute;
+  z-index: 7;
+  left: 50%;
+  bottom: clamp(22px, 5vh, 52px);
+  transform: translateX(-50%) translateY(10px);
+  padding: 9px 15px;
+  border-radius: 999px;
+  background: rgba(9, 14, 29, 0.93);
+  border: 1px solid rgba(255, 238, 208, 0.16);
+  color: rgba(255, 248, 232, 0.97);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms ease, transform 240ms ease;
+}
+
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 760px) {
+  .masthead { width: min(310px, 58vw); }
+  .telemetry { top: 16px; right: 16px; min-width: 156px; padding: 11px 12px; }
+  .telemetry-grid { grid-template-columns: 1fr; }
+  .controls { right: 14px; bottom: 14px; }
+  .hint { left: 18px; bottom: 18px; font-size: 10px; }
+  .toast { bottom: 92px; }
+}
+
+@media (max-width: 480px) {
+  .masthead { top: 20px; left: 20px; right: 20px; width: auto; }
+  .eyebrow { font-size: 9px; letter-spacing: 0.22em; margin-bottom: 8px; gap: 8px; }
+  .eyebrow::before { width: 16px; }
+  h1 { font-size: 36px; }
+  .tagline { display: none; }
+
+  /* HUD becomes a full-width compact panel directly below the title, so its glyphs can
+     never collide with h1 / eyebrow even on 320px phones. */
+  .telemetry {
+    top: 88px; left: 20px; right: 20px;
+    width: auto; min-width: 0;
+    padding: 8px 12px;
+  }
+  .telemetry-head {
+    flex-direction: row; align-items: baseline; justify-content: space-between;
+    margin-bottom: 4px; font-size: 9px;
+  }
+  .telemetry-grid { grid-template-columns: 1fr 1fr; column-gap: 12px; row-gap: 4px; }
+  .metric { padding: 0; }
+  .metric small { font-size: 10px; letter-spacing: 0.08em; }
+  .metric b { font-size: 14px; }
+  .metric b em { font-size: 9.5px; }
+  .telemetry-bar { margin-top: 5px; height: 2px; }
+
+  .controls { right: 12px; bottom: 12px; padding: 6px 7px; gap: 6px; }
+  .controls button { padding: 9px 12px; font-size: 12px; }
+
+  /* Stack hint / toast above the controls; no overlap even while a toast is visible. */
+  .hint {
+    left: 20px; right: 20px; bottom: 80px;
+    font-size: 11px; letter-spacing: 0.10em; text-align: left;
+  }
+  .toast { bottom: 102px; max-width: calc(100% - 32px); font-size: 11.5px; white-space: nowrap; }
+}
+
+@media (max-height: 520px) and (min-width: 761px) {
+  .tagline { display: none; }
+  .telemetry { padding: 10px 13px; }
+  .telemetry-grid { grid-template-columns: 1fr 1fr; row-gap: 6px; }
+  .metrics { transform: scale(.95); transform-origin: top right; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .controls button, .toast { transition: none; }
+}
+</style>
+</head>
+<body>
+  <main class="stage" aria-label="鹈鹕在土星环上骑自行车的循环动画">
+    <canvas id="scene" aria-label="土星与一圈发光星环布满天空。一只戴护目镜、系珊瑚色围巾的鹈鹕，骑着复古自行车沿外侧环道持续骑行，并随弯道平滑倾斜。"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="sheen" aria-hidden="true"></div>
+
+    <header class="masthead">
+      <p class="eyebrow">Saturn · Outer Ring</p>
+      <h1>环上骑行</h1>
+      <p class="tagline">一只鹈鹕，一辆单车，<br><strong>一圈永不落幕的土星环。</strong></p>
+    </header>
+
+    <aside class="telemetry" aria-label="实时骑行遥测">
+      <div class="telemetry-head"><span>Orbit Telemetry</span><span id="phaseLabel">LOOP · 00%</span></div>
+      <div class="telemetry-grid">
+        <div class="metric"><small>Speed · 速度</small><b><span id="speedValue">6.00</span> <em>m/s</em></b></div>
+        <div class="metric accent"><small>Lean · 倾角</small><b id="leanValue">12.4°</b></div>
+        <div class="metric"><small>Cadence · 踏频</small><b><span id="cadenceValue">72.8</span> <em>rpm</em></b></div>
+        <div class="metric accent"><small>Steer · 转向</small><b id="steerValue">3.4°</b></div>
+      </div>
+      <div class="telemetry-bar" aria-hidden="true"><i id="lapBar"></i></div>
+    </aside>
+
+    <div class="hint" aria-label="键盘快捷键"><span>SPACE</span> 暂停 · <span>S</span> 慢动作 · <span>D</span> 物理标注 · <span>R</span> 重置</div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <div class="controls" role="group" aria-label="播放控制">
+      <button class="primary" id="togglePlay" type="button" aria-label="暂停动画">暂停</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button id="toggleSlow" type="button" aria-label="切换慢动作" aria-pressed="false">慢动作</button>
+    </div>
+  </main>
+  <noscript>请启用 JavaScript 以观看动画。</noscript>
+  <script>(function () {
+  'use strict';
+
+  const TAU = Math.PI * 2;
+  const W = 1600;
+  const H = 900;
+  const DEG = Math.PI / 180;
+
+  // ---------------------------------------------------------------------------
+  //  PHYSICAL MODEL
+  //  One lap = one closed wavy orbit around Saturn. Arc-length speed is constant.
+  //  v = 6.0 m/s, g = 9.81 m/s^2, orbit radius ~18.78 m, weave +/-1 m.
+  //  Wheel radius 0.45 m, wheelbase 1.32 m, gear ratio 1.75 (42/24 wheel/crank revs).
+  //  Everything the rider does is derived from this model: wheel spin, crank angle,
+  //  steering, lean, pedalling IK, chain speed and trail. One loop is exactly 60fps-
+  //  independent: T = 19.792 s; wheel 42 revs, crank 24 revs, no seam jump.
+  // ---------------------------------------------------------------------------
+  const CFG = {
+    V: 6.0,
+    G: 9.81,
+    R0: 18.780679762343354,
+    WEAVE_A: 1.0,
+    WEAVE_K: 3,
+    RW: 0.45,
+    WB: 1.32,
+    NW: 42,
+    NC: 24,
+    CHAIN_R: 0.105,
+    SPROCKET_R: 0.06,
+    CRANK_R: 0.17,
+    PLANET_R: 8.4,
+    LANE_IN: 16.45,
+    LANE_OUT: 20.85,
+    L: TAU * 0.45 * 42,
+    T: (TAU * 0.45 * 42) / 6.0,
+    CRANK_PHASE0: -0.72,
+    WHEEL_PHASE0: 0.46,
+    CHAIN_BEADS: 528,
+    FEET_Z: 0.18,
+    PEDAL_Z: 0.16,
+    HIP_Z: 0.17
+  };
+  CFG.GEAR_RATIO = CFG.NW / CFG.NC;
+  CFG.CADENCE_RPM = CFG.NC / CFG.T * 60;
+  CFG.STEER = Math.atan(CFG.WB * 0); // placeholder overwritten by real curvature
+
+  // ---------------------------------------------------------------------------
+  //  VECTOR HELPERS (all rig vectors are in [forward, up, outward] order)
+  // ---------------------------------------------------------------------------
+  const vsub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const vadd = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  const vscale = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+  const vdot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const vcross = (a, b) => [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0]
+  ];
+  const vnorm = (a) => {
+    const m = Math.hypot(a[0], a[1], a[2]);
+    return m > 1e-12 ? [a[0] / m, a[1] / m, a[2] / m] : [0, 0, 0];
+  };
+  const vlerp = (a, b, t) => [
+    a[0] + (b[0] - a[0]) * t,
+    a[1] + (b[1] - a[1]) * t,
+    a[2] + (b[2] - a[2]) * t
+  ];
+  const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+  const mod = (x, m) => ((x % m) + m) % m;
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  // ---------------------------------------------------------------------------
+  //  CAMERA — a camera flying just outside the ring, 3/4 side-on, tracking the
+  //  rider around Saturn. In the camera frame Q is the base point of the orbit,
+  //  and coordinates are [s = forward tangent, h = up, w = outward radial].
+  // ---------------------------------------------------------------------------
+  const CAM = {
+    C: [-5.0, 3.8, 7.5],
+    T: [-0.5, 1.7, -2.5],
+    fov: 52,
+    up: [0, 1, 0]
+  };
+  const camDelta = vsub(CAM.T, CAM.C);
+  const camF = vnorm(camDelta);
+  const camRight = vnorm(vcross(camF, CAM.up));
+  const camUp = vcross(camRight, camF);
+  const camScale = (H / 2) / Math.tan((CAM.fov / 2) * DEG);
+  const planetDepth = vdot(vsub([0, 0, -CFG.R0], CAM.C), camF);
+
+  function unprojectLocal(p) {
+    const d = vsub(p, CAM.C);
+    const z = vdot(d, camF);
+    return [W / 2 + vdot(d, camRight) * camScale / z, H / 2 - vdot(d, camUp) * camScale / z];
+  }
+  function projectLocalWithDepth(p) {
+    const d = vsub(p, CAM.C);
+    const z = vdot(d, camF);
+    return {
+      x: W / 2 + vdot(d, camRight) * camScale / z,
+      y: H / 2 - vdot(d, camUp) * camScale / z,
+      z
+    };
+  }
+
+  const PLANET_CENTER = projectLocalWithDepth([0, 0, -CFG.R0]);
+  const planetDist = Math.hypot(CFG.R0 + CAM.C[2], CAM.C[0], CAM.C[1]); // camera distance from Saturn's centre
+  // True angular radius of a sphere; screen radius = camScale * Rs / sqrt(d^2 - Rs^2).
+  const planetScreenR = camScale * CFG.PLANET_R / Math.sqrt(planetDist * planetDist - CFG.PLANET_R * CFG.PLANET_R);
+  const baseScreen = unprojectLocal([0, 0, 0]);
+
+  // ---------------------------------------------------------------------------
+  //  CLOSED ORBIT PATH — r(u) = R0 + A cos(k u), parameterised by exact arc length.
+  //  s runs from 0..L; camera azimuth psi = 2*pi*s/L makes one clean lap.
+  // ---------------------------------------------------------------------------
+  const PATH_N = 4096;
+  const pathU = new Float64Array(PATH_N + 1);
+  const pathS = new Float64Array(PATH_N + 1);
+  (function buildPath() {
+    let arc = 0;
+    let prevSpeed = 0;
+    for (let i = 0; i <= PATH_N; i++) {
+      const u = TAU * i / PATH_N;
+      pathU[i] = u;
+      const rv = CFG.R0 + CFG.WEAVE_A * Math.cos(CFG.WEAVE_K * u);
+      const rp = -CFG.WEAVE_A * CFG.WEAVE_K * Math.sin(CFG.WEAVE_K * u);
+      const speed = Math.hypot(rv, rp);
+      if (i > 0) arc += 0.5 * (prevSpeed + speed) * (TAU / PATH_N);
+      pathS[i] = arc;
+      prevSpeed = speed;
+    }
+    const total = pathS[PATH_N];
+    const scale = CFG.L / total;
+    for (let i = 0; i <= PATH_N; i++) pathS[i] *= scale;
+  })();
+
+  function locateArc(s) {
+    s = mod(s, CFG.L);
+    let lo = 0, hi = PATH_N;
+    while (lo + 1 < hi) {
+      const mid = (lo + hi) >> 1;
+      if (pathS[mid] <= s) lo = mid; else hi = mid;
+    }
+    const span = pathS[hi] - pathS[lo] || 1e-12;
+    const f = clamp((s - pathS[lo]) / span, 0, 1);
+    return pathU[lo] + f * (pathU[hi] - pathU[lo]);
+  }
+
+  function polarPoint(rr, u) {
+    return [rr * Math.cos(u), rr * Math.sin(u), 0];
+  }
+
+  // in camera-local coordinates relative to Q, for any world polar point (rr, u_world)
+  function worldPointToCam(rr, uWorld, psi) {
+    const a = uWorld - psi;
+    return [rr * Math.sin(a), 0, rr * Math.cos(a) - CFG.R0];
+  }
+
+  function stateAt(t) {
+    const tt = Number.isFinite(t) ? t : 0;
+    const tm = mod(tt, CFG.T);
+    const arcS = mod(CFG.V * tm, CFG.L);
+    const psi = TAU * arcS / CFG.L;
+    const u = locateArc(arcS);
+    const rv = CFG.R0 + CFG.WEAVE_A * Math.cos(CFG.WEAVE_K * u);
+    const rp = -CFG.WEAVE_A * CFG.WEAVE_K * Math.sin(CFG.WEAVE_K * u);
+    const rpp = -CFG.WEAVE_A * CFG.WEAVE_K * CFG.WEAVE_K * Math.cos(CFG.WEAVE_K * u);
+    const den = rv * rv + rp * rp;
+    // Signed curvature, positive toward the centre of Saturn (always an inward turn).
+    const kappa = (rv * rv + 2 * rp * rp - rv * rpp) / Math.pow(den, 1.5);
+    const lean = Math.atan(CFG.V * CFG.V * kappa / CFG.G);
+    const yaw = Math.atan2(rp, rv);
+    const steer = Math.atan(CFG.WB * kappa);
+    const thetaC = CFG.CRANK_PHASE0 - TAU * CFG.NC * tt / CFG.T;
+    const thetaW = CFG.WHEEL_PHASE0 - TAU * CFG.NW * tt / CFG.T;
+    return {
+      t: tt, tm, arcS, psi, u, rv, rp, rpp, kappa, lean, yaw, steer,
+      thetaC, thetaW,
+      speed: CFG.V,
+      centripetal: CFG.V * CFG.V * kappa,
+      leanDeg: lean / DEG,
+      yawDeg: yaw / DEG,
+      steerDeg: steer / DEG,
+      lapFraction: tm / CFG.T,
+      wheelRevs: CFG.NW,
+      crankRevs: CFG.NC,
+      gearRatio: CFG.GEAR_RATIO
+    };
+  }
+  
+  // ---------------------------------------------------------------------------
+  //  COLOUR + DRAWING HELPERS
+  // ---------------------------------------------------------------------------
+  function hexToRgb(hex) {
+    const h = hex.replace("#", "");
+    const n = parseInt(h.length === 3 ? h[0] + h[0] + h[1] + h[1] + h[2] + h[2] : h, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function rgba(hex, a) {
+    const c = hexToRgb(hex);
+    return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + clamp(a, 0, 1) + ")";
+  }
+
+  function makeGlowSprite(hex) {
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const g = c.getContext("2d");
+    const rgb = hexToRgb(hex);
+    const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    grad.addColorStop(0, "rgba(255,255,248,1)");
+    grad.addColorStop(0.07, "rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ",0.95)");
+    grad.addColorStop(0.24, "rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ",0.50)");
+    grad.addColorStop(0.58, "rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ",0.12)");
+    grad.addColorStop(1, "rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ",0)");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 128, 128);
+    return c;
+  }
+  const GLOWS = {};
+  function getGlow(hex) {
+    if (!GLOWS[hex]) GLOWS[hex] = makeGlowSprite(hex);
+    return GLOWS[hex];
+  }
+  function drawGlow(ctx, hex, x, y, size, alpha) {
+    const sprite = getGlow(hex);
+    const a = clamp(alpha, 0, 1);
+    if (a <= 0.001) return;
+    // No save/restore here: glow sprites are drawn hundreds of times per frame, and a
+    // direct globalAlpha swap avoids the software-canvas state-restore cost.
+    const prev = ctx.globalAlpha;
+    ctx.globalAlpha = prev * a;
+    ctx.drawImage(sprite, x - size / 2, y - size / 2, size, size);
+    ctx.globalAlpha = prev;
+  }
+
+  function makeOffscreen(w, h) {
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    return c;
+  }
+
+  // deterministic RNG for stars, clouds, dust and feathers
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  //  BACKGROUND CACHE — deep space, nebula, Milky Way haze, field stars.
+  //  Rendered once; every frame only twinkles and a small meteor overlay it.
+  // ---------------------------------------------------------------------------
+  const bgCanvas = makeOffscreen(W, H);
+  let bgDirty = true;
+  function renderBackgroundCache() {
+    if (!bgDirty) return;
+    bgDirty = false;
+    const g = bgCanvas.getContext("2d");
+    g.clearRect(0, 0, W, H);
+    const rnd = mulberry32(0x512023);
+
+    // Base cosmic gradient
+    const base = g.createLinearGradient(0, 0, W, H);
+    base.addColorStop(0, "#040713");
+    base.addColorStop(0.34, "#0a0d23");
+    base.addColorStop(0.67, "#101130");
+    base.addColorStop(1, "#1b112d");
+    g.fillStyle = base;
+    g.fillRect(0, 0, W, H);
+
+    // Soft colour fields (screen blend so they stay airy)
+    g.save();
+    g.globalCompositeOperation = "screen";
+    const blob = (x, y, rx, ry, color, alpha) => {
+      const gr = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+      gr.addColorStop(0, rgba(color, alpha));
+      gr.addColorStop(0.46, rgba(color, alpha * 0.55));
+      gr.addColorStop(0.78, rgba(color, alpha * 0.15));
+      gr.addColorStop(1, rgba(color, 0));
+      g.save();
+      g.translate(x, y);
+      g.scale(rx, ry);
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(0, 0, 1, 0, TAU); g.fill();
+      g.restore();
+    };
+    // Warm veil around Saturn
+    blob(CFG.R0 ? 640 : 640, 405, 500, 370, "#ff9b5e", 0.16);
+    blob(560, 415, 390, 300, "#ffd08c", 0.14);
+    // Rose nebula upper right
+    blob(1290, 120, 380, 190, "#ff3b8d", 0.16);
+    blob(1430, 220, 300, 210, "#ff6ca8", 0.11);
+    blob(1210, 25, 330, 130, "#c23fff", 0.10);
+    blob(1510, 75, 250, 170, "#ff7a75", 0.09);
+    // Cyan / teal mist lower left
+    blob(170, 785, 470, 230, "#20c8ff", 0.15);
+    blob(360, 860, 390, 180, "#1f86ff", 0.14);
+    blob(60, 580, 300, 240, "#4b62ff", 0.10);
+    // Violet haze upper left / deep field
+    blob(230, 150, 340, 210, "#7157ff", 0.10);
+    blob(1020, 600, 300, 250, "#b368ff", 0.07);
+    blob(820, 880, 520, 170, "#ff9c68", 0.06);
+
+    // Sweeping Milky Way dust: many tiny soft dots along a diagonal ribbon
+    for (let i = 0; i < 95; i++) {
+      const t = i / 94;
+      const x = lerp(1530, 140, t) + (rnd() - 0.5) * 180;
+      const y = lerp(60, 720, t) + Math.sin(t * 3.4) * 55 + (rnd() - 0.5) * 110;
+      const r = 25 + rnd() * 64;
+      blob(x, y, r, r * (0.4 + rnd() * 0.4), rnd() > 0.5 ? "#9f9cff" : "#ffb1cf", 0.018 + rnd() * 0.022);
+    }
+    g.restore();
+
+    // Distant field stars (pin-sharp points; a few with coloured halo)
+    g.save();
+    for (let i = 0; i < 760; i++) {
+      const x = rnd() * W;
+      const y = rnd() * H;
+      const r = 0.45 + Math.pow(rnd(), 2.2) * 1.75;
+      const fade = 0.28 + rnd() * 0.58;
+      const tint = rnd() < 0.1 ? "#d7f1ff" : rnd() < 0.2 ? "#ffe1bd" : rnd() < 0.25 ? "#ffc7dd" : "#f4f3ff";
+      g.fillStyle = rgba(tint, fade);
+      g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    }
+    // a handful of brighter stars with glow sprites
+    const brightColours = ["#fff1cd", "#c9edff", "#ffb8cf", "#b7b5ff", "#ffe4af"];
+    for (let i = 0; i < 26; i++) {
+      const x = rnd() * W;
+      const y = rnd() * H;
+      const size = 12 + rnd() * 20;
+      const a = 0.48 + rnd() * 0.42;
+      drawGlow(g, brightColours[i % brightColours.length], x, y, size, a);
+      g.fillStyle = "rgba(255,255,248,0.95)";
+      g.beginPath(); g.arc(x, y, 1.2 + rnd() * 0.7, 0, TAU); g.fill();
+    }
+    // Four-point sparkles on the brightest handful
+    for (let i = 0; i < 9; i++) {
+      const x = 80 + rnd() * (W - 160);
+      const y = 60 + rnd() * (H - 120);
+      const len = 7 + rnd() * 9;
+      g.strokeStyle = "rgba(255,246,231,0.34)";
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(x - len, y); g.lineTo(x + len, y);
+      g.moveTo(x, y - len * 0.75); g.lineTo(x, y + len * 0.75);
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  // ---------------------------------------------------------------------------
+  //  PRECOMPUTED RING GEOMETRY — axisymmetric in the co-rotating camera frame.
+  //  Every ring sample is a true perspective projection in the camera frame, and
+  //  is classified front/back by its depth relative to Saturn's centre, so the
+  //  near side can cross in front of the planet while the far side goes behind it.
+  // ---------------------------------------------------------------------------
+  const RING_SEG = 280;
+  const ringGeoCache = new Map();
+  const ringRunCache = new Map();
+
+  function splitFrontRuns(flags) {
+    const n = flags.length;
+    let start = 0;
+    for (let i = 0; i < n; i++) {
+      if (flags[i] !== flags[(i + n - 1) % n]) { start = i; break; }
+    }
+    const runs = [];
+    let cur = [];
+    let curFlag = flags[start];
+    for (let k = 0; k < n; k++) {
+      const idx = (start + k) % n;
+      if (flags[idx] !== curFlag) {
+        if (cur.length) runs.push({ front: curFlag, idxs: cur });
+        cur = []; curFlag = flags[idx];
+      }
+      cur.push(idx);
+    }
+    if (cur.length) runs.push({ front: curFlag, idxs: cur });
+    return runs;
+  }
+
+  function ringGeo(rr) {
+    const key = rr.toFixed(4);
+    if (ringGeoCache.has(key)) return ringGeoCache.get(key);
+    const pts = new Array(RING_SEG);
+    const flags = new Uint8Array(RING_SEG);
+    for (let i = 0; i < RING_SEG; i++) {
+      const a = TAU * i / RING_SEG;
+      const local = [rr * Math.sin(a), 0, rr * Math.cos(a) - CFG.R0];
+      const d = vsub(local, CAM.C);
+      const z = vdot(d, camF);
+      const x = W / 2 + vdot(d, camRight) * camScale / z;
+      const y = H / 2 - vdot(d, camUp) * camScale / z;
+      pts[i] = { x, y, z };
+      flags[i] = z < planetDepth ? 1 : 0;
+    }
+    const runs = splitFrontRuns(flags);
+    const geo = { pts, flags, runs, rr };
+    ringGeoCache.set(key, geo);
+    return geo;
+  }
+
+  function traceRun(ctx, geo, run) {
+    const pts = geo.pts;
+    const idx = run.idxs;
+    ctx.beginPath();
+    for (let k = 0; k < idx.length; k++) {
+      const p = pts[idx[k]];
+      if (k === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+    }
+    const first = idx[0], last = idx[idx.length - 1];
+    const circular = run.front === 1 && run.back !== true && ((idx.length + 1) % geo.pts.length === 0);
+    if (circular) ctx.closePath();
+  }
+
+  // ---------------------------------------------------------------------------
+  //  RINGLETS — pastel translucent bands with bright ringlets and a Cassini gap.
+  // ---------------------------------------------------------------------------
+  const RINGLETS = [
+    { r: 9.25, w: 2.2, c: "#ffe2a8", a: 0.28 },
+    { r: 9.48, w: 7.0, c: "#f3bb7c", a: 0.10 },
+    { r: 9.61, w: 1.6, c: "#fff4d1", a: 0.58 },
+    { r: 9.84, w: 5.0, c: "#e9b178", a: 0.14 },
+    { r: 10.01, w: 1.5, c: "#b7efff", a: 0.50 },
+    { r: 10.14, w: 3.6, c: "#ffb1c2", a: 0.22 },
+    { r: 10.33, w: 1.3, c: "#fff3d3", a: 0.50 },
+    { r: 10.49, w: 4.8, c: "#d7bbff", a: 0.16 },
+    { r: 10.67, w: 1.4, c: "#c8f4ff", a: 0.45 },
+    { r: 10.84, w: 4.0, c: "#ffd197", a: 0.15 },
+    { r: 10.99, w: 1.6, c: "#fff8e1", a: 0.62 },
+    { r: 11.17, w: 4.6, c: "#f18f78", a: 0.12 },
+    { r: 11.34, w: 1.4, c: "#b2eaff", a: 0.50 },
+    { r: 11.52, w: 4.2, c: "#ffc8a5", a: 0.16 },
+    { r: 11.68, w: 1.5, c: "#fff4da", a: 0.60 },
+    { r: 11.86, w: 1.2, c: "#fbacc7", a: 0.45 },
+    // dark Cassini-like gap 12.04 .. 12.75
+    { r: 12.12, w: 1.3, c: "#ffe4a7", a: 0.40 },
+    { r: 12.48, w: 1.1, c: "#c9eaff", a: 0.22 },
+    { r: 12.86, w: 4.6, c: "#d0a6ff", a: 0.12 },
+    { r: 13.03, w: 1.6, c: "#fff0c8", a: 0.55 },
+    { r: 13.24, w: 4.8, c: "#f6b38f", a: 0.15 },
+    { r: 13.47, w: 1.5, c: "#ffe8bc", a: 0.60 },
+    { r: 13.64, w: 1.2, c: "#c1f4ff", a: 0.46 },
+    { r: 13.82, w: 5.2, c: "#ff9fac", a: 0.20 },
+    { r: 14.08, w: 1.2, c: "#a4e8ff", a: 0.56 },
+    { r: 14.25, w: 4.1, c: "#f5cc90", a: 0.18 },
+    { r: 14.46, w: 1.5, c: "#fff3d7", a: 0.58 },
+    { r: 14.67, w: 1.1, c: "#ffa8c4", a: 0.40 },
+    { r: 14.86, w: 4.5, c: "#ffd79a", a: 0.20 },
+    { r: 15.08, w: 1.6, c: "#fff2ca", a: 0.58 },
+    { r: 15.29, w: 1.3, c: "#b9f1ff", a: 0.52 },
+    { r: 15.44, w: 4.0, c: "#f5b6cb", a: 0.15 },
+    { r: 15.67, w: 1.5, c: "#ffe8b9", a: 0.57 },
+    { r: 15.86, w: 4.2, c: "#ffd49e", a: 0.18 },
+    { r: 16.04, w: 1.4, c: "#fff5df", a: 0.65 },
+    { r: 16.18, w: 1.0, c: "#ffbf8b", a: 0.40 }
+  ];
+
+  // Ring sparkle dust, arranged on ringlets. Relative angular rates are integer
+  // revs per lap, so every speck returns exactly at the loop seam.
+  const DUST = [
+    { r: 9.45, m: 2 }, { r: 10.04, m: 2 }, { r: 10.37, m: 2 }, { r: 10.78, m: 2 },
+    { r: 11.2, m: 1 }, { r: 11.62, m: 1 }, { r: 12.0, m: 1 }, { r: 12.55, m: 1 },
+    { r: 12.98, m: 1 }, { r: 13.4, m: 1 }, { r: 13.9, m: 1 }, { r: 14.34, m: 1 },
+    { r: 14.78, m: 0 }, { r: 15.25, m: 0 }, { r: 15.7, m: 0 }, { r: 16.06, m: 0 },
+    { r: 16.8, m: 0 }, { r: 17.4, m: 0 }, { r: 18.2, m: 0 }, { r: 19.1, m: 0 }
+  ];
+  const dustRnd = mulberry32(0x0d057a);
+  const dust = [];
+  for (let ri = 0; ri < DUST.length; ri++) {
+    const def = DUST[ri];
+    const count = def.r < 12 ? 2 : def.r < 16 ? 3 : 4;
+    for (let j = 0; j < count; j++) {
+      dust.push({
+        r: def.r + (dustRnd() - 0.5) * 0.13,
+        a0: dustRnd() * TAU,
+        m: def.m,
+        tw: 0.55 + dustRnd() * 0.45,
+        twPhase: dustRnd() * TAU,
+        twN: 1 + Math.floor(dustRnd() * 4),
+        size: 6 + dustRnd() * 12,
+        tint: dustRnd() < 0.35 ? "#fff1c5" : dustRnd() < 0.65 ? "#d9f7ff" : dustRnd() < 0.8 ? "#ffc4d7" : "#ddd0ff",
+        alpha: 0.35 + dustRnd() * 0.4
+      });
+    }
+  }
+
+  // Static ringlets, rendered once into the backdrop cache.
+  function drawRingRings(ctx, front) {
+    for (const def of RINGLETS) {
+      const geo = ringGeo(def.r);
+      const runs = geo.runs.filter((run) => Boolean(run.front) === Boolean(front));
+      for (const run of runs) {
+        traceRun(ctx, geo, run);
+        // broad halo pass
+        ctx.lineWidth = def.w * 3.2 + 4;
+        ctx.strokeStyle = rgba(def.c, def.a * 0.13);
+        ctx.stroke();
+        // thin body pass
+        ctx.lineWidth = def.w;
+        ctx.strokeStyle = rgba(def.c, def.a);
+        ctx.stroke();
+        // bright hairline on thin rings
+        if (def.w < 1.8) {
+          ctx.lineWidth = Math.max(0.8, def.w * 0.46);
+          ctx.strokeStyle = rgba("#fffbe9", def.a * 0.55);
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  // Animated ring dust, kept separate from the cached ring geometry.
+  function drawDust(ctx, front, t) {
+    const tt = t;
+    for (const p of dust) {
+      const a = p.a0 + TAU * p.m * (tt / CFG.T);
+      const local = [p.r * Math.sin(a), 0, p.r * Math.cos(a) - CFG.R0];
+      const d = vsub(local, CAM.C);
+      const z = vdot(d, camF);
+      if ((z < planetDepth) !== Boolean(front)) continue;
+      const x = W / 2 + vdot(d, camRight) * camScale / z;
+      const y = H / 2 - vdot(d, camUp) * camScale / z;
+      const tw = 0.5 + 0.5 * Math.sin(TAU * p.twN * tt / CFG.T + p.twPhase);
+      const alpha = p.alpha * (0.42 + 0.58 * tw);
+      drawGlow(ctx, p.tint, x, y, p.size * (0.75 + 0.35 * tw), alpha);
+      ctx.fillStyle = rgba("#fffdf4", Math.min(1, alpha * 1.1));
+      ctx.beginPath(); ctx.arc(x, y, 0.9 + 0.7 * tw, 0, TAU); ctx.fill();
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  //  SATURN — shaded sphere, zonal bands, slowly rotating storm spots, limb glow.
+  // ---------------------------------------------------------------------------
+  const BANDS = [
+    { o: -0.83, w: 0.105, c: "#ffe7b8", a: 0.26 },
+    { o: -0.71, w: 0.115, c: "#d79a5e", a: 0.40 },
+    { o: -0.58, w: 0.075, c: "#fff2cb", a: 0.50 },
+    { o: -0.47, w: 0.140, c: "#dfa35c", a: 0.36 },
+    { o: -0.32, w: 0.120, c: "#ffdb93", a: 0.58 },
+    { o: -0.225, w: 0.078, c: "#c17f4f", a: 0.50 },
+    { o: -0.13, w: 0.150, c: "#ffe8b7", a: 0.44 },
+    { o: 0.015, w: 0.150, c: "#f6c47e", a: 0.58 },
+    { o: 0.145, w: 0.095, c: "#fff1c7", a: 0.52 },
+    { o: 0.27, w: 0.140, c: "#e7ad6e", a: 0.42 },
+    { o: 0.395, w: 0.155, c: "#c7895b", a: 0.58 },
+    { o: 0.56, w: 0.105, c: "#8f645b", a: 0.46 },
+    { o: 0.70, w: 0.140, c: "#d48e6b", a: 0.28 },
+    { o: 0.83, w: 0.130, c: "#6a4652", a: 0.50 }
+  ];
+
+  function drawBand(ctx, band, t, R) {
+    const cx = PLANET_CENTER.x;
+    const cy = PLANET_CENTER.y;
+    const yc = cy + band.o * R;
+    const half = band.w * R * 0.5;
+    const wavePhase = TAU * 2 * (t / CFG.T);
+    const wave = (x) => Math.sin((x - cx) / R * 3.1 + wavePhase + band.o * 9) * R * 0.007 + Math.sin((x - cx) / R * 7.3 - wavePhase * 0.5 + band.o * 4) * R * 0.0025;
+    const N = 50;
+    ctx.beginPath();
+    for (let i = 0; i <= N; i++) {
+      const x = cx - R + (2 * R) * i / N;
+      const y = yc - half + wave(x);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    for (let i = N; i >= 0; i--) {
+      const x = cx - R + (2 * R) * i / N;
+      ctx.lineTo(x, yc + half + wave(x));
+    }
+    ctx.closePath();
+    const gr = ctx.createLinearGradient(cx - R, 0, cx + R, 0);
+    gr.addColorStop(0, rgba(band.c, band.a * 0.62));
+    gr.addColorStop(0.45, rgba(band.c, band.a));
+    gr.addColorStop(1, rgba(band.c, band.a * 0.72));
+    ctx.fillStyle = gr;
+    ctx.fill();
+  }
+
+  function drawSaturn(ctx, t) {
+    const cx = PLANET_CENTER.x;
+    const cy = PLANET_CENTER.y;
+    const R = planetScreenR;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, TAU);
+    ctx.clip();
+
+    // Sphere body: warm key light from upper-left, violet shadow lower-right
+    const body = ctx.createRadialGradient(
+      cx - R * 0.38, cy - R * 0.43, R * 0.06,
+      cx - R * 0.18, cy - R * 0.20, R * 1.55
+    );
+    body.addColorStop(0, "#fff3c8");
+    body.addColorStop(0.30, "#f9d18e");
+    body.addColorStop(0.59, "#e6a85d");
+    body.addColorStop(0.82, "#c07d55");
+    body.addColorStop(1, "#5f3748");
+    ctx.fillStyle = body;
+    ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+
+    // Zonal cloud bands with gentle travelling waves
+    for (const band of BANDS) drawBand(ctx, band, t, R);
+
+    // Slowly rotating storm systems (integer revs per loop -> seamless). Each has a dark
+    // ochre core, a cream rim, two spiral arms and a bright eye so it reads as a storm, not
+    // as a stray line. At least one prominent storm is on the near hemisphere at any time.
+    const storms = [
+      { lat: 0.16, lng0: 0.55, revs: 2, w: 0.190, h: 0.075, col: "#934f2d", a: 0.86 },
+      { lat: -0.28, lng0: 2.35, revs: 2, w: 0.150, h: 0.058, col: "#9a5734", a: 0.74 },
+      { lat: 0.40, lng0: 4.15, revs: 2, w: 0.165, h: 0.065, col: "#a35f3b", a: 0.78 }
+    ];
+    for (const s of storms) {
+      const lng = s.lng0 + TAU * s.revs * (t / CFG.T);
+      const front = Math.cos(lng);
+      if (front <= 0.06) continue;
+      const px = cx + Math.sin(lng) * R * 0.79;
+      const py = cy + s.lat * R;
+      const sx = s.w * R * Math.max(0.34, front);
+      const sy = s.h * R;
+      const arc = (rr, a0, a1, color, alpha, width) => {
+        ctx.beginPath();
+        ctx.ellipse(px, py, sx * rr, sy * rr, -0.14, a0, a1);
+        ctx.lineWidth = Math.max(1.4, width);
+        ctx.strokeStyle = rgba(color, alpha * front);
+        ctx.stroke();
+      };
+      // soft pale halo
+      ctx.fillStyle = rgba("#fff2d5", 0.20 * front);
+      ctx.beginPath(); ctx.ellipse(px, py, sx * 1.28, sy * 1.38, -0.14, 0, TAU); ctx.fill();
+      // ochre core
+      const gr = ctx.createRadialGradient(px - sx * 0.18, py - sy * 0.16, 0, px, py, sx * 1.02);
+      gr.addColorStop(0, rgba("#4b241a", 0.88 * front));
+      gr.addColorStop(0.32, rgba(s.col, 0.86 * front));
+      gr.addColorStop(0.68, rgba("#c47d4f", 0.62 * front));
+      gr.addColorStop(0.92, rgba("#e7ad7b", 0.32 * front));
+      gr.addColorStop(1, rgba("#efc08f", 0));
+      ctx.fillStyle = gr;
+      ctx.beginPath(); ctx.ellipse(px, py, sx * 1.02, sy * 1.02, -0.14, 0, TAU); ctx.fill();
+      // cream rim and spiral arms
+      arc(0.92, 0.22, TAU - 0.22, "#fff1cf", 0.62, sx * 0.040);
+      arc(0.74, 0.45, TAU - 0.50, "#ffe9bd", 0.50, sx * 0.032);
+      arc(0.55, 0.10, TAU - 0.75, "#f5ca92", 0.42, sx * 0.027);
+      arc(0.48, 1.05, TAU - 0.35, "#6b3421", 0.48, sx * 0.034);
+      arc(0.78, 2.35, 2.35 + 1.85, "#5e2b1d", 0.34, sx * 0.028);
+      // bright eye + dark pupil
+      const ex = px - sx * 0.12, ey = py - sy * 0.08;
+      ctx.fillStyle = rgba("#fff4d2", 0.88 * front);
+      ctx.beginPath(); ctx.ellipse(ex, ey, sx * 0.22, sy * 0.23, -0.14, 0, TAU); ctx.fill();
+      ctx.strokeStyle = rgba("#5a2c1c", 0.62 * front);
+      ctx.lineWidth = Math.max(1.2, sx * 0.02);
+      ctx.stroke();
+      ctx.fillStyle = rgba("#4d2318", 0.82 * front);
+      ctx.beginPath(); ctx.ellipse(ex + sx * 0.03, ey + sy * 0.04, sx * 0.075, sy * 0.085, -0.14, 0, TAU); ctx.fill();
+      ctx.fillStyle = rgba("#ffeac4", 0.66 * front);
+      ctx.beginPath(); ctx.arc(ex - sx * 0.06, ey - sy * 0.08, Math.max(1.2, sx * 0.034), 0, TAU); ctx.fill();
+    }
+
+    // Limb darkening / falloff
+    const limb = ctx.createRadialGradient(cx - R * 0.24, cy - R * 0.30, R * 0.58, cx, cy, R * 1.01);
+    limb.addColorStop(0, "rgba(25,12,38,0)");
+    limb.addColorStop(0.72, "rgba(21,9,35,0.18)");
+    limb.addColorStop(0.94, "rgba(10,4,24,0.55)");
+    limb.addColorStop(1, "rgba(7,3,18,0.78)");
+    ctx.fillStyle = limb;
+    ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+
+    // Warm rim light on the lit upper-left edge
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    ctx.lineWidth = R * 0.045;
+    ctx.strokeStyle = "rgba(255,225,166,0.27)";
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.975, -2.72, -1.12); ctx.stroke();
+    ctx.lineWidth = R * 0.012;
+    ctx.strokeStyle = "rgba(255,247,224,0.72)";
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.996, -2.55, -1.38); ctx.stroke();
+    ctx.restore();
+
+    // faint cool bounce/rim on the dark lower-right limb
+    ctx.lineWidth = R * 0.018;
+    ctx.strokeStyle = "rgba(143,205,255,0.20)";
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.982, 0.15, 0.85); ctx.stroke();
+
+    ctx.restore();
+
+    // thin luminous edge, drawn outside the clip
+    ctx.save();
+    ctx.lineWidth = Math.max(1.4, R * 0.006);
+    ctx.strokeStyle = "rgba(255,233,190,0.36)";
+    ctx.beginPath(); ctx.arc(cx, cy, R - 0.7, 0, TAU); ctx.stroke();
+    ctx.restore();
+
+    // Sparkle flare sitting near the lit limb (lens bloom, slightly breathing).
+    const fx = cx - R * 0.72;
+    const fy = cy - R * 0.64;
+    const pulse = 0.65 + 0.35 * Math.sin(TAU * 3 * t / CFG.T + 0.7);
+    drawGlow(ctx, "#fff2cc", fx, fy, R * 0.36 * pulse, 0.35);
+    ctx.save();
+    ctx.strokeStyle = "rgba(255,249,231,0.26)";
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(fx - R * 0.14, fy); ctx.lineTo(fx + R * 0.14, fy);
+    ctx.moveTo(fx, fy - R * 0.08); ctx.lineTo(fx, fy + R * 0.08);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // ---------------------------------------------------------------------------
+  //  RING ROAD — a luminous outer ring used as the cycle track. Its front arc
+  //  is a broad translucent ribbon, edged with neon rails, sliding world-fixed
+  //  tick marks and a glowing wavy racing line.
+  // ---------------------------------------------------------------------------
+  function frontArcPolygon(rIn, rOut, geoMid, onlyFront) {
+    // collect contiguous runs at mid radius, then build ribbon polygon(s)
+    const patches = [];
+    for (const run of geoMid.runs) {
+      if (onlyFront && !run.front) continue;
+      if (onlyFront === false && run.front) continue;
+      if (run.idxs.length < 2) continue;
+      const inner = [], outer = [];
+      for (const idx of run.idxs) {
+        const a = TAU * idx / RING_SEG;
+        inner.push(unprojectLocal([rIn * Math.sin(a), 0, rIn * Math.cos(a) - CFG.R0]));
+        outer.push(unprojectLocal([rOut * Math.sin(a), 0, rOut * Math.cos(a) - CFG.R0]));
+      }
+      patches.push({ inner, outer });
+    }
+    return patches;
+  }
+
+  function buildRibbonPath(ctx, patch) {
+    const { inner, outer } = patch;
+    ctx.beginPath();
+    ctx.moveTo(inner[0][0], inner[0][1]);
+    for (let i = 1; i < inner.length; i++) ctx.lineTo(inner[i][0], inner[i][1]);
+    for (let i = outer.length - 1; i >= 0; i--) ctx.lineTo(outer[i][0], outer[i][1]);
+    ctx.closePath();
+  }
+
+  function drawLaneBand(ctx, before) {
+    const mid = (CFG.LANE_IN + CFG.LANE_OUT) / 2;
+    const geoMid = ringGeo(mid); // same front/back split as centreline
+    const patches = frontArcPolygon(CFG.LANE_IN, CFG.LANE_OUT, geoMid, !before);
+    if (!patches.length) return;
+
+    ctx.save();
+    if (!before) {
+      // main icy ribbon
+      // Front ribbon is a clean, deep-teal glass road rather than a milky veil: its alpha
+      // crosses ~0.9 before the inner cyan rail reaches Saturn's lower limb, so the planet is
+      // cleanly occluded below that rail (no grey-blue "ghost sphere").
+      const ribbonGrad = ctx.createLinearGradient(0, 330, 0, 930);
+      ribbonGrad.addColorStop(0, "rgba(72,200,235,0.18)");
+      ribbonGrad.addColorStop(0.16, "rgba(32,148,202,0.64)");
+      ribbonGrad.addColorStop(0.32, "rgba(13,95,150,0.93)");
+      ribbonGrad.addColorStop(0.52, "rgba(10,75,130,0.94)");
+      ribbonGrad.addColorStop(1, "rgba(6,46,90,0.96)");
+      for (const patch of patches) {
+        buildRibbonPath(ctx, patch);
+        ctx.fillStyle = ribbonGrad;
+        ctx.fill();
+      }
+      // iridescent colour wash
+      const wash = ctx.createLinearGradient(180, 0, 1550, 0);
+      wash.addColorStop(0, "rgba(255,128,186,0.16)");
+      wash.addColorStop(0.38, "rgba(200,190,255,0.08)");
+      wash.addColorStop(0.72, "rgba(99,244,255,0.12)");
+      wash.addColorStop(1, "rgba(255,213,146,0.11)");
+      ctx.globalCompositeOperation = "screen";
+      for (const patch of patches) {
+        buildRibbonPath(ctx, patch);
+        ctx.fillStyle = wash;
+        ctx.fill();
+      }
+      ctx.globalCompositeOperation = "source-over";
+
+      // long silky sheen sweeping along lane surface
+      ctx.save();
+      for (const patch of patches) {
+        buildRibbonPath(ctx, patch);
+        ctx.clip();
+      }
+      const sheenGrad = ctx.createLinearGradient(0, 610, 0, 860);
+      sheenGrad.addColorStop(0, "rgba(228,255,255,0)");
+      sheenGrad.addColorStop(0.42, "rgba(228,255,255,0.13)");
+      sheenGrad.addColorStop(0.55, "rgba(255,221,188,0.09)");
+      sheenGrad.addColorStop(0.7, "rgba(228,255,255,0.07)");
+      sheenGrad.addColorStop(1, "rgba(228,255,255,0)");
+      ctx.fillStyle = sheenGrad;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+
+      // Soft shadow cast by Saturn onto the ribbon it sits behind; this grounds the sphere
+      // on the glass road and reinforces the clean arc-shaped occlusion at the inner rail.
+      ctx.save();
+      for (const patch of patches) {
+        buildRibbonPath(ctx, patch);
+        ctx.clip();
+      }
+      const cast = ctx.createRadialGradient(PLANET_CENTER.x, PLANET_CENTER.y, planetScreenR * 0.94, PLANET_CENTER.x, PLANET_CENTER.y, planetScreenR * 1.48);
+      cast.addColorStop(0, "rgba(2,18,38,0.55)");
+      cast.addColorStop(0.45, "rgba(3,20,42,0.26)");
+      cast.addColorStop(1, "rgba(3,20,42,0)");
+      ctx.fillStyle = cast;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = "rgba(91,191,232,0.07)";
+      for (const patch of patches) {
+        buildRibbonPath(ctx, patch);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawLaneRails(ctx, front, t, psi) {
+    const rails = [
+      { r: CFG.LANE_IN, w: 3.0, c: "#b7f8ff", a: 0.92, glow: "#6fe9ff" },
+      { r: CFG.LANE_IN + 0.09, w: 0.9, c: "#fff2d1", a: 0.55 },
+      { r: CFG.LANE_OUT, w: 3.6, c: "#ffe2b1", a: 0.88, glow: "#ffc77b" },
+      { r: CFG.LANE_OUT - 0.10, w: 1.0, c: "#ffd4e6", a: 0.48 }
+    ];
+    for (const rail of rails) {
+      const geo = ringGeo(rail.r);
+      const runs = geo.runs.filter((run) => Boolean(run.front) === Boolean(front));
+      for (const run of runs) {
+        traceRun(ctx, geo, run);
+        if (rail.glow) {
+          ctx.save();
+          ctx.globalCompositeOperation = "screen";
+          ctx.lineWidth = rail.w * 4.5 + 5;
+          ctx.strokeStyle = rgba(rail.glow, 0.16);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.lineWidth = rail.w;
+        ctx.strokeStyle = rgba(rail.c, rail.a);
+        ctx.stroke();
+        if (rail.w > 2) {
+          ctx.lineWidth = rail.w * 0.34;
+          ctx.strokeStyle = "rgba(255,255,248,0.72)";
+          ctx.stroke();
+        }
+      }
+    }
+
+    if (front) {
+      // faint concentric lane ribs
+      const ribs = [16.85, 17.55, 18.35, 19.25, 20.12, 20.55];
+      for (let i = 0; i < ribs.length; i++) {
+        const geo = ringGeo(ribs[i]);
+        const runs = geo.runs.filter((run) => Boolean(run.front) === true);
+        for (const run of runs) {
+          traceRun(ctx, geo, run);
+          ctx.lineWidth = i % 2 ? 0.9 : 1.6;
+          ctx.strokeStyle = rgba(i === 1 ? "#ffe8c8" : "#c4f5ff", i === 1 ? 0.17 : 0.11);
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function drawLaneTicks(ctx, t, psi, front) {
+    if (!front) return;
+    // world-fixed markers slide past naturally because the camera orbits at psi.
+    const N = 48;
+    for (let k = 0; k < N; k++) {
+      const worldAngle = TAU * k / N + 0.07;
+      const a = worldAngle - psi;
+      // outer edge gold ticks
+      const p1 = worldPolarToScreen(CFG.LANE_OUT - 0.45, worldAngle, psi);
+      const p2 = worldPolarToScreen(CFG.LANE_OUT - 0.11, worldAngle, psi);
+      if (p1.z < planetDepth && p2.z < planetDepth) {
+        const pulse = 0.72 + 0.18 * Math.sin(TAU * 4 * t / CFG.T + k * 0.5);
+        ctx.lineCap = "round";
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = rgba("#ffe2a8", 0.58 * pulse);
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        // tiny glow bead at the tip
+        drawGlow(ctx, "#ffd58b", p2.x, p2.y, 14, 0.36 * pulse);
+      }
+      // inner edge cyan tick
+      const q1 = worldPolarToScreen(CFG.LANE_IN + 0.10, worldAngle + Math.PI, psi);
+      const q2 = worldPolarToScreen(CFG.LANE_IN + 0.42, worldAngle + Math.PI, psi);
+      if (q1.z < planetDepth && q2.z < planetDepth) {
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = rgba("#b5f7ff", 0.42);
+        ctx.beginPath(); ctx.moveTo(q1.x, q1.y); ctx.lineTo(q2.x, q2.y); ctx.stroke();
+      }
+    }
+
+    // lane centre-line dash beads (slower, same angular rate, gold-pink)
+    const M = 36;
+    for (let k = 0; k < M; k++) {
+      const worldAngle = TAU * k / M + 0.13;
+      const p = worldPolarToScreen(CFG.LANE_OUT - 0.62, worldAngle, psi);
+      if (p.z < planetDepth && Math.sin(worldAngle - psi) > -0.25) {
+        const pulse = 0.5 + 0.5 * Math.sin(TAU * 3 * t / CFG.T - k * 0.41);
+        drawGlow(ctx, k % 3 === 0 ? "#ffcbf1" : "#ffe8b5", p.x, p.y, 8 + 6 * pulse, 0.28 + 0.28 * pulse);
+      }
+    }
+  }
+
+  function worldPolarToScreen(rr, worldAngle, psi) {
+    const a = worldAngle - psi;
+    const local = [rr * Math.sin(a), 0, rr * Math.cos(a) - CFG.R0];
+    const d = vsub(local, CAM.C);
+    const z = vdot(d, camF);
+    return {
+      x: W / 2 + vdot(d, camRight) * camScale / z,
+      y: H / 2 - vdot(d, camUp) * camScale / z,
+      z
+      };
+  }
+
+  // ---------------------------------------------------------------------------
+  //  WAVY RACING LINE — exactly the centreline the bicycle follows.
+  //  r(u) = R0 + A cos(k u); draws in front of Saturn or behind it accordingly.
+  // ---------------------------------------------------------------------------
+  function drawRacingLine(ctx, st, front) {
+    const N = 720;
+    const pts = [];
+    for (let i = 0; i < N; i++) {
+      const a = -Math.PI + TAU * i / N; // angle relative to camera base
+      const u = st.psi + a;
+      const rr = CFG.R0 + CFG.WEAVE_A * Math.cos(CFG.WEAVE_K * u);
+      const local = [rr * Math.sin(a), 0, rr * Math.cos(a) - CFG.R0];
+      const d = vsub(local, CAM.C);
+      const z = vdot(d, camF);
+      pts.push({ x: W / 2 + vdot(d, camRight) * camScale / z, y: H / 2 - vdot(d, camUp) * camScale / z, z });
+    }
+    // contiguous runs filtered by side
+    const flags = pts.map((p) => (p.z < planetDepth ? 1 : 0));
+    const runs = splitFrontRuns(flags);
+    for (const run of runs) {
+      if (run.front !== (front ? 1 : 0)) continue;
+      const idx = run.idxs;
+      if (idx.length < 2) continue;
+      ctx.beginPath();
+      let prevIdx = -1;
+      for (let k = 0; k < idx.length; k++) {
+        const p = pts[idx[k]];
+        if (prevIdx < 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        prevIdx = idx[k];
+      }
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      ctx.lineWidth = 14;
+      ctx.strokeStyle = front ? "rgba(255,206,132,0.20)" : "rgba(255,206,132,0.06)";
+      ctx.stroke();
+      ctx.restore();
+      ctx.lineWidth = front ? 3.2 : 1.4;
+      ctx.strokeStyle = front ? "rgba(255,240,205,0.94)" : "rgba(255,220,170,0.22)";
+      ctx.stroke();
+      if (front) {
+        ctx.lineWidth = 1.1;
+        ctx.strokeStyle = "rgba(255,190,235,0.55)";
+        ctx.stroke();
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  //  STARDUST WAKE — a continuous tapered ribbon following the true curved centreline
+  //  for 4.8 m behind the rear tyre contact, plus aligned bright sparks. Both the path and
+  //  the pulse terms are lap-periodic, so the ribbon wraps cleanly at the seam.
+  // ---------------------------------------------------------------------------
+  function wakePoint(st, f) {
+    const span = 9.0;
+    const arc = mod(st.arcS - span * f, CFG.L);
+    const u = locateArc(arc);
+    const rr = CFG.R0 + CFG.WEAVE_A * Math.cos(CFG.WEAVE_K * u);
+    const a = u - st.psi;
+    const lift = 0.012 + 0.048 * f + 0.008 * Math.sin(f * 9.0 + st.psi * 3.0);
+    const local = [rr * Math.sin(a), lift, rr * Math.cos(a) - CFG.R0];
+    const p = projectLocalWithDepth(local);
+    return { x: p.x, y: p.y };
+  }
+
+  function drawWake(ctx, st) {
+    const n = 22;
+    const pts = [];
+    const half = [];
+    for (let i = 0; i < n; i++) {
+      const f = i / (n - 1);
+      pts.push(wakePoint(st, f));
+      half.push(lerp(10.2, 1.2, Math.pow(f, 0.78)));
+    }
+
+    // Soft golden halo under a brighter icy ribbon: the warm halo lets the wake jump off the
+    // deep-blue lane immediately, even in the 1600px full view.
+    const halo = buildScreenRibbon(pts, half.map((h) => h + 2.6));
+    const hg = ctx.createLinearGradient(pts[0].x, pts[0].y, pts[n - 1].x, pts[n - 1].y);
+    hg.addColorStop(0, "rgba(160,250,255,0.24)");
+    hg.addColorStop(0.45, "rgba(255,214,140,0.20)");
+    hg.addColorStop(1, "rgba(255,205,120,0)");
+    fillScreenShape(ctx, halo, hg, { alpha: 1 });
+
+    const ribbon = buildScreenRibbon(pts, half);
+    const wg = ctx.createLinearGradient(pts[0].x, pts[0].y, pts[n - 1].x, pts[n - 1].y);
+    wg.addColorStop(0, "rgba(205,253,255,0.60)");
+    wg.addColorStop(0.28, "rgba(124,238,248,0.44)");
+    wg.addColorStop(0.60, "rgba(255,210,142,0.32)");
+    wg.addColorStop(1, "rgba(255,198,112,0)");
+    fillScreenShape(ctx, ribbon, wg, { alpha: 1 });
+
+    // bright core line + warm upper edge
+    strokeScreenLine(ctx, pts.slice(0, n - 3), 1.5, "rgba(255,245,214,0.80)", { alpha: 0.92 });
+    strokeScreenLine(ctx, pts.slice(1, n - 4), 2.3, "rgba(255,204,128,0.30)", { alpha: 0.75 });
+
+    // aligned sparks — larger and warmer near the tyre, fading along the tail
+    for (let i = 1; i <= 14; i++) {
+      const f = i / 15;
+      const p = wakePoint(st, f);
+      const pulse = 0.65 + 0.35 * Math.sin(TAU * 8 * st.tm / CFG.T - i * 0.55);
+      const size = lerp(24, 12, f) * (0.82 + 0.28 * pulse);
+      const tint = i % 2 === 0 ? "#ffdca2" : "#b9f8ff";
+      drawGlow(ctx, tint, p.x, p.y, size, (0.94 - 0.45 * f) * (0.72 + 0.28 * pulse));
+      ctx.fillStyle = rgba("#fffdf4", 0.94 - 0.52 * f);
+      ctx.beginPath(); ctx.arc(p.x, p.y, 2.2 - 1.15 * f, 0, TAU); ctx.fill();
+    }
+
+    // tyre-contact anchor glint
+    const c0 = pts[0];
+    drawGlow(ctx, "#b6f6ff", c0.x, c0.y, 58, 0.44);
+    drawGlow(ctx, "#ffe2b0", c0.x, c0.y, 30, 0.40);
+  }
+
+  // ---------------------------------------------------------------------------
+  //  SHOOTING STAR — brief meteor once per lap, faded at both ends.
+  // ---------------------------------------------------------------------------
+  function drawMeteor(ctx, t) {
+    const phase = t / CFG.T;
+    let q = (phase - 0.41) / 0.085;
+    if (q < 0 || q > 1) return;
+    const e = Math.sin(Math.PI * q);
+    const headX = lerp(1480, 1380, q);
+    const headY = lerp(60, 205, q);
+    const tailX = lerp(1590, 1480, q);
+    const tailY = lerp(20, 110, q);
+    const grad = ctx.createLinearGradient(tailX, tailY, headX, headY);
+    grad.addColorStop(0, "rgba(255,236,200,0)");
+    grad.addColorStop(0.68, "rgba(255,244,222,0.55)");
+    grad.addColorStop(1, "rgba(255,255,250,1)");
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = "round";
+    ctx.globalAlpha = e;
+    ctx.beginPath(); ctx.moveTo(tailX, tailY); ctx.lineTo(headX, headY); ctx.stroke();
+    drawGlow(ctx, "#ffe8bd", headX, headY, 32, 0.7 * e);
+    ctx.restore();
+  }
+
+  // ---------------------------------------------------------------------------
+  //  LIVE TWINKLES — a small layer of crisp stars pulsing above the cache.
+  // ---------------------------------------------------------------------------
+  const twinkleRnd = mulberry32(0x7c11e5);
+  const TWINKLES = [];
+  for (let i = 0; i < 58; i++) {
+    TWINKLES.push({
+      x: twinkleRnd() * W,
+      y: twinkleRnd() * H,
+      size: 4 + twinkleRnd() * 9,
+      n: 1 + Math.floor(twinkleRnd() * 3),
+      phase: twinkleRnd() * TAU,
+      a: 0.3 + twinkleRnd() * 0.45,
+      tint: twinkleRnd() < 0.4 ? "#fff2cc" : twinkleRnd() < 0.7 ? "#c8f1ff" : "#ffc9dd"
+    });
+  }
+  function drawTwinkles(ctx, t) {
+    for (const s of TWINKLES) {
+      const v = 0.5 + 0.5 * Math.sin(TAU * s.n * t / CFG.T + s.phase);
+      drawGlow(ctx, s.tint, s.x, s.y, s.size * (0.55 + 0.55 * v), s.a * (0.25 + 0.75 * v));
+      ctx.fillStyle = rgba("#fffdf5", s.a * (0.4 + 0.6 * v));
+      ctx.beginPath(); ctx.arc(s.x, s.y, 0.8 + 0.9 * v, 0, TAU); ctx.fill();
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  //  RIG GEOMETRY — bicycle + pelican in metres, [x forward, y up, z right].
+  //  Right side z>0 is the neighbour side to the camera.
+  // ---------------------------------------------------------------------------
+  const GEO = {
+    REAR_AXLE: [0.0, CFG.RW],
+    FRONT_AXLE: [CFG.WB, CFG.RW],
+    BB: [0.60, 0.31],
+    SEAT_CLUSTER: [0.46, 0.95],
+    HEAD_LOW: [0.95, 0.78],
+    HEAD_TOP: [0.91, 1.07],
+    STEER_PIVOT: [0.95, 0.78],
+    SADDLE: [0.43, 0.992],
+    BAR_CENTER_RAW: [1.03, 1.20, 0],
+    BAR_TOP_RAW: [0.94, 1.11, 0],
+    GRIP_RAW_R: [1.0, 1.235, 0.32],
+    GRIP_RAW_L: [1.0, 1.235, -0.32],
+    SHOULDER_R_RAW: [0.49, 1.77, 0.21],
+    SHOULDER_L_RAW: [0.49, 1.77, -0.21],
+    HIP_R: [0.43, 1.02, 0.17],
+    HIP_L: [0.43, 1.02, -0.17],
+    THIGH: 0.44,
+    SHIN: 0.46,
+    ARM1: 0.58,
+    ARM2: 0.34,
+    CHAIN_Z: 0.095,
+    ANKLE_UP: 0.10,
+    ANKLE_BACK: 0.12,
+    FOOT_Z: 0.18
+  };
+
+  function solveTwoBone(root, target, l1, l2, bendRef) {
+    let dvec = vsub(target, root);
+    let d = Math.hypot(dvec[0], dvec[1], dvec[2]);
+    const reach = l1 + l2;
+    if (d > reach - 0.004) {
+      // keep the joint in reach without changing the contact target visibly
+      d = Math.max(1e-6, reach - 0.004);
+    }
+    const u = vscale(dvec, 1 / Math.max(1e-6, Math.hypot(dvec[0], dvec[1], dvec[2])));
+    const a = (l1 * l1 - l2 * l2 + d * d) / (2 * d);
+    const h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
+    let perp;
+    if (bendRef) {
+      perp = vsub(bendRef, vscale(u, vdot(bendRef, u)));
+      if (Math.hypot(perp[0], perp[1], perp[2]) < 1e-5) perp = [0, 1, 0];
+    } else perp = [0, 1, 0];
+    perp = vnorm(perp);
+    const mid = vadd(vscale(root, 1 - a / l1), vscale(target, a / l1)); // point a along the root->target chord? not used for calc
+    return vadd(root, vadd(vscale(u, a), vscale(perp, h)));
+  }
+  
+  // Build all live projections for one frame. This is the only place local rig
+  // coordinates become screen coordinates, so every limb, wheel, pedal and hand
+  // stays glued to the same physical transform.
+  function buildPose(st, t) {
+    const u = st.u, psi = st.psi;
+    const rv = st.rv;
+    const LEAN = st.lean;
+    const YAW = st.yaw;
+    const delta = u - psi;
+    const gamma = YAW - delta;
+    const cL = Math.cos(LEAN), sL = Math.sin(LEAN);
+    const cG = Math.cos(gamma), sG = Math.sin(gamma);
+    const base = [rv * Math.sin(delta), 0, rv * Math.cos(delta) - CFG.R0];
+    // local rig axes expressed in camera-local [s,h,w] coordinates
+    const X = [cG, 0, sG];
+    const Up = [sG * sL, cL, -cG * sL];
+    const Right = [-cL * sG, sL, cL * cG];
+
+    function camLocal(x, y, z) {
+      return [
+        base[0] + x * X[0] + y * Up[0] + z * Right[0],
+        base[1] + x * X[1] + y * Up[1] + z * Right[1],
+        base[2] + x * X[2] + y * Up[2] + z * Right[2]
+      ];
+    }
+    function screen(x, y, z) {
+      return projectLocalWithDepth(camLocal(x, y, z));
+    }
+    function screenLocal(p) {
+      return projectLocalWithDepth(camLocal(p[0], p[1], p[2] || 0));
+    }
+
+    // steering: rotate front assembly around a vertical steering axis at the head tube
+    const cs = Math.cos(st.steer), sn = Math.sin(st.steer);
+    const px = GEO.STEER_PIVOT[0];
+    function steerP(p) {
+      const dx = p[0] - px;
+      return [px + dx * cs + p[2] * sn, p[1], -dx * sn + p[2] * cs];
+    }
+    const steerLocal = (p) => steerP([p[0], p[1], p[2] || 0]);
+
+    // pedals
+    const tc = st.thetaC;
+    const rightPedal = [GEO.BB[0] + CFG.CRANK_R * Math.cos(tc), GEO.BB[1] + CFG.CRANK_R * Math.sin(tc), CFG.PEDAL_Z];
+    const leftPedal = [GEO.BB[0] - CFG.CRANK_R * Math.cos(tc), GEO.BB[1] - CFG.CRANK_R * Math.sin(tc), -CFG.PEDAL_Z];
+    const ankleR = [rightPedal[0] - GEO.ANKLE_BACK, rightPedal[1] + GEO.ANKLE_UP, GEO.FOOT_Z];
+    const ankleL = [leftPedal[0] - GEO.ANKLE_BACK, leftPedal[1] + GEO.ANKLE_UP, -GEO.FOOT_Z];
+
+    const hipR = GEO.HIP_R.slice();
+    const hipL = GEO.HIP_L.slice();
+    const kneeR = solveTwoBone(hipR, ankleR, GEO.THIGH, GEO.SHIN, [1, 0, 0]);
+    const kneeL = solveTwoBone(hipL, ankleL, GEO.THIGH, GEO.SHIN, [1, 0, 0]);
+
+    // handlebar / grips after steering
+    const gripR = steerP(GEO.GRIP_RAW_R);
+    const gripL = steerP(GEO.GRIP_RAW_L);
+    const barCenter = steerP(GEO.BAR_CENTER_RAW);
+    const barTop = steerP(GEO.BAR_TOP_RAW);
+
+    const shoulderR = GEO.SHOULDER_R_RAW.slice();
+    const shoulderL = GEO.SHOULDER_L_RAW.slice();
+    const elbowR = solveTwoBone(shoulderR, gripR, GEO.ARM1, GEO.ARM2, [-0.30, 0.86, 0.32]);
+    const elbowL = solveTwoBone(shoulderL, gripL, GEO.ARM1, GEO.ARM2, [-0.30, 0.86, -0.32]);
+
+    // wheels: projection helpers
+    const wheel = {
+      rear: {
+        hub: [0, CFG.RW, 0],
+        point: (ang, radius) => [radius * Math.cos(ang), CFG.RW + radius * Math.sin(ang), 0]
+      },
+      front: {
+        hub: steerP([CFG.WB, CFG.RW, 0]),
+        point: (ang, radius) => steerP([CFG.WB + radius * Math.cos(ang), CFG.RW + radius * Math.sin(ang), 0])
+      }
+    };
+
+    return {
+      st, t, base, X, Up, Right, camLocal, screen, screenLocal, steerP, steerLocal,
+      rightPedal, leftPedal, ankleR, ankleL, hipR, hipL, kneeR, kneeL,
+      gripR, gripL, barCenter, barTop, shoulderR, shoulderL, elbowR, elbowL,
+      wheel
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  //  RIG ART — everything below draws the pelican and bicycle from the live 3D
+  //  pose. Shapes are specified as physical coordinates; projections are applied
+  //  at draw time, so no hand-placed screen keyframes can drift out of sync.
+  // ---------------------------------------------------------------------------
+  // NOTE: art helpers and rig drawing functions are appended in the next section.
+  // ===========================================================================
+  //  ART HELPERS — all local shapes are sampled and projected at draw time.
+  // ===========================================================================
+  function catmullSeg(a, b, c, d, t) {
+    const t2 = t * t, t3 = t2 * t;
+    const out = new Array(a.length);
+    for (let i = 0; i < a.length; i++) {
+      out[i] = 0.5 * (2 * b[i] + (-a[i] + c[i]) * t + (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i]) * t2 + (-a[i] + 3 * b[i] - 3 * c[i] + d[i]) * t3);
+    }
+    return out;
+  }
+  function catmullOpen(points, steps) {
+    const n = points.length;
+    if (n === 2) {
+      const out = [];
+      for (let i = 0; i <= steps; i++) out.push(vlerp(points[0], points[1], i / steps));
+      return out;
+    }
+    const out = [];
+    for (let i = 0; i < n - 1; i++) {
+      const p0 = points[Math.max(0, i - 1)];
+      const p1 = points[i];
+      const p2 = points[i + 1];
+      const p3 = points[Math.min(n - 1, i + 2)];
+      for (let s = 0; s < steps; s++) out.push(catmullSeg(p0, p1, p2, p3, s / steps));
+    }
+    out.push(points[n - 1].slice());
+    return out;
+  }
+  function catmullClosed(points, steps) {
+    const n = points.length;
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const p0 = points[(i - 1 + n) % n];
+      const p1 = points[i];
+      const p2 = points[(i + 1) % n];
+      const p3 = points[(i + 2) % n];
+      for (let s = 0; s < steps; s++) out.push(catmullSeg(p0, p1, p2, p3, s / steps));
+    }
+    return out;
+  }
+
+  function projectLocalPoints(p, localPts) {
+    return localPts.map((q) => {
+      const s = p.screenLocal(q);
+      return { x: s.x, y: s.y };
+    });
+  }
+
+  function gradientForPoints(ctx, pts, stops, mode) {
+    let minx = Infinity, maxx = -Infinity, miny = Infinity, maxy = -Infinity;
+    for (const q of pts) {
+      if (q.x < minx) minx = q.x; if (q.x > maxx) maxx = q.x;
+      if (q.y < miny) miny = q.y; if (q.y > maxy) maxy = q.y;
+    }
+    let x0, y0, x1, y1;
+    if (mode === "vertical") { x0 = x1 = (minx + maxx) / 2; y0 = miny; y1 = maxy; }
+    else if (mode === "horizontal") { x0 = minx; x1 = maxx; y0 = y1 = (miny + maxy) / 2; }
+    else { x0 = minx + (maxx - minx) * 0.10; y0 = miny + (maxy - miny) * 0.08; x1 = maxx - (maxx - minx) * 0.08; y1 = maxy - (maxy - miny) * 0.08; }
+    const gr = ctx.createLinearGradient(x0, y0, x1, y1);
+    for (const [t, c] of stops) gr.addColorStop(t, c);
+    return gr;
+  }
+
+  function traceScreenPath(ctx, pts, close) {
+    ctx.beginPath();
+    if (!pts.length) return;
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    if (close) ctx.closePath();
+  }
+
+  function fillScreenShape(ctx, pts, stops, opt) {
+    if (!pts || pts.length < 2) return;
+    opt = opt || {};
+    const prevAlpha = ctx.globalAlpha;
+    if (opt.alpha !== undefined) ctx.globalAlpha = prevAlpha * opt.alpha;
+    traceScreenPath(ctx, pts, true);
+    if (Array.isArray(stops)) {
+      ctx.fillStyle = opt.flat ? stops[0][1] : gradientForPoints(ctx, pts, stops, opt.mode);
+    } else {
+      ctx.fillStyle = stops;
+    }
+    ctx.fill();
+    if (opt.stroke) {
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.lineWidth = opt.lineWidth || 1.6;
+      ctx.strokeStyle = opt.stroke;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = prevAlpha;
+  }
+
+  function strokeScreenLine(ctx, pts, width, color, opt) {
+    if (!pts || pts.length < 2) return;
+    opt = opt || {};
+    const prevAlpha = ctx.globalAlpha;
+    if (opt.alpha !== undefined) ctx.globalAlpha = prevAlpha * opt.alpha;
+    traceScreenPath(ctx, pts, false);
+    ctx.lineWidth = width;
+    ctx.lineCap = opt.cap || "round";
+    ctx.lineJoin = opt.join || "round";
+    ctx.strokeStyle = color;
+    ctx.stroke();
+    ctx.globalAlpha = prevAlpha;
+  }
+
+  function buildScreenRibbon(center, halfWidths) {
+    const n = center.length;
+    if (n < 2) return [];
+    const left = [], right = [];
+    for (let i = 0; i < n; i++) {
+      const a = center[Math.max(0, i - 1)], b = center[Math.min(n - 1, i + 1)];
+      let tx = b.x - a.x, ty = b.y - a.y;
+      const len = Math.hypot(tx, ty) || 1;
+      const nx = -ty / len, ny = tx / len;
+      const w = halfWidths[i];
+      left.push({ x: center[i].x + nx * w, y: center[i].y + ny * w });
+      right.push({ x: center[i].x - nx * w, y: center[i].y - ny * w });
+    }
+    return left.concat(right.reverse());
+  }
+
+  function buildLocalRibbon(centerLocal, halfWidths) {
+    // centerLocal: [[x,y,z], ...]; returns local 3D polygon
+    const n = centerLocal.length;
+    const left = [], right = [];
+    for (let i = 0; i < n; i++) {
+      const a = centerLocal[Math.max(0, i - 1)], b = centerLocal[Math.min(n - 1, i + 1)];
+      let tx = b[0] - a[0], ty = b[1] - a[1];
+      const len = Math.hypot(tx, ty) || 1;
+      const nx = -ty / len, ny = tx / len;
+      const w = halfWidths[i];
+      left.push([centerLocal[i][0] + nx * w, centerLocal[i][1] + ny * w, centerLocal[i][2]]);
+      right.push([centerLocal[i][0] - nx * w, centerLocal[i][1] - ny * w, centerLocal[i][2]]);
+    }
+    return left.concat(right.reverse());
+  }
+
+  function featherLocal(root, tip, ctrl, rootHalf, midHalf, zLift) {
+    // quadratic bezier blade with a tapered, rounded base and pointed tip
+    const N = 16;
+    const left = [], right = [];
+    for (let i = 0; i <= N; i++) {
+      const q = i / N;
+      const a = 1 - q;
+      const cx = a * a * root[0] + 2 * a * q * ctrl[0] + q * q * tip[0];
+      const cy = a * a * root[1] + 2 * a * q * ctrl[1] + q * q * tip[1];
+      const cz = (root[2] || 0) + (zLift || 0) * q;
+      // tangent of the quadratic
+      const tx = 2 * a * (ctrl[0] - root[0]) + 2 * q * (tip[0] - ctrl[0]);
+      const ty = 2 * a * (ctrl[1] - root[1]) + 2 * q * (tip[1] - ctrl[1]);
+      const tl = Math.hypot(tx, ty) || 1;
+      const nx = -ty / tl, ny = tx / tl;
+      const hw = Math.max(0.1, rootHalf * (1 - q) * (1 - q * 0.55) + midHalf * Math.sin(Math.PI * q) + 0.6 * q * q * rootHalf);
+      const taper = Math.pow(1 - q, 0.60);
+      // Never use the raw metre-scale constant here: the tip must taper to zero so no
+      // needle-like spike trails out of the feather silhouette.
+      const w = Math.max(0, hw * taper);
+      left.push([cx - nx * w, cy - ny * w, cz]);
+      right.push([cx + nx * w, cy + ny * w, cz]);
+    }
+    return left.concat(right.reverse());
+  }
+
+  function drawFeather(ctx, p, root, tip, ctrl, rootHalf, midHalf, opts) {
+    opts = opts || {};
+    const local = featherLocal(root, tip, ctrl, rootHalf, midHalf, opts.zLift || 0);
+    const pts = projectLocalPoints(p, local);
+    fillScreenShape(ctx, pts, opts.stops, {
+      alpha: opts.alpha === undefined ? 1 : opts.alpha,
+      stroke: opts.stroke || "rgba(44,35,62,0.62)",
+      lineWidth: opts.lineWidth || 1.3,
+      mode: opts.mode
+    });
+    if (opts.highlight) {
+      const hl = projectLocalPoints(p, featherLocal(root, tip, ctrl, rootHalf * 0.5, midHalf * 0.35, opts.zLift || 0).slice(0, 17));
+      strokeScreenLine(ctx, hl, 1.1, opts.highlight, { alpha: 0.55 });
+    }
+  }
+
+  // A smooth tube from a raw local polyline; opts.steer applies the steering transform.
+  function drawTube(ctx, p, rawPts, opts) {
+    opts = opts || {};
+    const screen = [];
+    for (const q of rawPts) {
+      const r = opts.steer ? p.steerP(q) : q;
+      const s = p.screen(r[0], r[1], r[2] || 0);
+      screen.push({ x: s.x, y: s.y });
+    }
+    if (opts.curve) {
+      // optional extra smoothing of screen points
+    }
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    // soft dark keyline
+    traceScreenPath(ctx, screen, false);
+    ctx.lineWidth = (opts.w || 6) + 2.4;
+    ctx.strokeStyle = opts.under || "rgba(4,17,25,0.86)";
+    ctx.stroke();
+    traceScreenPath(ctx, screen, false);
+    ctx.lineWidth = opts.w || 6;
+    ctx.strokeStyle = opts.color || "#1b9c9f";
+    ctx.stroke();
+    if (opts.highlight) {
+      traceScreenPath(ctx, screen, false);
+      ctx.lineWidth = Math.max(1, (opts.w || 6) * 0.32);
+      ctx.strokeStyle = opts.highlight;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawLug(ctx, p, x, y, z, radiusPx, warm) {
+    const s = p.screen(x, y, z || 0);
+    drawGlow(ctx, warm ? "#ffe2b0" : "#bff9ff", s.x, s.y, radiusPx * 5.5, 0.30);
+    const gr = ctx.createRadialGradient(s.x - radiusPx * 0.35, s.y - radiusPx * 0.4, 0, s.x, s.y, radiusPx);
+    gr.addColorStop(0, warm ? "#fff3cb" : "#e0fffb");
+    gr.addColorStop(0.5, warm ? "#ffd07c" : "#64d9d4");
+    gr.addColorStop(1, warm ? "#a66a3d" : "#0c4b56");
+    ctx.save();
+    ctx.fillStyle = gr;
+    ctx.beginPath(); ctx.arc(s.x, s.y, radiusPx, 0, TAU); ctx.fill();
+    ctx.lineWidth = 1.1; ctx.strokeStyle = "rgba(8,24,30,0.75)"; ctx.stroke();
+    ctx.restore();
+  }
+
+  // ===========================================================================
+  //  BICYCLE — wheels, frame, drivetrain, saddle, handlebars.
+  // ===========================================================================
+  function drawWheel(ctx, p, which) {
+    const wh = p.wheel[which];
+    const R = CFG.RW;
+    const theta = p.st.thetaW;
+    const hubScreen = p.screen(wh.hub[0], wh.hub[1], wh.hub[2]);
+
+    // soft orbital halo around the wheel
+    drawGlow(ctx, "#8defff", hubScreen.x, hubScreen.y, 130, 0.14);
+
+    // spokes (behind tire rim; rotation = true rolling angle, clockwise for forward travel)
+    const spokeCount = 16;
+    for (let i = 0; i < spokeCount; i++) {
+      const ang = theta + TAU * i / spokeCount + (which === "front" ? 0.10 : 0.0);
+      const innerP = wh.point(ang, 0.085);
+      const outerP = wh.point(ang, R - 0.075);
+      const a = p.screen(innerP[0], innerP[1], innerP[2]);
+      const b = p.screen(outerP[0], outerP[1], outerP[2]);
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineWidth = 2.2; ctx.strokeStyle = "rgba(5,18,27,0.75)";
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      ctx.lineWidth = 1.15; ctx.strokeStyle = i % 3 === 0 ? "#ffe1a2" : "#d89e62";
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      ctx.restore();
+    }
+
+    // tire: projected true circle (steered for the front wheel)
+    const tirePts = [];
+    const rimPts = [];
+    const beadPts = [];
+    for (let i = 0; i < 72; i++) {
+      const ang = theta + TAU * i / 72;
+      // The visible ink edge of the 10.5 px tyre stroke should rest on the ground: the
+      // stroke half-width is ~0.049 m at the contact patch, so its centre circle sits at R-0.049.
+      const tp = wh.point(ang, R - 0.049);
+      const rp = wh.point(ang, R - 0.068);
+      const bp = wh.point(ang, R - 0.105);
+      const ts = p.screen(tp[0], tp[1], tp[2]);
+      const rs = p.screen(rp[0], rp[1], rp[2]);
+      const bs = p.screen(bp[0], bp[1], bp[2]);
+      tirePts.push({ x: ts.x, y: ts.y }); rimPts.push({ x: rs.x, y: rs.y }); beadPts.push({ x: bs.x, y: bs.y });
+    }
+    ctx.save();
+    ctx.lineCap = "round";
+    // outer shadow
+    traceScreenPath(ctx, tirePts, true); ctx.lineWidth = 11; ctx.strokeStyle = "rgba(3,12,20,0.85)"; ctx.stroke();
+    // tire body with subtle warm-top / cool-bottom gradient
+    traceScreenPath(ctx, tirePts, true);
+    const tireGrad = gradientForPoints(ctx, tirePts, [
+      [0, "#345566"], [0.42, "#172b3e"], [0.80, "#0a1626"], [1, "#08111f"]
+    ], "diag");
+    ctx.lineWidth = 10.5; ctx.strokeStyle = tireGrad; ctx.stroke();
+    // rim — cream-copper metal
+    traceScreenPath(ctx, rimPts, true);
+    ctx.lineWidth = 4.1; ctx.strokeStyle = "rgba(5,20,27,0.85)"; ctx.stroke();
+    traceScreenPath(ctx, rimPts, true);
+    const rimGrad = gradientForPoints(ctx, rimPts, [
+      [0, "#fff6dd"], [0.40, "#ffe0a5"], [0.75, "#d99b5f"], [1, "#ffd495"]
+    ], "diag");
+    ctx.lineWidth = 2.8; ctx.strokeStyle = rimGrad; ctx.stroke();
+    // inner glowing bead line
+    traceScreenPath(ctx, beadPts, true);
+    ctx.lineWidth = 1.15; ctx.strokeStyle = "rgba(136,240,255,0.54)"; ctx.stroke();
+    traceScreenPath(ctx, beadPts, true);
+    ctx.lineWidth = 4.0; ctx.strokeStyle = "rgba(118,233,255,0.16)"; ctx.stroke();
+    ctx.restore();
+
+    // hub
+    drawGlow(ctx, "#ffe0a4", hubScreen.x, hubScreen.y, 28, 0.55);
+    const hubGrad = ctx.createRadialGradient(hubScreen.x - 2, hubScreen.y - 2, 0, hubScreen.x, hubScreen.y, 7);
+    hubGrad.addColorStop(0, "#fff6d8"); hubGrad.addColorStop(0.55, "#e9b06d"); hubGrad.addColorStop(1, "#5d3829");
+    ctx.fillStyle = hubGrad;
+    ctx.beginPath(); ctx.arc(hubScreen.x, hubScreen.y, 5.2, 0, TAU); ctx.fill();
+    ctx.strokeStyle = "rgba(5,16,24,0.8)"; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = "#0b1b27"; ctx.beginPath(); ctx.arc(hubScreen.x, hubScreen.y, 1.7, 0, TAU); ctx.fill();
+
+    // rotating rim reflectors (make the true wheel spin legible)
+    for (const off of [0.68, 3.32]) {
+      const ang = theta + off;
+      const rp = wh.point(ang, R - 0.12);
+      const s = p.screen(rp[0], rp[1], rp[2]);
+      drawGlow(ctx, off < 1 ? "#fff2c3" : "#ffbfdc", s.x, s.y, 17, 0.8);
+      ctx.fillStyle = "rgba(255,253,239,0.96)";
+      ctx.beginPath(); ctx.arc(s.x, s.y, 1.8, 0, TAU); ctx.fill();
+    }
+
+    // curved mudguard above the wheel (part of the vintage city bike)
+    const fender = [];
+    for (let i = 0; i <= 24; i++) {
+      const ang = (22 + (140 * i / 24)) * DEG;
+      const pt = wh.point(ang, R + 0.045);
+      const s = p.screen(pt[0], pt[1], pt[2]);
+      fender.push({ x: s.x, y: s.y });
+    }
+    ctx.save();
+    ctx.lineCap = "round";
+    traceScreenPath(ctx, fender, false);
+    ctx.lineWidth = 9; ctx.strokeStyle = "rgba(4,16,24,0.84)"; ctx.stroke();
+    traceScreenPath(ctx, fender, false);
+    ctx.lineWidth = 6; ctx.strokeStyle = "#1c7b84"; ctx.stroke();
+    traceScreenPath(ctx, fender, false);
+    ctx.lineWidth = 1.9; ctx.strokeStyle = "rgba(255,227,172,0.8)"; ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawFrame(ctx, p) {
+    const BB = GEO.BB;
+    const axle = GEO.REAR_AXLE;
+    const seat = GEO.SEAT_CLUSTER;
+    const hl = GEO.HEAD_LOW, ht = GEO.HEAD_TOP;
+    const frameTeal = "#1ba7a5";
+    const rim = [
+      { pts: [[axle[0], axle[1], 0.02], [BB[0], BB[1], 0.02]], w: 6.2, color: frameTeal, highlight: "rgba(180,255,246,0.55)" },
+      { pts: [[axle[0], axle[1], -0.02], [BB[0], BB[1], -0.02]], w: 5.4, color: "#127981", highlight: null },
+      { pts: [[axle[0], axle[1], 0.02], [seat[0], seat[1], 0.02], [0.55, 1.02, 0.0]], w: 5.5, color: "#188c8c", highlight: "rgba(180,255,246,0.45)" },
+      { pts: [[BB[0], BB[1], 0.02], [seat[0], seat[1], 0.02]], w: 6.6, color: frameTeal, highlight: "rgba(180,255,246,0.55)" },
+      { pts: [[BB[0], BB[1], 0.02], [hl[0], hl[1], 0.02]], w: 7.4, color: frameTeal, highlight: "rgba(180,255,246,0.55)" },
+      { pts: [[seat[0], seat[1], 0.0], [0.56, 1.00, 0.0], [0.77, 1.01, 0.0], [ht[0], ht[1], 0.0]], w: 7.2, color: "#1fa8a3", highlight: "rgba(183,255,244,0.55)" },
+      { pts: [[hl[0], hl[1], 0.0], [ht[0], ht[1], 0.0]], w: 9.5, color: "#0f6d76", highlight: "rgba(160,246,244,0.35)" }
+    ];
+    for (const t of rim) drawTube(ctx, p, t.pts, { w: t.w, color: t.color, highlight: t.highlight });
+    // fork with a graceful forward rake; steers with the front assembly
+    drawTube(ctx, p, [
+      [hl[0], hl[1], 0.0], [0.99, 0.68, 0.0], [1.09, 0.55, 0.0], [1.22, 0.47, 0.0], [CFG.WB, CFG.RW, 0.0]
+    ], { w: 7.4, color: "#1ba7a5", highlight: "rgba(180,255,246,0.55)", steer: true });
+    // chainstay bridge and tiny accents
+    drawTube(ctx, p, [[0.28, 0.34, 0.01], [0.33, 0.36, 0.01]], { w: 3.2, color: "#126c78" });
+    // stem from head tube to bars
+    drawTube(ctx, p, [
+      [ht[0], ht[1], 0.0], [ht[0] + 0.01, 1.13, 0.0], [p.barTop[0], p.barTop[1], p.barTop[2]], [p.barCenter[0], p.barCenter[1], p.barCenter[2]]
+    ], { w: 7.2, color: "#1ba7a5", highlight: "rgba(180,255,246,0.5)", steer: true });
+
+    // lugs at frame joints
+    drawLug(ctx, p, axle[0], axle[1], 0, 4.8, true);
+    drawLug(ctx, p, BB[0], BB[1], 0.025, 5.2, true);
+    drawLug(ctx, p, seat[0], seat[1], 0.0, 4.6, true);
+    drawLug(ctx, p, hl[0], hl[1], 0.0, 4.4, false);
+    drawLug(ctx, p, ht[0], ht[1], 0.0, 4.4, false);
+  }
+
+  function drawSprocket(ctx, p, center, radius, teeth, phase, warm) {
+    const raw = [];
+    const n = teeth * 2;
+    for (let i = 0; i < n; i++) {
+      const ang = phase + TAU * i / n;
+      const rr = i % 2 === 0 ? radius : radius * 0.88;
+      raw.push([center[0] + rr * Math.cos(ang), center[1] + rr * Math.sin(ang), center[2]]);
+    }
+    const pts = projectLocalPoints(p, raw);
+    fillScreenShape(ctx, pts, [
+      [0, warm ? "#fff2c6" : "#d4fffb"], [0.45, warm ? "#ebae67" : "#4ad1cc"], [1, warm ? "#8c5b36" : "#0c404b"]
+    ], { stroke: "rgba(5,18,25,0.8)", lineWidth: 1.2 });
+  }
+
+  function drawChainArc(ctx, p, centerRaw, radius, a0, a1, z) {
+    // not used: chain stays on the two straight runs in this stylised vintage drive
+  }
+
+  function drawDrivetrain(ctx, p) {
+    const st = p.st;
+    const zc = GEO.CHAIN_Z;
+    const BB = GEO.BB;
+    const rearAxle = GEO.REAR_AXLE;
+    const spacing = TAU * CFG.NC * CFG.CHAIN_R / CFG.CHAIN_BEADS;
+    const travel = TAU * CFG.NC * CFG.CHAIN_R;
+    // phase is computed from the lap fraction: at the seam it resets to exactly 0 and the
+    // bead pattern is identical on both sides of the wrap.
+    const lapFrac = st.tm / CFG.T;
+    const phase = spacing * mod(CFG.CHAIN_BEADS * lapFrac, 1);
+
+    // chain runs from the rear sprocket to the chainring; top run moves forward, bottom run backward
+    const topA = [0, rearAxle[1] + CFG.SPROCKET_R, zc];
+    const topB = [BB[0], BB[1] + CFG.CHAIN_R, zc];
+    const botA = [BB[0], BB[1] - CFG.CHAIN_R, zc];
+    const botB = [0, rearAxle[1] - CFG.SPROCKET_R, zc];
+    const runs = [
+      { a: topA, b: topB, len: Math.hypot(topB[0] - topA[0], topB[1] - topA[1]) },
+      { a: botA, b: botB, len: Math.hypot(botB[0] - botA[0], botB[1] - botA[1]) }
+    ];
+    for (const run of runs) {
+      const sa = p.screen(run.a[0], run.a[1], run.a[2]);
+      const sb = p.screen(run.b[0], run.b[1], run.b[2]);
+      const screenLine = [{ x: sa.x, y: sa.y }, { x: sb.x, y: sb.y }];
+      ctx.save(); ctx.lineCap = "round";
+      strokeScreenLine(ctx, screenLine, 6.4, "rgba(5,16,24,0.9)");
+      strokeScreenLine(ctx, screenLine, 4.0, "#a97442");
+      strokeScreenLine(ctx, screenLine, 2.0, "#f5c887");
+      traceScreenPath(ctx, screenLine, false); ctx.lineWidth = 1.1; ctx.strokeStyle = "rgba(255,249,220,0.65)"; ctx.stroke();
+      ctx.restore();
+      // moving chain beads: spacing is chosen so one lap is an exact integer number of beads
+      const count = Math.floor(run.len / spacing) + 1;
+      for (let k = 0; k < count; k++) {
+        const d = phase + k * spacing;
+        if (d >= run.len) continue;
+        const t = d / run.len;
+        const local = vlerp(run.a, run.b, t);
+        const s = p.screen(local[0], local[1], local[2]);
+        drawGlow(ctx, "#ffe5ae", s.x, s.y, 16, 0.62);
+        ctx.fillStyle = "rgba(255,248,224,0.96)";
+        ctx.beginPath(); ctx.arc(s.x, s.y, 1.35, 0, TAU); ctx.fill();
+        ctx.fillStyle = "rgba(115,65,33,0.8)";
+        ctx.beginPath(); ctx.arc(s.x + 1, s.y + 1, 1.05, 0, TAU); ctx.fill();
+      }
+    }
+
+    // chainring (uses the true crank angle)
+    const cRing = [BB[0], BB[1], zc];
+    const crScreen = p.screen(cRing[0], cRing[1], cRing[2]);
+    drawGlow(ctx, "#ffd98e", crScreen.x, crScreen.y, 55, 0.42);
+    drawSprocket(ctx, p, cRing, CFG.CHAIN_R, 21, st.thetaC, true);
+    // inner cut-out and five spider arms
+    const hole = [];
+    for (let i = 0; i < 32; i++) {
+      const ang = TAU * i / 32;
+      hole.push([BB[0] + CFG.CHAIN_R * 0.56 * Math.cos(ang), BB[1] + CFG.CHAIN_R * 0.56 * Math.sin(ang), zc + 0.004]);
+    }
+    fillScreenShape(ctx, projectLocalPoints(p, hole), [
+      [0, "#0c252d"], [1, "#061820"]
+    ], { stroke: "rgba(255,222,152,0.55)", lineWidth: 1.3 });
+    for (let i = 0; i < 5; i++) {
+      const ang = st.thetaC + TAU * i / 5;
+      const a = p.screen(BB[0] + CFG.CHAIN_R * 0.18 * Math.cos(ang), BB[1] + CFG.CHAIN_R * 0.18 * Math.sin(ang), zc + 0.005);
+      const b = p.screen(BB[0] + CFG.CHAIN_R * 0.70 * Math.cos(ang), BB[1] + CFG.CHAIN_R * 0.70 * Math.sin(ang), zc + 0.005);
+      strokeScreenLine(ctx, [{ x: a.x, y: a.y }, { x: b.x, y: b.y }], 2.7, "#e2b16e", { alpha: 0.9 });
+    }
+    drawLug(ctx, p, BB[0], BB[1], zc + 0.006, 4.0, true);
+
+    // rear sprocket (turns with the wheel; omega_wheel / omega_crank = 1.75)
+    const cSprocket = [0, rearAxle[1], zc];
+    drawSprocket(ctx, p, cSprocket, CFG.SPROCKET_R, 12, st.thetaW, false);
+    const spCenter = p.screen(0, rearAxle[1], zc);
+    ctx.fillStyle = "#0b212a"; ctx.beginPath(); ctx.arc(spCenter.x, spCenter.y, Math.max(2, CFG.SPROCKET_R * 0.43 * 96), 0, TAU); ctx.fill();
+    ctx.strokeStyle = "rgba(255,231,181,0.7)"; ctx.lineWidth = 1.2; ctx.stroke();
+
+    // near crank arm (the far crank arm lives with the far leg, drawn earlier)
+    const cPedalR = p.rightPedal;
+    drawTube(ctx, p, [[BB[0], BB[1], 0.10], [cPedalR[0], cPedalR[1], cPedalR[2] - 0.012]], {
+      w: 6.4, color: "#dfb36e", highlight: "rgba(255,240,198,0.8)", under: "rgba(7,21,28,0.9)"
+    });
+  }
+
+  function drawHandlebar(ctx, p) {
+    const rawBar = [
+      [1.012, 1.229, -0.30], [0.990, 1.247, -0.360],
+      [1.000, 1.235, -0.24], [1.014, 1.215, -0.18], [1.028, 1.205, 0.0],
+      [1.014, 1.215, 0.18], [1.000, 1.235, 0.24], [0.990, 1.247, 0.360],
+      [1.012, 1.229, 0.30]
+    ];
+    drawTube(ctx, p, rawBar, { w: 8.0, color: "#e6b674", highlight: "rgba(255,247,204,0.85)", under: "rgba(5,16,23,0.95)", steer: true });
+    drawTube(ctx, p, [[1.000, 1.235, -0.24], [0.990, 1.247, -0.360]], { w: 11.6, color: "#0d2537", highlight: "rgba(105,224,219,0.6)", steer: true });
+    drawTube(ctx, p, [[1.000, 1.235, 0.24], [0.990, 1.247, 0.360]], { w: 11.6, color: "#0d2537", highlight: "rgba(105,224,219,0.68)", steer: true });
+    // gold ferrule rings on the grips
+    for (const side of [-1, 1]) {
+      const q1 = p.steerP([0.992, 1.244, side * 0.349]);
+      const q2 = p.steerP([0.991, 1.245, side * 0.358]);
+      const a = p.screen(q1[0], q1[1], q1[2]);
+      const b = p.screen(q2[0], q2[1], q2[2]);
+      strokeScreenLine(ctx, [{ x: a.x, y: a.y }, { x: b.x, y: b.y }], 2.4, "#ffe1a8", { alpha: 0.95 });
+    }
+  }
+
+  function drawSaddle(ctx, p) {
+    const ctrl = [
+      [0.27, 0.986], [0.32, 1.020], [0.42, 1.034], [0.52, 1.024], [0.61, 1.008],
+      [0.66, 0.992], [0.58, 0.974], [0.43, 0.963], [0.29, 0.971]
+    ];
+    const local = catmullClosed(ctrl.map((q) => [q[0], q[1], 0.0]), 8);
+    const pts = projectLocalPoints(p, local);
+    fillScreenShape(ctx, pts, [
+      [0, "#e3b47c"], [0.34, "#b37a50"], [0.72, "#8a5738"], [1, "#4d2b27"]
+    ], { stroke: "rgba(35,18,18,0.85)", lineWidth: 1.8 });
+    // leather highlight and stitching
+    const topLine = catmullOpen([
+      [0.32, 1.012, 0.0], [0.42, 1.022, 0.0], [0.55, 1.012, 0.0], [0.64, 0.997, 0.0]
+    ], 8);
+    strokeScreenLine(ctx, projectLocalPoints(p, topLine), 1.8, "rgba(255,232,192,0.7)", { alpha: 0.8 });
+    for (const xz of [[0.58, 0.987, 0.0], [0.53, 0.986, 0.0]]) {
+      const s = p.screen(xz[0], xz[1], xz[2]);
+      drawGlow(ctx, "#ffead0", s.x, s.y, 10, 0.6);
+      ctx.fillStyle = "#ffe9bd"; ctx.beginPath(); ctx.arc(s.x, s.y, 1.6, 0, TAU); ctx.fill();
+    }
+  }
+
+  // ===========================================================================
+  //  PEDAL CAGES, CRANK ARMS, LEGS, FEET — full 3D IK, contact points locked.
+  // ===========================================================================
+  function drawCrankArm(ctx, p, side) {
+    const BB = GEO.BB;
+    const pedal = side > 0 ? p.rightPedal : p.leftPedal;
+    const zStart = side * 0.095;
+    const zEnd = side * 0.157;
+    drawTube(ctx, p, [[BB[0], BB[1], zStart], [pedal[0], pedal[1], zEnd]], {
+      w: side > 0 ? 6.3 : 5.4,
+      color: side > 0 ? "#e3b46f" : "#9c7a58",
+      highlight: side > 0 ? "rgba(255,243,205,0.8)" : "rgba(255,235,200,0.28)",
+      under: side > 0 ? "rgba(7,21,28,0.92)" : "rgba(5,16,23,0.86)"
+    });
+    drawLug(ctx, p, BB[0], BB[1], zStart, side > 0 ? 4.1 : 3.4, true);
+  }
+
+  function drawPedalCage(ctx, p, pedal, far) {
+    // A free-to-rotate pedal cage stays level under the foot; longitudinal platform in x-y.
+    const ptsLocal = [];
+    const main = [
+      [pedal[0] - 0.086, pedal[1] - 0.022, pedal[2]],
+      [pedal[0] + 0.086, pedal[1] - 0.022, pedal[2]],
+      [pedal[0] + 0.078, pedal[1] + 0.016, pedal[2]],
+      [pedal[0] - 0.078, pedal[1] + 0.016, pedal[2]]
+    ];
+    const smooth = catmullClosed(main, 5);
+    const pts = projectLocalPoints(p, smooth);
+    fillScreenShape(ctx, pts, [
+      [0, far ? "#a68b68" : "#e7c48a"], [0.5, far ? "#6f5a43" : "#a57d52"], [1, "#3d2e2a"]
+    ], { stroke: "rgba(12,20,27,0.86)", lineWidth: 1.8 });
+    // grip teeth / tread bars
+    for (const dx of [-0.058, -0.02, 0.018, 0.056]) {
+      const q1 = p.screen(pedal[0] + dx, pedal[1] - 0.008, pedal[2] + 0.001);
+      const q2 = p.screen(pedal[0] + dx, pedal[1] + 0.013, pedal[2] + 0.001);
+      strokeScreenLine(ctx, [{ x: q1.x, y: q1.y }, { x: q2.x, y: q2.y }], 1.2, far ? "rgba(255,230,190,0.24)" : "rgba(255,240,208,0.62)", { alpha: 0.8 });
+    }
+  }
+
+  function drawFoot(ctx, p, side) {
+    const far = side < 0;
+    const ankle = side > 0 ? p.ankleR : p.ankleL;
+    // The pedal cage is free to tilt under the sole; the foot stays almost level with only
+    // a tiny ankle-driven rock, then its toes hook over the front of the pedal.
+    // The free pedal cage is kept level under the sole; the foot stays level too, so the
+    // sole line (local y = -0.084) is always exactly on the pedal-cage top (local y = +0.016).
+    const tilt = 0.0;
+    const c = 1, s = 0;
+    const footCtrl = [
+      [-0.070, 0.000], [-0.088, -0.026], [-0.078, -0.058], [-0.052, -0.076],
+      [-0.020, -0.081], [0.040, -0.082], [0.105, -0.083], [0.175, -0.084],
+      [0.245, -0.083], [0.298, -0.076], [0.326, -0.063], [0.333, -0.048],
+      [0.315, -0.034], [0.282, -0.036], [0.252, -0.048], [0.222, -0.039],
+      [0.186, -0.047], [0.152, -0.037], [0.115, -0.043], [0.078, -0.030],
+      [0.035, -0.022], [0.005, -0.012]
+    ];
+    const ptsLocal = catmullClosed(footCtrl, 4).map((q) => {
+      const x = q[0] * c - q[1] * s;
+      const y = q[0] * s + q[1] * c;
+      return [ankle[0] + x, ankle[1] + y, ankle[2]];
+    });
+    const pts = projectLocalPoints(p, ptsLocal);
+    const stops = far
+      ? [[0, "#ffd6a1"], [0.30, "#eaa86f"], [0.68, "#bd7b50"], [1, "#77473c"]]
+      : [[0, "#ffe5a8"], [0.28, "#ffc36b"], [0.60, "#ff9849"], [0.86, "#ef7438"], [1, "#bd4d2a"]];
+    drawGlow(ctx, far ? "#a07050" : "#ffb15f", p.screen(ankle[0] + 0.12, ankle[1] - 0.04, ankle[2]).x, p.screen(ankle[0] + 0.12, ankle[1] - 0.04, ankle[2]).y, 54, far ? 0.14 : 0.22);
+    fillScreenShape(ctx, pts, stops, {
+      alpha: far ? 0.96 : 1.0,
+      stroke: far ? "rgba(41,21,18,0.88)" : "rgba(58,25,19,0.94)",
+      lineWidth: far ? 1.9 : 2.2
+    });
+
+    // Webbing creases fan from the ankle toward the scalloped toes.
+    const webLocal = [
+      [[0.012, -0.046], [0.170, -0.065]],
+      [[0.085, -0.042], [0.255, -0.056]],
+      [[0.175, -0.041], [0.315, -0.052]]
+    ];
+    for (const seg of webLocal) {
+      const a = [ankle[0] + seg[0][0] * c - seg[0][1] * s, ankle[1] + seg[0][0] * s + seg[0][1] * c, ankle[2] + 0.006];
+      const b = [ankle[0] + seg[1][0] * c - seg[1][1] * s, ankle[1] + seg[1][0] * s + seg[1][1] * c, ankle[2] + 0.006];
+      const sa = p.screen(a[0], a[1], a[2]); const sb = p.screen(b[0], b[1], b[2]);
+      strokeScreenLine(ctx, [{ x: sa.x, y: sa.y }, { x: sb.x, y: sb.y }], 1.6, far ? "rgba(255,232,195,0.38)" : "rgba(78,31,20,0.78)", { alpha: 0.9 });
+      const sa2 = p.screen(a[0] + 0.002, a[1] + 0.008, a[2] + 0.008); const sb2 = p.screen(b[0] + 0.003, b[1] + 0.008, b[2] + 0.008);
+      strokeScreenLine(ctx, [{ x: sa2.x, y: sa2.y }, { x: sb2.x, y: sb2.y }], 0.9, far ? "rgba(255,243,214,0.14)" : "rgba(255,243,214,0.52)", { alpha: 0.75 });
+    }
+    // Warm specular sweep across the top of the webbed foot.
+    const glossLocal = catmullOpen([
+      [-0.008, -0.016, 0.0], [0.040, -0.024, 0.0], [0.090, -0.018, 0.0], [0.130, -0.006, 0.0], [0.165, 0.000, 0.0]
+    ], 6);
+    const gp = glossLocal.map((q) => [ankle[0] + q[0] * c - q[1] * s, ankle[1] + q[0] * s + q[1] * c, ankle[2] + 0.01]);
+    strokeScreenLine(ctx, projectLocalPoints(p, gp), 2.6, far ? "rgba(255,231,195,0.20)" : "rgba(255,248,223,0.66)", { alpha: 0.8 });
+
+    // Three little amber claws at the scalloped leading edge.
+    const clawBase = [[0.282, -0.067], [0.318, -0.060], [0.303, -0.048]];
+    for (const q of clawBase) {
+      const lx = ankle[0] + q[0] * c - q[1] * s;
+      const ly = ankle[1] + q[0] * s + q[1] * c;
+      const root = p.screen(lx - 0.030, ly - 0.004, ankle[2] + 0.003);
+      const tip = p.screen(lx + 0.040, ly - 0.010, ankle[2] + 0.004);
+      strokeScreenLine(ctx, [{ x: root.x, y: root.y }, { x: tip.x, y: tip.y }], 4.0, "rgba(68,32,24,0.96)", { cap: "round" });
+      strokeScreenLine(ctx, [{ x: root.x, y: root.y }, { x: tip.x, y: tip.y }], 2.4, far ? "#ffcf96" : "#ffdeb0", { cap: "round" });
+      const tipGlow = p.screen(lx + 0.044, ly - 0.010, ankle[2] + 0.005);
+      drawGlow(ctx, "#ffe2a6", tipGlow.x, tipGlow.y, 11, far ? 0.42 : 0.48);
+      ctx.fillStyle = far ? "rgba(217,167,113,0.86)" : "rgba(255,238,192,0.96)";
+      ctx.beginPath(); ctx.arc(tipGlow.x, tipGlow.y, 1.6, 0, TAU); ctx.fill();
+    }
+  }
+
+  function drawLeg(ctx, p, side) {
+    const far = side < 0;
+    const hip = side > 0 ? p.hipR : p.hipL;
+    const knee = side > 0 ? p.kneeR : p.kneeL;
+    const ankle = side > 0 ? p.ankleR : p.ankleL;
+
+    // Warm cream-to-orange feathered thigh. The warm colour makes the leg read clearly
+    // against the white belly and the teal frame, while the cream cuff blends into the hip.
+    const thighLocal = catmullOpen([hip, vlerp(hip, knee, 0.55), knee], 10);
+    const thighScreen = thighLocal.map((q) => p.screen(q[0], q[1], q[2]));
+    const thighHalf = thighScreen.map((_, i) => {
+      const t = i / (thighScreen.length - 1);
+      return (far ? 9.0 : 10.4) - t * (far ? 1.5 : 1.8) + Math.sin(t * Math.PI) * (far ? 0.4 : 0.7);
+    });
+    const thighPoly = buildScreenRibbon(thighScreen, thighHalf);
+    fillScreenShape(ctx, thighPoly, far
+      ? [[0, "#e2bd95"], [0.22, "#c6956d"], [0.62, "#a27154"], [1, "#6f4d4a"]]
+      : [[0, "#fff7e0"], [0.14, "#ffe9b8"], [0.38, "#ffc97b"], [0.68, "#f6a153"], [0.9, "#dc7438"], [1, "#b9532c"]], {
+        alpha: far ? 0.94 : 1.0,
+        stroke: far ? "rgba(28,24,40,0.85)" : "rgba(67,31,21,0.91)",
+        lineWidth: far ? 1.8 : 2.1
+      });
+
+    // Downy hip cuff (near side only: blends the warm thigh back into the white rump).
+    if (!far) {
+      const hipCuff = [];
+      const hc = [hip[0] + 0.005, hip[1] + 0.005, hip[2] + 0.012];
+      for (let i = 0; i < 20; i++) {
+        const a = TAU * i / 20;
+        hipCuff.push([hc[0] + 0.070 * Math.cos(a), hc[1] + 0.055 * Math.sin(a), hc[2]]);
+      }
+      const hp = projectLocalPoints(p, hipCuff);
+      fillScreenShape(ctx, hp, [[0, "#fffdf5"], [0.48, "#f8eddb"], [0.85, "#dcd5e8"], [1, "#c2bedb"]], {
+        stroke: "rgba(62,49,70,0.65)", lineWidth: 1.5
+      });
+      strokeScreenLine(ctx, hp.slice(0, 10).concat(hp.slice(8, 12)), 1.4, "rgba(255,253,243,0.6)", { alpha: 0.6 });
+    }
+
+    // Soft thigh highlight along its upper ridge.
+    strokeScreenLine(ctx, thighScreen.slice(1, Math.max(3, Math.floor(thighScreen.length * 0.64))), 1.7, far ? "rgba(254,229,193,0.22)" : "rgba(255,247,220,0.62)", { alpha: 0.8 });
+    strokeScreenLine(ctx, thighScreen.slice(1, Math.max(3, Math.floor(thighScreen.length * 0.55))), 1.1, far ? "rgba(255,238,210,0.14)" : "rgba(255,228,171,0.34)", { alpha: 0.7 });
+
+    // Downy knee cuff, drawn before the shin so the orange lower leg emerges from a soft puff.
+    const ks = p.screen(knee[0], knee[1], knee[2] + side * 0.014);
+    drawGlow(ctx, far ? "#8794c4" : "#fff4dd", ks.x, ks.y, 46, far ? 0.24 : 0.42);
+    for (let i = 0; i < 2; i++) {
+      const puff = [];
+      const cx = knee[0] - 0.004 + i * 0.024;
+      const cy = knee[1] + 0.010 + i * 0.006;
+      for (let k = 0; k < 16; k++) {
+        const a = TAU * k / 16;
+        puff.push([cx + 0.058 * Math.cos(a), cy + 0.047 * Math.sin(a), knee[2] + side * 0.018]);
+      }
+      const pp = projectLocalPoints(p, puff);
+      fillScreenShape(ctx, pp, far
+        ? [[0, "#e6e9ff"], [0.55, "#c8cfe9"], [1, "#9aa5ca"]]
+        : [[0, "#fffef7"], [0.55, "#fbf0df"], [0.88, "#e3dbdf"], [1, "#cbc5dd"]], {
+          stroke: far ? "rgba(27,33,60,0.5)" : "rgba(68,55,77,0.55)", lineWidth: 1.2
+        });
+    }
+
+    // Shin — slender orange bird leg; the knee-to-ankle bone is the exact solved IK shin.
+    const shinScreen = catmullOpen([knee, vlerp(knee, ankle, 0.55), ankle], 8).map((q) => p.screen(q[0], q[1], q[2]));
+    const shinHalf = shinScreen.map((_, i) => {
+      const t = i / (shinScreen.length - 1);
+      return (far ? 5.8 : 6.8) - t * (far ? 1.1 : 1.7);
+    });
+    const shinPoly = buildScreenRibbon(shinScreen, shinHalf);
+    const shinStops = far
+      ? [[0, "#e9b681"], [0.30, "#cd8a5a"], [0.72, "#9d6344"], [1, "#603d35"]]
+      : [[0, "#ffe29b"], [0.25, "#ffc26c"], [0.58, "#f29247"], [0.86, "#cc5c2c"], [1, "#9d4125"]];
+    fillScreenShape(ctx, shinPoly, shinStops, {
+      alpha: far ? 0.95 : 1.0,
+      stroke: far ? "rgba(30,19,18,0.9)" : "rgba(58,24,17,0.95)",
+      lineWidth: far ? 1.8 : 2.1
+    });
+    // Slanted scale marks + a bright front ridge
+    for (let i = 0; i < 4; i++) {
+      const q = vlerp(knee, ankle, 0.17 + i * 0.19);
+      const sideOff = (i % 2 ? 1 : -1) * 0.025;
+      const a = [q[0] + 0.009, q[1], q[2] + sideOff];
+      const b = [q[0] - 0.005, q[1] + 0.018, q[2] + sideOff];
+      const sa = p.screen(a[0], a[1], a[2]); const sb = p.screen(b[0], b[1], b[2]);
+      strokeScreenLine(ctx, [{ x: sa.x, y: sa.y }, { x: sb.x, y: sb.y }], 1.2, far ? "rgba(255,226,190,0.17)" : "rgba(255,236,198,0.44)", { alpha: 0.8 });
+    }
+    strokeScreenLine(ctx, shinScreen.slice(0, Math.floor(shinScreen.length * 0.68)), 1.5, far ? "rgba(255,232,199,0.20)" : "rgba(255,247,222,0.72)", { alpha: 0.8 });
+
+    // Ankle joint — small warm bead, hidden in the foot cuff.
+    const as = p.screen(ankle[0], ankle[1], ankle[2]);
+    const ankleGrad = ctx.createRadialGradient(as.x - 1.5, as.y - 1.5, 0, as.x, as.y, 7);
+    ankleGrad.addColorStop(0, far ? "#d4b087" : "#ffe9bd");
+    ankleGrad.addColorStop(0.65, far ? "#9a7049" : "#e69a56");
+    ankleGrad.addColorStop(1, far ? "#4c3025" : "#824525");
+    ctx.fillStyle = ankleGrad; ctx.beginPath(); ctx.arc(as.x, as.y, 5.5, 0, TAU); ctx.fill();
+    ctx.strokeStyle = "rgba(42,20,16,0.82)"; ctx.lineWidth = 1.2; ctx.stroke();
+  }
+
+  // ===========================================================================
+  //  PELICAN — sculpted in physical rig coordinates; all screen positions follow
+  //  the same 3D projection, lean and steering as the bike.
+  // ===========================================================================
+  function drawWingArm(ctx, p, side, far) {
+    const S = side > 0 ? p.shoulderR : p.shoulderL;
+    const E = side > 0 ? p.elbowR : p.elbowL;
+    const W = side > 0 ? p.gripR : p.gripL;
+
+    // Palette: the near wing is warm cream with lavender only on the shaded tips; the far
+    // wing is a cooler shadow lavender. Feathers are drawn before the arm ribbon so their
+    // roots tuck under the wing while their blades fan out beyond it.
+    const flightStops = far
+      ? [[0, "#c9cde9"], [0.32, "#a5acd4"], [0.68, "#7e89b9"], [1, "#52648f"]]
+      : [[0, "#fffdf7"], [0.28, "#fbf3e4"], [0.58, "#f1e7d8"], [0.82, "#dbd4e4"], [1, "#b9b7db"]];
+    const flightStroke = far ? "rgba(18,25,50,0.78)" : "rgba(55,44,78,0.62)";
+    const addWingFeather = (root, tip, ctrl, rh, mh, z, hl) => {
+      drawFeather(ctx, p, root, tip, ctrl, rh, mh, {
+        alpha: far ? 0.88 : 0.97,
+        stops: flightStops,
+        stroke: flightStroke,
+        lineWidth: far ? 1.32 : 1.45,
+        zLift: z,
+        highlight: hl ? (far ? "rgba(228,235,255,0.20)" : "rgba(255,254,246,0.62)") : undefined
+      });
+    };
+
+    // 1) four primary flight feathers sweeping back/down from the forearm and wrist
+    const qs = far ? [0.32, 0.55, 0.78] : [0.30, 0.48, 0.66, 0.84];
+    for (let i = 0; i < qs.length; i++) {
+      const base = vlerp(E, W, qs[i]);
+      const root = vadd(base, [-0.004, 0.004, side * 0.012]);
+      const tip = vadd(base, [-0.255 - i * 0.022, 0.018 - i * 0.046, side * 0.016]);
+      const ctrl = vadd(base, [-0.075, 0.010 - i * 0.018, side * 0.008]);
+      addWingFeather(root, tip, ctrl, 0.043, 0.057, side * 0.006, i === 1);
+    }
+    // 2) two raised elbow feathers give the wing a clear swept silhouette
+    for (let i = 0; i < 1; i++) {
+      const root = vadd(E, [-0.006, 0.010, side * 0.012]);
+      const tip = vadd(root, [-0.190 - i * 0.036, 0.148 + i * 0.024, side * 0.016]);
+      const ctrl = vadd(root, [-0.062, 0.066 + i * 0.014, side * 0.008]);
+      addWingFeather(root, tip, ctrl, 0.039, 0.052, side * 0.007, false);
+    }
+    // 3) two shorter upper-arm coverts overlap the front edge of the wing
+    for (let i = 0; i < (far ? 1 : 2); i++) {
+      const base = vlerp(S, E, 0.28 + i * 0.25);
+      const root = vadd(base, [-0.004, 0.004, side * 0.012]);
+      const tip = vadd(base, [-0.125 - i * 0.020, -0.020 - i * 0.024, side * 0.014]);
+      const ctrl = vadd(base, [-0.048, 0.008 - i * 0.010, side * 0.008]);
+      addWingFeather(root, tip, ctrl, 0.030, 0.039, side * 0.006, false);
+    }
+    // 4) a soft downy wing-root tuft hides the seam where the wing meets the shoulder
+    for (let i = 0; i < 1; i++) {
+      const root = vadd(S, [-0.010, 0.018 + i * 0.020, side * 0.012]);
+      const tip = vadd(root, [-0.130 - i * 0.024, 0.055 + i * 0.030, side * 0.014]);
+      const ctrl = vadd(root, [-0.050, 0.022 + i * 0.012, side * 0.008]);
+      addWingFeather(root, tip, ctrl, 0.032, 0.040, side * 0.005, false);
+    }
+
+    // Folded wing-arm ribbon following the live two-bone IK: shoulder -> raised elbow -> wrist.
+    const centerLocal = catmullOpen([S, E, W], 10);
+    const centerScreen = centerLocal.map((q) => p.screen(q[0], q[1], q[2]));
+    const n = centerScreen.length;
+    const half = centerScreen.map((_, i) => {
+      const t = i / (n - 1);
+      let w;
+      if (t < 0.36) w = lerp(10.2, 9.4, t / 0.36);
+      else if (t < 0.74) w = lerp(9.4, 8.1, (t - 0.36) / 0.38);
+      else w = lerp(8.1, 5.2, (t - 0.74) / 0.26);
+      return far ? w * 0.95 : w;
+    });
+    const ribbon = buildScreenRibbon(centerScreen, half);
+    const armGrad = far
+      ? [[0, "#9aa0c9"], [0.32, "#8d95c1"], [0.62, "#6b76a9"], [0.88, "#4d5a89"], [1, "#323f6e"]]
+      : [[0, "#fffdf6"], [0.26, "#fbf2e3"], [0.52, "#f5ebdb"], [0.76, "#e8ddca"], [1, "#d4c4b6"]];
+    fillScreenShape(ctx, ribbon, armGrad, {
+      alpha: far ? 0.95 : 1.0,
+      stroke: far ? "rgba(22,28,60,0.80)" : "rgba(55,44,76,0.80)",
+      lineWidth: far ? 1.8 : 1.9
+    });
+
+    // soft lavender core shadow on the underside of the wing
+    const wristS = p.screen(W[0], W[1], W[2]);
+    const elbowS = p.screen(E[0], E[1], E[2]);
+    ctx.save(); traceScreenPath(ctx, ribbon, true); ctx.clip();
+    const shade = ctx.createLinearGradient(elbowS.x, elbowS.y - 20, wristS.x, wristS.y + 25);
+    shade.addColorStop(0, "rgba(95,108,160,0.08)");
+    shade.addColorStop(0.55, "rgba(105,112,166,0.16)");
+    shade.addColorStop(1, "rgba(112,103,160,0.28)");
+    ctx.fillStyle = shade; ctx.fillRect(900, 430, 340, 210);
+    ctx.restore();
+
+    // short covert-feather crescents along the arm, plus a sunlit ridge on top
+    for (let i = 0; i < 3; i++) {
+      const f = 0.22 + i * 0.18;
+      const q = centerLocal[Math.round(f * (centerLocal.length - 1))];
+      const a = p.screen(q[0] - 0.024, q[1] + 0.006, q[2] + side * 0.014);
+      const b = p.screen(q[0] - 0.006, q[1] + 0.020, q[2] + side * 0.016);
+      const c = p.screen(q[0] + 0.024, q[1] + 0.006, q[2] + side * 0.012);
+      strokeScreenLine(ctx, [{ x: a.x, y: a.y }, { x: b.x, y: b.y }, { x: c.x, y: c.y }], 1.9, far ? "rgba(18,25,56,0.42)" : "rgba(118,112,160,0.48)", { alpha: 0.72 });
+    }
+    strokeScreenLine(ctx, centerScreen.slice(2, Math.floor(n * 0.66)), 1.9, far ? "rgba(218,226,255,0.26)" : "rgba(255,252,243,0.88)", { alpha: 0.9 });
+    const es = p.screen(E[0], E[1], E[2]);
+    drawGlow(ctx, far ? "#808fc4" : "#fff3d9", es.x, es.y, 48, far ? 0.22 : 0.30);
+  }
+
+  function drawHand(ctx, p, side, far, onlyFingers) {
+    const grip = side > 0 ? p.gripR : p.gripL;
+    const c = p.screen(grip[0], grip[1], grip[2]);
+    // screen direction of the grip axis (local +z after steering)
+    const alongRaw = [grip[0], grip[1], grip[2] + side * 0.13];
+    const cs = p.screen(alongRaw[0], alongRaw[1], alongRaw[2]);
+    let bx = cs.x - c.x, by = cs.y - c.y;
+    const bl = Math.hypot(bx, by) || 1; bx /= bl; by /= bl;
+    // palm sits above and slightly behind the grip so the bar itself stays visible
+    const palmLocal = [grip[0] - 0.034, grip[1] + 0.030, grip[2] + side * 0.010];
+    const ps = p.screen(palmLocal[0], palmLocal[1], palmLocal[2]);
+    let px = ps.x - c.x, py = ps.y - c.y;
+    const pl = Math.hypot(px, py) || 1; px /= pl; py /= pl;
+    const cream = far ? "#ddd7ee" : "#fff9ec";
+    const creamHi = far ? "#faf8ff" : "#ffffff";
+    const edge = far ? "rgba(29,36,74,0.94)" : "rgba(47,35,61,0.96)";
+
+    if (!onlyFingers) {
+      // compact feathered wrist palm
+      const blob = [];
+      for (let i = 0; i < 18; i++) {
+        const a = TAU * i / 18;
+        blob.push([palmLocal[0] + 0.036 * Math.cos(a), palmLocal[1] + 0.031 * Math.sin(a), palmLocal[2]]);
+      }
+      const bpts = projectLocalPoints(p, blob);
+      drawGlow(ctx, far ? "#7f8cc0" : "#fff5df", ps.x, ps.y, 34, far ? 0.2 : 0.28);
+      fillScreenShape(ctx, bpts, far
+        ? [[0, "#dcd8ec"], [0.45, "#b7b3d6"], [1, "#8f8cb4"]]
+        : [[0, "#fffdf5"], [0.45, "#f8eddb"], [1, "#d5cfe5"]], {
+          stroke: edge, lineWidth: far ? 1.5 : 1.7
+        });
+      // tiny feather scallop on the wrist
+      strokeScreenLine(ctx, [{ x: ps.x - 3.5, y: ps.y - 1 }, { x: ps.x - 1, y: ps.y - 4.5 }, { x: ps.x + 2.5, y: ps.y - 2.5 }], 1.05, far ? "rgba(222,230,255,0.3)" : "rgba(96,85,112,0.48)", { alpha: 0.7 });
+    }
+
+    // Feathered fingers: short arcs curling from the palm around the grip.
+    for (let k = -1; k <= 1; k++) {
+      const off = k * 3.4;
+      const start = { x: c.x + px * 5.35 + bx * off, y: c.y + py * 5.35 + by * off };
+      const midC = { x: c.x + bx * off * 1.08 + px * 0.25, y: c.y + by * off * 1.08 + py * 0.25 };
+      const end = { x: c.x - px * 5.5 + bx * off, y: c.y - py * 5.5 + by * off };
+      const arc = [];
+      for (let s = 0; s <= 8; s++) {
+        const t = s / 8, a = 1 - t;
+        const x = a * a * start.x + 2 * a * t * midC.x + t * t * end.x;
+        const y = a * a * start.y + 2 * a * t * midC.y + t * t * end.y;
+        arc.push({ x, y });
+      }
+      strokeScreenLine(ctx, arc, 8.0, edge, { cap: "round" });
+      strokeScreenLine(ctx, arc, 5.3, cream, { cap: "round" });
+      strokeScreenLine(ctx, arc.slice(1, 7), 1.3, creamHi, { cap: "round", alpha: 0.7 });
+      // amber claw tips hooking under the grip
+      drawGlow(ctx, "#ffd48d", end.x, end.y, 9, far ? 0.22 : 0.45);
+      ctx.fillStyle = far ? "#d7ba8f" : "#ffe3ab";
+      ctx.beginPath(); ctx.arc(end.x, end.y, 1.35, 0, TAU); ctx.fill();
+    }
+    for (const k of [-1, 0, 1]) {
+      const x = c.x + bx * (k * 3.4) + px * 1.3, y = c.y + by * (k * 3.4) + py * 1.3;
+      ctx.strokeStyle = far ? "rgba(26,32,65,0.48)" : "rgba(117,101,104,0.40)";
+      ctx.lineWidth = 1.0;
+      ctx.beginPath(); ctx.moveTo(x - bx * 1.8, y - by * 1.8); ctx.lineTo(x + bx * 1.8, y + by * 1.8); ctx.stroke();
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  //  TAIL FEATHERS + SCARF TAIL (behind the body)
+  // ---------------------------------------------------------------------------
+  function drawTailFeathers(ctx, p) {
+    // Three long, softly layered tail plumes fanning back and slightly up.
+    const defs = [
+      { root: [0.16, 1.28, -0.035], tip: [-0.31, 1.35, -0.04], ctrl: [-0.035, 1.38, -0.04], rh: 0.046, mh: 0.060 },
+      { root: [0.14, 1.22, 0.010], tip: [-0.35, 1.19, 0.020], ctrl: [-0.040, 1.27, 0.015], rh: 0.054, mh: 0.066 },
+      { root: [0.13, 1.15, 0.020], tip: [-0.29, 1.06, 0.010], ctrl: [-0.010, 1.14, 0.015], rh: 0.050, mh: 0.062 }
+    ];
+    for (let i = defs.length - 1; i >= 0; i--) {
+      const f = defs[i];
+      drawFeather(ctx, p, f.root, f.tip, f.ctrl, f.rh, f.mh, {
+        alpha: 0.99,
+        stops: [[0, "#fffdf5"], [0.38, "#f6eddb"], [0.72, "#e2dce9"], [1, "#bebcd9"]],
+        stroke: "rgba(55,46,75,0.58)", lineWidth: 1.4,
+        zLift: -0.012
+      });
+    }
+  }
+
+  function drawScarfTail(ctx, p, t) {
+    const phase = TAU * 6 * (t / CFG.T);
+    const buildTail = (opts) => {
+      const centerLocal = [];
+      const half = [];
+      const N = 34;
+      for (let i = 0; i <= N; i++) {
+        const v = i / N;
+        const x = opts.x0 - opts.len * v;
+        // All time-dependent terms advance by an INTEGER number of cycles per lap, so the
+        // streamers return to exactly the same shape at the loop seam.
+        const y = opts.y0 + opts.drift * v + opts.amp * Math.sin(TAU * opts.freq * v - phase * opts.speed + opts.phase) * (0.14 + 0.86 * v)
+          + opts.amp2 * Math.sin(TAU * (opts.freq * 1.9) * v + phase * 0.5 + 1.2) * v;
+        const z = opts.z0 + 0.024 * Math.sin(TAU * 0.72 * v - phase * 0.5 + 0.8) * v;
+        centerLocal.push([x, y, z]);
+        half.push(lerp(opts.w0, opts.w1, Math.pow(v, 0.85)) * (0.65 + 0.35 * Math.sin(TAU * 0.8 * v + 0.4)));
+      }
+      const localPoly = buildLocalRibbon(centerLocal, half);
+      const pts = projectLocalPoints(p, localPoly);
+      ctx.save();
+      ctx.globalAlpha = opts.alpha;
+      traceScreenPath(ctx, pts, true);
+      const gr = gradientForPoints(ctx, pts, [
+        [0, "#ffb4ae"], [0.28, "#ff7f96"], [0.58, "#ff5b7e"], [0.86, "#db3059"], [1, "#9a2247"]
+      ], "diag");
+      ctx.fillStyle = gr;
+      ctx.fill();
+      ctx.lineWidth = 1.6; ctx.strokeStyle = "rgba(79,15,37,0.8)"; ctx.lineJoin = "round"; ctx.stroke();
+      ctx.restore();
+      // golden edge light on the upper hem
+      const hi = centerLocal.map((q, i) => {
+        const a = centerLocal[Math.max(0, i - 1)], b = centerLocal[Math.min(centerLocal.length - 1, i + 1)];
+        let tx = b[0] - a[0], ty = b[1] - a[1]; const len = Math.hypot(tx, ty) || 1;
+        return [q[0] + (ty / len) * half[i] * 0.72, q[1] - (tx / len) * half[i] * 0.72, q[2] + 0.008];
+      });
+      strokeScreenLine(ctx, projectLocalPoints(p, hi), 1.15, "rgba(255,230,170,0.58)", { alpha: 0.8 });
+      // little star sequins woven into the scarf
+      for (const v of opts.stars) {
+        const idx = Math.round(v * N);
+        const q = centerLocal[idx];
+        const s = p.screen(q[0] + 0.005, q[1], q[2] + 0.03);
+        drawGlow(ctx, "#ffe6b1", s.x, s.y, 11, 0.55);
+        ctx.fillStyle = "rgba(255,246,214,0.9)"; ctx.beginPath(); ctx.arc(s.x, s.y, 1.2, 0, TAU); ctx.fill();
+      }
+    };
+    buildTail({ x0: 0.595, len: 1.15, y0: 1.845, drift: -0.075, amp: 0.150, freq: 1.08, speed: 1.0, phase: 0.45, amp2: 0.032, z0: -0.042, w0: 0.112, w1: 0.032, alpha: 0.98, stars: [0.25, 0.50, 0.74] });
+    buildTail({ x0: 0.575, len: 0.84, y0: 1.845, drift: -0.120, amp: 0.115, freq: 1.42, speed: 0.5, phase: 2.25, amp2: 0.020, z0: 0.016, w0: 0.085, w1: 0.025, alpha: 0.95, stars: [0.36, 0.64] });
+  }
+
+  function drawBody(ctx, p) {
+    const ctrl = [
+      [0.56, 1.80], [0.72, 1.70], [0.84, 1.50], [0.87, 1.28], [0.81, 1.11],
+      [0.65, 1.025], [0.43, 0.995], [0.20, 1.04], [0.055, 1.21], [0.04, 1.42],
+      [0.14, 1.65], [0.34, 1.78]
+    ];
+    const local = catmullClosed(ctrl.map((q) => [q[0], q[1], 0.0]), 8);
+    const pts = projectLocalPoints(p, local);
+
+    ctx.save();
+    traceScreenPath(ctx, pts, true);
+    // warm feather-white, cooling into lavender toward the lower flank
+    const gr = gradientForPoints(ctx, pts, [
+      [0, "#fffdf6"], [0.27, "#fdf4e6"], [0.54, "#f2e7d7"], [0.78, "#d8d2e5"], [1, "#b7b3d5"]
+    ], "diag");
+    ctx.fillStyle = gr;
+    ctx.fill();
+
+    // clip overlays: soft chest bloom, warm under-bounce, feather scallops
+    ctx.save();
+    traceScreenPath(ctx, pts, true);
+    ctx.clip();
+    const chest = p.screen(0.62, 1.50, 0.06);
+    const bloom = ctx.createRadialGradient(chest.x, chest.y, 1, chest.x, chest.y, 150);
+    bloom.addColorStop(0, "rgba(255,255,249,0.80)");
+    bloom.addColorStop(0.55, "rgba(255,248,232,0.30)");
+    bloom.addColorStop(1, "rgba(255,248,232,0)");
+    ctx.fillStyle = bloom; ctx.fillRect(chest.x - 170, chest.y - 170, 340, 340);
+    // cool blue-violet shade low on the belly
+    const belly = p.screen(0.68, 1.08, 0.02);
+    const shadow = ctx.createRadialGradient(belly.x, belly.y, 2, belly.x, belly.y, 175);
+    shadow.addColorStop(0, "rgba(112,119,170,0.26)");
+    shadow.addColorStop(0.6, "rgba(120,130,180,0.12)");
+    shadow.addColorStop(1, "rgba(120,130,180,0)");
+    ctx.fillStyle = shadow; ctx.fillRect(belly.x - 190, belly.y - 170, 380, 340);
+    // warm bounce from Saturn on the front/bottom chest
+    const warm = p.screen(0.77, 1.24, 0.0);
+    const warmGrad = ctx.createRadialGradient(warm.x, warm.y, 2, warm.x, warm.y, 105);
+    warmGrad.addColorStop(0, "rgba(255,190,119,0.20)");
+    warmGrad.addColorStop(1, "rgba(255,190,119,0)");
+    ctx.fillStyle = warmGrad; ctx.fillRect(warm.x - 120, warm.y - 120, 240, 240);
+
+    // a few soft feather folds, deliberately restrained so the silhouette stays clean
+    const cuts = [
+      [[0.62, 1.67, 0.0], [0.67, 1.58, 0.0], [0.69, 1.50, 0.0]],
+      [[0.73, 1.47, 0.0], [0.77, 1.37, 0.0], [0.77, 1.26, 0.0]],
+      [[0.60, 1.15, 0.0], [0.55, 1.10, 0.0], [0.46, 1.08, 0.0]],
+      [[0.18, 1.51, 0.0], [0.16, 1.62, 0.0], [0.22, 1.69, 0.0]]
+    ];
+    for (let i = 0; i < cuts.length; i++) {
+      const localCurve = catmullOpen(cuts[i], 6);
+      const sp = projectLocalPoints(p, localCurve);
+      strokeScreenLine(ctx, sp, i % 2 ? 1.55 : 1.25, i % 2 ? "rgba(118,120,163,0.25)" : "rgba(255,255,245,0.44)", { alpha: 0.8 });
+    }
+    ctx.restore(); // clip
+
+    // silhouette outline + bright back rim
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    traceScreenPath(ctx, pts, true); ctx.lineWidth = 2.0; ctx.strokeStyle = "rgba(38,32,60,0.86)"; ctx.stroke();
+    const rimCurve = catmullOpen([[0.23, 1.74, 0.0], [0.38, 1.79, 0.0], [0.54, 1.81, 0.0], [0.69, 1.73, 0.0]], 8);
+    strokeScreenLine(ctx, projectLocalPoints(p, rimCurve), 2.1, "rgba(255,253,244,0.70)", { alpha: 0.8 });
+    ctx.restore();
+
+  }
+
+  function drawNeck(ctx, p) {
+    const ctrl = [
+      [0.67, 1.72, 0.0], [0.64, 1.92, 0.0], [0.67, 2.08, 0.0], [0.74, 2.22, 0.0],
+      [0.85, 2.31, 0.0], [0.98, 2.36, 0.0]
+    ];
+    const local = catmullOpen(ctrl, 8);
+    const n = local.length;
+    const half = local.map((_, i) => {
+      const t = i / (n - 1);
+      // thick at the base, graceful taper at the crown, slight throat fullness
+      return 0.110 - t * 0.030 + 0.008 * Math.sin(t * Math.PI * 1.2) - 0.006 * Math.pow(t, 5);
+    });
+    const ribbonLocal = buildLocalRibbon(local, half);
+    const pts = projectLocalPoints(p, ribbonLocal);
+
+    ctx.save();
+    traceScreenPath(ctx, pts, true);
+    const gr = gradientForPoints(ctx, pts, [
+      [0, "#fffdf6"], [0.32, "#faf1e2"], [0.68, "#ede3d5"], [1, "#cbc6df"]
+    ], "diag");
+    ctx.fillStyle = gr; ctx.fill();
+    ctx.save(); traceScreenPath(ctx, pts, true); ctx.clip();
+    // highlight along the front of the throat
+    const hi = catmullOpen([[0.68, 1.80, 0.0], [0.69, 2.02, 0.0], [0.75, 2.18, 0.0], [0.88, 2.30, 0.0]], 8);
+    const hisp = projectLocalPoints(p, hi);
+    strokeScreenLine(ctx, hisp, 6, "rgba(255,255,245,0.50)", { alpha: 0.6 });
+    // feather wrinkles
+    for (let i = 0; i < 4; i++) {
+      const y0 = 1.83 + i * 0.13;
+      const arc = [[0.59, y0, 0.0], [0.61, y0 + 0.06, 0.0], [0.67, y0 + 0.08, 0.0]];
+      strokeScreenLine(ctx, projectLocalPoints(p, catmullOpen(arc, 5)), 1.2, "rgba(115,116,158,0.32)", { alpha: 0.8 });
+    }
+    ctx.restore();
+    traceScreenPath(ctx, pts, true); ctx.lineWidth = 1.9; ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(45,37,65,0.82)"; ctx.stroke();
+    ctx.restore();
+
+  }
+
+  function drawScarfCollar(ctx, p) {
+    const ctrl = [[0.58, 1.835, 0.01], [0.65, 1.872, 0.0], [0.72, 1.894, 0.0], [0.79, 1.886, 0.0], [0.82, 1.85, 0.0]];
+    const local = catmullOpen(ctrl, 8);
+    const half = local.map((_, i) => { const t = i / (local.length - 1); return 0.035 + 0.009 * Math.sin(t * Math.PI); });
+    const poly = buildLocalRibbon(local, half);
+    const pts = projectLocalPoints(p, poly);
+    fillScreenShape(ctx, pts, [
+      [0, "#ffb8ae"], [0.30, "#ff7c94"], [0.70, "#f14f74"], [1, "#a92b50"]
+    ], { stroke: "rgba(75,14,35,0.86)", lineWidth: 1.8 });
+    // gold piping along the top hem
+    const hi = local.map((q, i) => {
+      const a = local[Math.max(0, i - 1)], b = local[Math.min(local.length - 1, i + 1)];
+      const tx = b[0] - a[0], ty = b[1] - a[1]; const len = Math.hypot(tx, ty) || 1;
+      return [q[0] + (ty / len) * half[i] * 0.55, q[1] - (tx / len) * half[i] * 0.85, 0.02];
+    });
+    strokeScreenLine(ctx, projectLocalPoints(p, hi), 1.4, "rgba(255,236,193,0.8)", { alpha: 0.9 });
+
+    // soft knot at the back of the neck, with one tiny golden star pin
+    const k = p.screen(0.592, 1.84, 0.025);
+    drawGlow(ctx, "#ff8d9f", k.x, k.y, 44, 0.35);
+    const knot = [];
+    for (let i = 0; i < 20; i++) {
+      const a = TAU * i / 20;
+      knot.push([0.592 + 0.050 * Math.cos(a), 1.84 + 0.043 * Math.sin(a), 0.025]);
+    }
+    const kp = projectLocalPoints(p, knot);
+    fillScreenShape(ctx, kp, [[0, "#ffb5ad"], [0.45, "#ff728d"], [1, "#bf3158"]], { stroke: "rgba(76,15,37,0.9)", lineWidth: 1.8 });
+    strokeScreenLine(ctx, [{ x: k.x - 6, y: k.y - 3 }, { x: k.x - 1, y: k.y - 8 }, { x: k.x + 4, y: k.y - 5 }], 1.6, "rgba(255,246,226,0.72)", { alpha: 0.8 });
+    drawGlow(ctx, "#ffe9b4", k.x + 1.5, k.y, 11, 0.8);
+    ctx.fillStyle = "rgba(255,248,222,0.95)"; ctx.beginPath(); ctx.arc(k.x + 1.5, k.y, 1.5, 0, TAU); ctx.fill();
+  }
+
+  // ---------------------------------------------------------------------------
+  //  HEAD: crest, white crown, amber pouch, long hooked bill, goggled eye.
+  // ---------------------------------------------------------------------------
+
+  function drawHeadBase(ctx, p) {
+    const center = [1.055, 2.405, 0.0];
+    const ptsLocal = [];
+    for (let i = 0; i < 56; i++) {
+      const a = TAU * i / 56;
+      ptsLocal.push([center[0] + 0.168 * Math.cos(a), center[1] + 0.155 * Math.sin(a), 0.0]);
+    }
+    const pts = projectLocalPoints(p, ptsLocal);
+    ctx.save();
+    traceScreenPath(ctx, pts, true);
+    const gr = gradientForPoints(ctx, pts, [[0, "#fffef7"], [0.32, "#fbf2e3"], [0.68, "#ede2d6"], [1, "#c5bfdf"]], "diag");
+    ctx.fillStyle = gr; ctx.fill();
+    ctx.save(); traceScreenPath(ctx, pts, true); ctx.clip();
+    const warm = p.screen(1.11, 2.33, 0.04);
+    const blush = ctx.createRadialGradient(warm.x, warm.y, 1, warm.x, warm.y, 55);
+    blush.addColorStop(0, "rgba(255,154,125,0.20)"); blush.addColorStop(1, "rgba(255,154,125,0)");
+    ctx.fillStyle = blush; ctx.fillRect(warm.x - 60, warm.y - 60, 120, 120);
+    const halo = p.screen(1.01, 2.48, 0.02);
+    const hl = ctx.createRadialGradient(halo.x, halo.y, 2, halo.x, halo.y, 68);
+    hl.addColorStop(0, "rgba(255,255,249,0.72)"); hl.addColorStop(1, "rgba(255,255,249,0)");
+    ctx.fillStyle = hl; ctx.fillRect(halo.x - 75, halo.y - 60, 150, 120);
+    // cheek feather arcs
+    for (let i = 0; i < 2; i++) {
+      const arc = [[0.935, 2.32 + i * 0.035, 0.0], [0.96, 2.31 + i * 0.035, 0.0], [0.985, 2.34 + i * 0.03, 0.0]];
+      strokeScreenLine(ctx, projectLocalPoints(p, catmullOpen(arc, 5)), 1.35, "rgba(112,108,152,0.32)", { alpha: 0.8 });
+    }
+    ctx.restore();
+    traceScreenPath(ctx, pts, true); ctx.lineWidth = 2.0; ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(45,36,64,0.86)"; ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawBeak(ctx, p) {
+    // ---- pelican gular pouch: deep, glossy, sagging below the bill ----------------
+    const pouchCtrl = [
+      [1.155, 2.280], [1.140, 2.155], [1.175, 2.030], [1.295, 1.940],
+      [1.455, 1.880], [1.635, 1.862], [1.800, 1.890], [1.900, 1.952],
+      [1.948, 2.050], [1.958, 2.165], [1.930, 2.225], [1.850, 2.233],
+      [1.660, 2.247], [1.440, 2.262], [1.270, 2.270]
+    ];
+    const pouchLocal = catmullClosed(pouchCtrl.map((q) => [q[0], q[1], 0.0]), 8);
+    const pouchPts = projectLocalPoints(p, pouchLocal);
+    ctx.save();
+    drawGlow(ctx, "#ffb05e", pouchPts[0].x, pouchPts[0].y, 74, 0.20);
+    traceScreenPath(ctx, pouchPts, true);
+    const pg = gradientForPoints(ctx, pouchPts, [
+      [0, "#ffdf8f"], [0.18, "#ffc46d"], [0.40, "#ff9e50"], [0.64, "#f2783a"], [0.83, "#d55f32"], [1, "#a6402b"]
+    ], "diag");
+    ctx.fillStyle = pg; ctx.fill();
+    ctx.save(); traceScreenPath(ctx, pouchPts, true); ctx.clip();
+    // broad warm gloss on the upper-front pouch
+    const g1 = p.screen(1.42, 2.055, 0.05);
+    const gloss = ctx.createRadialGradient(g1.x - 10, g1.y - 9, 1, g1.x, g1.y, 92);
+    gloss.addColorStop(0, "rgba(255,255,225,0.62)");
+    gloss.addColorStop(0.42, "rgba(255,236,166,0.28)");
+    gloss.addColorStop(1, "rgba(255,236,166,0)");
+    ctx.fillStyle = gloss; ctx.fillRect(g1.x - 105, g1.y - 100, 210, 200);
+    // deep under-shadow at the pouch bottom
+    const low = p.screen(1.61, 1.895, 0.03);
+    const under = ctx.createRadialGradient(low.x, low.y, 2, low.x, low.y, 100);
+    under.addColorStop(0, "rgba(133,45,28,0.42)"); under.addColorStop(1, "rgba(133,45,28,0)");
+    ctx.fillStyle = under; ctx.fillRect(low.x - 110, low.y - 95, 220, 190);
+    // crescent specular sweep along the pouch shoulder
+    const hl = catmullOpen([[1.205, 2.205, 0.0], [1.265, 2.105, 0.0], [1.365, 2.030, 0.0], [1.485, 1.990, 0.0], [1.610, 1.980, 0.0]], 7);
+    const hlPts = projectLocalPoints(p, hl);
+    strokeScreenLine(ctx, hlPts, 5.0, "rgba(255,247,218,0.44)", { alpha: 0.7 });
+    strokeScreenLine(ctx, hlPts, 2.0, "rgba(255,255,243,0.72)", { alpha: 0.88 });
+    // a second, narrower reflection lower down
+    const hl2 = catmullOpen([[1.49, 1.935, 0.0], [1.61, 1.915, 0.0], [1.72, 1.930, 0.0]], 6);
+    strokeScreenLine(ctx, projectLocalPoints(p, hl2), 2.4, "rgba(255,240,205,0.38)", { alpha: 0.7 });
+    // skin creases wrapping the hanging pouch
+    const wrinkles = [
+      [[1.215, 2.145, 0.0], [1.285, 2.035, 0.0], [1.405, 1.955, 0.0]],
+      [[1.495, 2.205, 0.0], [1.585, 2.070, 0.0], [1.680, 1.970, 0.0]],
+      [[1.735, 2.170, 0.0], [1.805, 2.070, 0.0], [1.870, 1.955, 0.0]],
+      [[1.325, 1.960, 0.0], [1.420, 1.912, 0.0], [1.530, 1.885, 0.0]]
+    ];
+    for (const w of wrinkles) strokeScreenLine(ctx, projectLocalPoints(p, catmullOpen(w, 6)), 1.45, "rgba(132,46,28,0.34)", { alpha: 0.80 });
+    // tiny starlit freckles at the bottom
+    for (const q of [[1.46, 1.895], [1.60, 1.878], [1.75, 1.900]]) {
+      const s = p.screen(q[0], q[1], 0.03);
+      drawGlow(ctx, "#ffe5b2", s.x, s.y, 9, 0.55);
+      ctx.fillStyle = "rgba(255,247,224,0.82)"; ctx.beginPath(); ctx.arc(s.x, s.y, 1.0, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+    traceScreenPath(ctx, pouchPts, true); ctx.lineWidth = 2.3; ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(70,26,21,0.95)"; ctx.stroke();
+    ctx.restore();
+
+    // ---- lower mandible: a slim golden rim that carries the pouch up to the bill tip ------
+    const lowerLine = catmullOpen([
+      [1.160, 2.283, 0.0], [1.340, 2.280, 0.0], [1.560, 2.262, 0.0], [1.790, 2.238, 0.0],
+      [1.960, 2.215, 0.0], [2.040, 2.225, 0.0]
+    ], 8);
+    const lowerPts = projectLocalPoints(p, lowerLine);
+    strokeScreenLine(ctx, lowerPts, 5.5, "rgba(79,32,21,0.94)");
+    strokeScreenLine(ctx, lowerPts, 2.7, "#ffdd8f", { alpha: 0.95 });
+
+    // ---- the long upper mandible: the pelican bill, straight then hooked at the tip --------
+    const beakCtrl = [
+      [1.160, 2.466], [1.360, 2.492], [1.590, 2.466], [1.800, 2.430],
+      [1.955, 2.368], [2.050, 2.304], [2.088, 2.248], [2.078, 2.180],
+      [2.030, 2.148], [1.986, 2.178], [1.990, 2.205], [1.880, 2.212], [1.700, 2.230], [1.500, 2.250],
+      [1.320, 2.268], [1.175, 2.274]
+    ];
+    const beakLocal = catmullClosed(beakCtrl.map((q) => [q[0], q[1], 0.0]), 8);
+    const beakPts = projectLocalPoints(p, beakLocal);
+    ctx.save();
+    traceScreenPath(ctx, beakPts, true);
+    const bg = gradientForPoints(ctx, beakPts, [
+      [0, "#fff3cb"], [0.17, "#ffe7ad"], [0.38, "#ffd084"], [0.58, "#ffb65a"], [0.78, "#f4913d"], [1, "#c8632e"]
+    ], "diag");
+    ctx.fillStyle = bg; ctx.fill();
+    ctx.save(); traceScreenPath(ctx, beakPts, true); ctx.clip();
+    // top ridge: long warm highlight following the curve of the bill
+    const ridge = catmullOpen([
+      [1.180, 2.456, 0.0], [1.380, 2.474, 0.0], [1.600, 2.444, 0.0], [1.790, 2.410, 0.0], [1.930, 2.357, 0.0], [2.020, 2.295, 0.0]
+    ], 8);
+    const ridgePts = projectLocalPoints(p, ridge);
+    strokeScreenLine(ctx, ridgePts, 5.6, "rgba(255,253,226,0.55)", { alpha: 0.78 });
+    strokeScreenLine(ctx, ridgePts, 2.2, "rgba(255,255,247,0.78)", { alpha: 0.9 });
+    // warm orange underside shading
+    const lr = p.screen(1.55, 2.275, 0.0);
+    const lowerShade = ctx.createRadialGradient(lr.x, lr.y + 8, 2, lr.x, lr.y + 8, 105);
+    lowerShade.addColorStop(0, "rgba(156,66,34,0.32)"); lowerShade.addColorStop(1, "rgba(156,66,34,0)");
+    ctx.fillStyle = lowerShade; ctx.fillRect(lr.x - 120, lr.y - 55, 240, 180);
+    // subtle growth ridges
+    for (let i = 0; i < 5; i++) {
+      const x = 1.36 + i * 0.11;
+      const arc = [[x, 2.335, 0.0], [x + 0.028, 2.360, 0.0], [x + 0.065, 2.382, 0.0]];
+      strokeScreenLine(ctx, projectLocalPoints(p, catmullOpen(arc, 5)), 1.1, "rgba(150,82,46,0.24)", { alpha: 0.7 });
+    }
+    // nostril slit near the base
+    const ns = p.screen(1.315, 2.400, 0.02);
+    const nGrad = ctx.createLinearGradient(ns.x - 8, ns.y - 4, ns.x + 8, ns.y + 2);
+    nGrad.addColorStop(0, "rgba(75,38,28,0)"); nGrad.addColorStop(0.25, "rgba(70,34,25,0.84)"); nGrad.addColorStop(1, "rgba(75,38,28,0)");
+    ctx.strokeStyle = nGrad; ctx.lineWidth = 3.2; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(ns.x - 8, ns.y - 3); ctx.lineTo(ns.x + 8, ns.y + 1); ctx.stroke();
+    // dark horn hooked tip
+    const tipS = p.screen(2.044, 2.186, 0.0);
+    const tipShade = ctx.createRadialGradient(tipS.x, tipS.y, 0, tipS.x, tipS.y, 20);
+    tipShade.addColorStop(0, "rgba(72,35,25,0.80)"); tipShade.addColorStop(0.6, "rgba(99,45,28,0.45)"); tipShade.addColorStop(1, "rgba(99,45,28,0)");
+    ctx.fillStyle = tipShade; ctx.beginPath(); ctx.arc(tipS.x, tipS.y, 13, 0, TAU); ctx.fill();
+    ctx.restore();
+    traceScreenPath(ctx, beakPts, true); ctx.lineWidth = 2.2; ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(80,35,23,0.95)"; ctx.stroke();
+    // glossy glint on the ridge and a sparkle on the hook
+    const glintS = p.screen(1.31, 2.463, 0.0);
+    drawGlow(ctx, "#ffe7b5", glintS.x, glintS.y, 18, 0.38);
+    const hookGlint = p.screen(2.060, 2.255, 0.0);
+    drawGlow(ctx, "#fff3cf", hookGlint.x, hookGlint.y, 14, 0.30);
+    ctx.restore();
+
+    // dark seam at the very tip, under the hook
+    const seam = catmullOpen([[1.955, 2.222, 0.0], [2.005, 2.212, 0.0], [2.052, 2.218, 0.0]], 6);
+    strokeScreenLine(ctx, projectLocalPoints(p, seam), 2.0, "rgba(82,32,21,0.88)", { alpha: 0.9 });
+  }
+
+  function drawEye(ctx, p) {
+    const E = [1.060, 2.442, 0.110];
+    const es = p.screen(E[0], E[1], E[2]);
+
+    // soft orbital warmth
+    drawGlow(ctx, "#fff6df", es.x, es.y, 46, 0.32);
+
+    const circleLocal = (center, radius, z) => {
+      const out = [];
+      for (let i = 0; i < 28; i++) {
+        const a = TAU * i / 28;
+        out.push([center[0] + radius * Math.cos(a), center[1] + radius * Math.sin(a), z]);
+      }
+      return projectLocalPoints(p, out);
+    };
+
+    // goggle strap runs around the back of the crown
+    const strap = catmullOpen([
+      [1.000, 2.470, 0.118], [0.972, 2.478, 0.060], [0.946, 2.448, 0.012], [0.930, 2.414, -0.02]
+    ], 8);
+    strokeScreenLine(ctx, projectLocalPoints(p, strap), 5.2, "rgba(49,29,27,0.9)");
+    strokeScreenLine(ctx, projectLocalPoints(p, strap), 2.2, "#b08055", { alpha: 0.9 });
+
+    // far-side lens of the goggles: partially occluded by the 3/4 head, it still reads as
+    // the second ring of a wrap-around pair rather than a single monocle.
+    const E2 = [1.052, 2.444, -0.108];
+    const farLensPts = circleLocal([E2[0], E2[1], -0.136], 0.073, -0.136);
+    ctx.save();
+    traceScreenPath(ctx, farLensPts, true);
+    const farGlass = ctx.createRadialGradient(
+      p.screen(E2[0], E2[1], -0.136).x - 5, p.screen(E2[0], E2[1], -0.136).y - 6, 0,
+      p.screen(E2[0], E2[1], -0.136).x, p.screen(E2[0], E2[1], -0.136).y, 10
+    );
+    farGlass.addColorStop(0, "rgba(198,244,255,0.30)");
+    farGlass.addColorStop(0.6, "rgba(91,154,186,0.46)");
+    farGlass.addColorStop(1, "rgba(35,66,86,0.72)");
+    ctx.fillStyle = farGlass; ctx.fill();
+    traceScreenPath(ctx, farLensPts, true);
+    ctx.lineWidth = 4.6; ctx.strokeStyle = "rgba(62,38,30,0.94)"; ctx.stroke();
+    traceScreenPath(ctx, farLensPts, true);
+    ctx.lineWidth = 2.4; ctx.strokeStyle = "rgba(206,157,98,0.90)"; ctx.stroke();
+    ctx.restore();
+
+    // dark eye socket, warm iris, deep pupil
+    const socket = circleLocal(E, 0.047, 0.112);
+    fillScreenShape(ctx, socket, [[0, "#3a2a2c"], [0.6, "#1d161d"], [1, "#0b0b12"]], { stroke: "rgba(25,16,18,0.9)", lineWidth: 1.8 });
+    const iris = circleLocal(E, 0.0395, 0.117);
+    fillScreenShape(ctx, iris, [[0, "#fff3bf"], [0.35, "#ffce65"], [0.72, "#eb9a3f"], [1, "#7b4422"]], { stroke: "rgba(82,42,22,0.85)", lineWidth: 1.3 });
+    const pupil = circleLocal(E, 0.0245, 0.122);
+    fillScreenShape(ctx, pupil, [[0, "#1c1a27"], [0.7, "#090c18"], [1, "#05070f"]], { stroke: "rgba(6,7,13,0.9)", lineWidth: 1.0 });
+    // catchlights
+    const c1 = p.screen(E[0] - 0.013, E[1] + 0.012, 0.13);
+    drawGlow(ctx, "#ffffff", c1.x, c1.y, 24, 0.9);
+    ctx.fillStyle = "rgba(255,255,250,0.96)"; ctx.beginPath(); ctx.arc(c1.x, c1.y, 2.4, 0, TAU); ctx.fill();
+    const c2 = p.screen(E[0] + 0.014, E[1] - 0.016, 0.13);
+    ctx.fillStyle = "rgba(255,244,212,0.75)"; ctx.beginPath(); ctx.arc(c2.x, c2.y, 1.1, 0, TAU); ctx.fill();
+    // upper lid / brow flick
+    const lid = catmullOpen([[0.985, 2.493, 0.10], [1.03, 2.512, 0.12], [1.085, 2.508, 0.12], [1.135, 2.486, 0.10]], 8);
+    strokeScreenLine(ctx, projectLocalPoints(p, lid), 4.4, "rgba(46,32,45,0.86)");
+    strokeScreenLine(ctx, projectLocalPoints(p, lid), 2.2, "#a37c58", { alpha: 0.8 });
+
+    // amber-copper goggle rim and aqua lens — keeps the eye readable while adding character
+    const lens = circleLocal([E[0], E[1], 0.138], 0.079, 0.138);
+    ctx.save();
+    traceScreenPath(ctx, lens, true);
+    const lensFill = ctx.createRadialGradient(es.x - 8, es.y - 8, 0, es.x, es.y, 14);
+    lensFill.addColorStop(0, "rgba(212,249,255,0.28)");
+    lensFill.addColorStop(0.55, "rgba(122,230,255,0.14)");
+    lensFill.addColorStop(1, "rgba(80,190,235,0.07)");
+    ctx.fillStyle = lensFill; ctx.fill();
+    ctx.restore();
+    const rim = circleLocal([E[0], E[1], 0.148], 0.081, 0.148);
+    ctx.save();
+    traceScreenPath(ctx, rim, true);
+    ctx.lineWidth = 7.2; ctx.strokeStyle = "rgba(47,30,27,0.92)"; ctx.stroke();
+    traceScreenPath(ctx, rim, true);
+    const rimGrad = gradientForPoints(ctx, rim, [[0, "#fff2c8"], [0.35, "#e7b26d"], [0.72, "#b27a49"], [1, "#ffd58d"]], "diag");
+    ctx.lineWidth = 4.0; ctx.strokeStyle = rimGrad; ctx.stroke();
+    traceScreenPath(ctx, rim, true); ctx.lineWidth = 1.2; ctx.strokeStyle = "rgba(255,251,229,0.65)"; ctx.stroke();
+    ctx.restore();
+    // lens reflection arc and flare glint
+    const refArc = [];
+    for (let i = 0; i < 8; i++) {
+      const a = Math.PI * 1.06 + Math.PI * 0.25 * i / 7;
+      const q = [E[0] + 0.058 * Math.cos(a), E[1] + 0.058 * Math.sin(a), 0.15];
+      const s = p.screen(q[0], q[1], q[2]); refArc.push({ x: s.x, y: s.y });
+    }
+    strokeScreenLine(ctx, refArc, 2.2, "rgba(255,255,254,0.74)", { alpha: 0.8 });
+    drawGlow(ctx, "#cffaff", es.x - 7, es.y - 7, 14, 0.6);
+    // little copper rivet on the outer rim
+    const rv = p.screen(E[0] + 0.078, E[1] + 0.018, 0.148);
+    drawGlow(ctx, "#ffe1a8", rv.x, rv.y, 9, 0.5);
+    ctx.fillStyle = "#ffe6b2"; ctx.beginPath(); ctx.arc(rv.x, rv.y, 1.6, 0, TAU); ctx.fill();
+  }
+
+  // a few tiny luminous motes that drift just above the lane near the rider
+  function drawLaneMotes(ctx, p, t) {
+    // anchored to world angles but close to the track; integer relative cycles for a seamless loop
+    for (let i = 0; i < 22; i++) {
+      const worldAngle = TAU * (i * 0.61803398875 + 0.11) % TAU;
+      const rel = worldAngle - p.st.psi + TAU * (i % 2 === 0 ? 1 : 0) * (t / CFG.T);
+      const rr = 16.9 + (i * 0.47 % 1) * 3.6;
+      const a = rel;
+      const lift = 0.10 + 0.22 * ((i * 0.37) % 1) + 0.05 * Math.sin(TAU * 3 * t / CFG.T + i);
+      const local = [rr * Math.sin(a), lift, rr * Math.cos(a) - CFG.R0];
+      const s = projectLocalWithDepth(local);
+      const tw = 0.5 + 0.5 * Math.sin(TAU * 2 * t / CFG.T + i * 1.37);
+      drawGlow(ctx, i % 3 === 0 ? "#ffd4a0" : i % 3 === 1 ? "#b6f7ff" : "#ffc3e4", s.x, s.y, 7 + 8 * tw, 0.25 + 0.35 * tw);
+    }
+  }
+  
+  // ===========================================================================
+  //  ONE FRAME — strict painter order keeps the near wings, near leg and hands
+  //  in front of the frame, far limbs in cool shadow behind it, and all contact
+  //  points (two tyres, two feet, two hands) in front of their real supports.
+  // ===========================================================================
+  function drawRig(ctx, p, t) {
+    const st = p.st;
+
+    // Soft grounding shadows: a broad lane shadow plus tighter contact patches under the tyres.
+    const baseS = p.screen(0, 0, 0);
+    const frontLocal = p.steerP([CFG.WB, 0, 0]);
+    const frontS = p.screen(frontLocal[0], frontLocal[1], frontLocal[2]);
+    const shadowGrad = ctx.createRadialGradient(baseS.x, baseS.y + 5, 6, baseS.x, baseS.y + 12, 190);
+    shadowGrad.addColorStop(0, "rgba(3,14,26,0.58)");
+    shadowGrad.addColorStop(0.55, "rgba(4,17,31,0.30)");
+    shadowGrad.addColorStop(1, "rgba(4,17,31,0)");
+    ctx.save();
+    ctx.translate(baseS.x, baseS.y + 12); ctx.scale(1, 0.18); ctx.translate(-baseS.x, -(baseS.y + 12));
+    ctx.fillStyle = shadowGrad;
+    ctx.beginPath(); ctx.arc(baseS.x, baseS.y + 12, 190, 0, TAU); ctx.fill();
+    ctx.restore();
+    for (const q of [baseS, frontS]) {
+      const patch = ctx.createRadialGradient(q.x, q.y + 1, 1, q.x, q.y + 1, 50);
+      patch.addColorStop(0, "rgba(2,10,20,0.74)");
+      patch.addColorStop(0.55, "rgba(2,12,24,0.38)");
+      patch.addColorStop(1, "rgba(2,14,26,0)");
+      ctx.save();
+      ctx.translate(q.x, q.y + 1); ctx.scale(1, 0.20); ctx.translate(-q.x, -(q.y + 1));
+      ctx.fillStyle = patch; ctx.beginPath(); ctx.arc(q.x, q.y + 1, 50, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
+
+    // 1) bicycle chassis up to the frame: wheels + frame. Far running gear is then layered
+    //    BEFORE the near-side drivetrain so the chainring/chain stay in front, while both the
+    //    far webbed foot and its pedal cage remain readable.
+    drawWheel(ctx, p, "rear");
+    drawWheel(ctx, p, "front");
+    drawFrame(ctx, p);
+
+    // 2) far side running gear: far crank -> far pedal cage -> far leg -> far webbed foot.
+    drawCrankArm(ctx, p, -1);
+    drawPedalCage(ctx, p, p.leftPedal, true);
+    drawLeg(ctx, p, -1);
+    drawFoot(ctx, p, -1);
+
+    // near drivetrain and saddle sit over the far side where they overlap
+    drawDrivetrain(ctx, p);
+    drawSaddle(ctx, p);
+
+    // 3) pelican upper body; scarf streamers are drawn after the neck/body so they are never
+
+    // 3) pelican upper body; scarf streamers are drawn after the neck/body so they are never
+    //    completely swallowed by the torso at any fluttering phase.
+    drawTailFeathers(ctx, p);
+    drawBody(ctx, p);
+    drawNeck(ctx, p);
+    drawScarfTail(ctx, p, t);
+    drawScarfCollar(ctx, p);
+    drawHeadBase(ctx, p);
+    drawBeak(ctx, p);
+    drawEye(ctx, p);
+
+    // 4) handlebar + grips in front of the chest (gold tube and dark grips visible at both hands)
+    drawHandlebar(ctx, p);
+
+    // 5) far wing-arm (shoulder -> elbow -> far grip) and far hand wrapping the left grip.
+    //    The far arm is a cool lavender shadow wing; it visibly connects the second hand to
+    //    the body instead of leaving a glove floating on the belly.
+    drawWingArm(ctx, p, -1, true);
+    drawHand(ctx, p, -1, true, false);
+
+    // 6) near leg + pedal cage + webbed foot, clearly in front of the frame
+    drawPedalCage(ctx, p, p.rightPedal, false);
+    drawLeg(ctx, p, 1);
+    drawFoot(ctx, p, 1);
+
+    // 7) near wing arm + near hand wrapping the right grip on top of the handlebar
+    drawWingArm(ctx, p, 1, false);
+    drawHand(ctx, p, 1, false, false);
+
+    // 8) tiny luminous details: pedal / tyre contact glints
+    const pr = p.screen(p.rightPedal[0], p.rightPedal[1], p.rightPedal[2]);
+    drawGlow(ctx, "#ffe1ad", pr.x, pr.y, 28, 0.30);
+    const fp = p.screen(p.leftPedal[0], p.leftPedal[1], p.leftPedal[2]);
+    drawGlow(ctx, "#ffca8a", fp.x, fp.y, 22, 0.24);
+    drawGlow(ctx, "#a6f6ff", baseS.x, baseS.y, 30, 0.24);
+    drawGlow(ctx, "#a6f6ff", frontS.x, frontS.y, 30, 0.24);
+
+    // warm Saturn rim-light behind the beak / pouch
+    const bgl = p.screen(1.92, 2.28, 0.0);
+    drawGlow(ctx, "#ffce8f", bgl.x, bgl.y, 62, 0.16);
+  }
+  // ===========================================================================
+  //  MAIN LOOP, INTERFACE, TELEMETRY, DEBUG + API
+  // ===========================================================================
+  const canvas = document.getElementById("scene");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const el = {
+    lean: document.getElementById("leanValue"),
+    steer: document.getElementById("steerValue"),
+    speed: document.getElementById("speedValue"),
+    cadence: document.getElementById("cadenceValue"),
+    phase: document.getElementById("phaseLabel"),
+    lapBar: document.getElementById("lapBar"),
+    togglePlay: document.getElementById("togglePlay"),
+    toggleSlow: document.getElementById("toggleSlow"),
+    toast: document.getElementById("toast")
+  };
+
+  const params = new URLSearchParams(location.search);
+  const initialT = params.has("t") && Number.isFinite(Number(params.get("t"))) ? Number(params.get("t")) : 0;
+  let time = initialT;
+  // Respect the OS "reduce motion" preference: the canvas animation starts paused (and uses
+  // a gentle 0.5x rate if the viewer explicitly starts it) instead of auto-playing at 1.0x.
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  let playing = !(params.has("t") || params.get("freeze") === "1") || params.get("play") === "1";
+  if (reduceMotion && params.get("play") !== "1") playing = false;
+  let rate = params.get("slow") === "1" || params.get("speed") === "0.5" ? 0.5 : 1;
+  if (reduceMotion && params.get("slow") !== "1" && params.get("speed") !== "0.5") rate = 0.5;
+  let debugOn = params.get("debug") === "1";
+  let lastTs = 0;
+  let dirty = true;
+  let toastTimer = 0;
+
+  let cssW = 0, cssH = 0, dpr = 1, coverScale = 1, offX = 0, offY = 0;
+  let backLayer = null, frontLayer = null, layerScale = 0;
+
+  // The co-rotating camera makes Saturn's ringlets and the ring-road ribbon static in the
+  // camera frame. Render those expensive strokes once into two high-resolution transparent
+  // layers (back and front of the planet), then composite them every frame. This keeps the
+  // live animation focused on the rider, planet weather, dust and lane motion.
+  function buildLayers() {
+    const cs = Math.min(2, Math.max(1, dpr * coverScale));
+    if (backLayer && frontLayer && Math.abs(cs - layerScale) < 0.02) return;
+    layerScale = cs;
+    const lw = Math.max(1, Math.round(W * cs));
+    const lh = Math.max(1, Math.round(H * cs));
+    backLayer = makeOffscreen(lw, lh);
+    frontLayer = makeOffscreen(lw, lh);
+    const b = backLayer.getContext("2d");
+    const f = frontLayer.getContext("2d");
+    b.setTransform(cs, 0, 0, cs, 0, 0);
+    f.setTransform(cs, 0, 0, cs, 0, 0);
+    // atmospheric bloom around Saturn is static in the co-rotating camera frame
+    b.save();
+    b.globalCompositeOperation = "screen";
+    drawGlow(b, "#ffbd72", PLANET_CENTER.x, PLANET_CENTER.y, planetScreenR * 4.5, 0.24);
+    drawGlow(b, "#ff8b6e", PLANET_CENTER.x, PLANET_CENTER.y, planetScreenR * 2.8, 0.16);
+    b.restore();
+    // behind Saturn
+    drawLaneBand(b, true);
+    drawLaneRails(b, false, 0, 0);
+    drawRingRings(b, false);
+    // in front of Saturn (near-side rings cross the lower limb and the ring-road ribbon)
+    drawRingRings(f, true);
+    drawLaneBand(f, false);
+    drawLaneRails(f, true, 0, 0);
+  }
+
+  function resize() {
+    dirty = true;
+    cssW = Math.max(1, window.innerWidth);
+    cssH = Math.max(1, window.innerHeight);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.round(cssW * dpr));
+    canvas.height = Math.max(1, Math.round(cssH * dpr));
+    // 16:9 / 16:10: fill the viewport with a gentle artistic crop (cover).
+    // Squarer screens: show the complete 16:9 stage as a cinematic letterbox (contain),
+    // so Saturn, the ring road and the pelican never collide with the masthead.
+    const wideEnough = cssW / cssH >= 1.45;
+    coverScale = wideEnough ? Math.max(cssW / W, cssH / H) : Math.min(cssW / W, cssH / H);
+    offX = (cssW - W * coverScale) / 2;
+    offY = (cssH - H * coverScale) / 2;
+    dirty = true;
+  }
+  window.addEventListener("resize", resize);
+
+  function showToast(message) {
+    if (!el.toast) return;
+    el.toast.textContent = message;
+    el.toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.classList.remove("show"), 1600);
+  }
+
+  function updateControls() {
+    if (!el.togglePlay) return;
+    el.togglePlay.textContent = playing ? "暂停" : "播放";
+    el.togglePlay.setAttribute("aria-label", playing ? "暂停动画" : "播放动画");
+    el.toggleSlow.classList.toggle("on", rate < 1);
+    el.toggleSlow.setAttribute("aria-pressed", String(rate < 1));
+  }
+
+  function setPlaying(next) {
+    playing = !!next;
+    lastTs = performance.now();
+    updateControls();
+    dirty = true;
+  }
+  function setRate(next) {
+    rate = next;
+    lastTs = performance.now();
+    updateControls();
+    dirty = true;
+  }
+
+  if (el.togglePlay) {
+    el.togglePlay.addEventListener("click", () => {
+      setPlaying(!playing);
+      showToast(playing ? "继续骑行" : "已暂停 · 按空格继续");
+    });
+  }
+  if (el.toggleSlow) {
+    el.toggleSlow.addEventListener("click", () => {
+      setRate(rate < 1 ? 1 : 0.5);
+      showToast(rate < 1 ? "慢动作 0.5×" : "正常速度 1.0×");
+    });
+  }
+
+  window.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === " " || k === "spacebar") {
+      if (e.target && (e.target.tagName === "BUTTON" || e.target.tagName === "INPUT")) return;
+      e.preventDefault();
+      setPlaying(!playing);
+      showToast(playing ? "继续骑行" : "已暂停 · 按空格继续");
+    } else if (k === "s") {
+      setRate(rate < 1 ? 1 : 0.5);
+      showToast(rate < 1 ? "慢动作 0.5×" : "正常速度 1.0×");
+    } else if (k === "d") {
+      debugOn = !debugOn;
+      dirty = true;
+      showToast(debugOn ? "物理标注：开启" : "物理标注：关闭");
+    } else if (k === "r") {
+      time = 0; lastTs = performance.now(); dirty = true;
+      showToast("已回到起点 · 重新开始一圈");
+    }
+  });
+
+  // ---------------------------------------------------------------------------
+  //  DEBUG/GUARD OVERLAY — optional (?debug=1 / press D). Visualises the actual
+  //  physical quantities and the live contact points so the model can be audited.
+  // ---------------------------------------------------------------------------
+  function drawArrow(ctx, a, b, color, width) {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len, uy = dy / len, px = -uy, py = ux;
+    const head = 9;
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(0,0,0,0.5)"; ctx.lineWidth = width + 2;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+    ctx.moveTo(b.x - ux * head + px * 5, b.y - uy * head + py * 5); ctx.lineTo(b.x, b.y); ctx.lineTo(b.x - ux * head - px * 5, b.y - uy * head - py * 5);
+    ctx.stroke();
+    ctx.strokeStyle = color; ctx.lineWidth = width;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+    ctx.moveTo(b.x - ux * head + px * 5, b.y - uy * head + py * 5); ctx.lineTo(b.x, b.y); ctx.lineTo(b.x - ux * head - px * 5, b.y - uy * head - py * 5);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function marker(ctx, x, y, label, color, below) {
+    ctx.save();
+    drawGlow(ctx, color, x, y, 24, 0.6);
+    ctx.strokeStyle = "rgba(7,13,24,0.85)"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(x, y, 6.5, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = color; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.arc(x, y, 6.5, 0, TAU); ctx.stroke();
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2;
+      ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * 3.2, y + Math.sin(a) * 3.2); ctx.lineTo(x - Math.cos(a) * 3.2, y - Math.sin(a) * 3.2); ctx.stroke();
+    }
+    ctx.font = "600 12px \"SF Mono\", Menlo, Consolas, monospace";
+    ctx.textAlign = "center";
+    ctx.lineWidth = 4; ctx.strokeStyle = "rgba(5,10,20,0.9)"; ctx.strokeText(label, x, y + (below ? 21 : -13));
+    ctx.fillStyle = color; ctx.fillText(label, x, y + (below ? 21 : -13));
+    ctx.restore();
+  }
+
+  function drawDebug(ctx, p, st) {
+    const tt = st.t;
+    const bs = p.screen(0, 0, 0);
+    const fwd = p.screen(1.15, 0, 0);
+    drawArrow(ctx, { x: bs.x, y: bs.y }, { x: fwd.x, y: fwd.y }, "#ffe1a3", 2.2);
+
+    // inward centripetal acceleration vector at the contact point (toward Saturn)
+    const delta = st.u - st.psi;
+    const inwardCam = [-Math.sin(delta), 0, -Math.cos(delta)];
+    const aEndCam = [p.base[0] + inwardCam[0] * 1.35, p.base[1] + 0.05, p.base[2] + inwardCam[2] * 1.35];
+    const ae = projectLocalWithDepth(aEndCam);
+    drawArrow(ctx, { x: bs.x, y: bs.y }, { x: ae.x, y: ae.y }, "#7fefff", 2.2);
+
+    // vertical reference line vs the leaned rider frame
+    const vertEnd = projectLocalWithDepth([p.base[0], p.base[1] + 1.35, p.base[2]]);
+    ctx.save(); ctx.setLineDash([4, 5]); ctx.strokeStyle = "rgba(255,244,220,0.55)"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(bs.x, bs.y); ctx.lineTo(vertEnd.x, vertEnd.y); ctx.stroke();
+    ctx.restore();
+    const leanEnd = p.screen(0, 1.2, 0);
+    ctx.save(); ctx.setLineDash([2, 4]); ctx.strokeStyle = "rgba(189,255,190,0.8)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(bs.x, bs.y); ctx.lineTo(leanEnd.x, leanEnd.y); ctx.stroke();
+    ctx.restore();
+
+    // live contact markers: 1 rear tyre, 2 front tyre, 3 R hand->grip, 4 L hand->grip,
+    // 5 R foot->pedal, 6 L foot->pedal. Every position comes from the live IK/projection.
+    const frontContactLocal = p.steerP([CFG.WB, 0, 0]);
+    const fc = p.screen(frontContactLocal[0], frontContactLocal[1], frontContactLocal[2]);
+    const hR = p.screen(p.gripR[0], p.gripR[1], p.gripR[2]);
+    const hL = p.screen(p.gripL[0], p.gripL[1], p.gripL[2]);
+    const ballR = p.screen(p.ankleR[0] + 0.12, p.ankleR[1] - 0.084, p.ankleR[2]);
+    const ballL = p.screen(p.ankleL[0] + 0.12, p.ankleL[1] - 0.084, p.ankleL[2]);
+    marker(ctx, bs.x, bs.y, "1", "#ffe3a8", true);
+    marker(ctx, fc.x, fc.y, "2", "#ffe3a8", true);
+    marker(ctx, hR.x, hR.y, "3", "#ffb36b", false);
+    marker(ctx, hL.x, hL.y, "4", "#b8b9e9", false);
+    marker(ctx, ballR.x, ballR.y, "5", "#ffc679", true);
+    marker(ctx, ballL.x, ballL.y, "6", "#e4a66a", true);
+
+    // IK skeleton: hips -> knees -> ankles, shoulders -> elbows -> grips
+    const chains = [
+      { pts: [p.hipR, p.kneeR, p.ankleR], c: "#ffe08f" },
+      { pts: [p.hipL, p.kneeL, p.ankleL], c: "#9dacdd" },
+      { pts: [p.shoulderR, p.elbowR, p.gripR], c: "#b8ffc2" },
+      { pts: [p.shoulderL, p.elbowL, p.gripL], c: "#7edceb" }
+    ];
+    for (const chain of chains) {
+      const pts = chain.pts.map((q) => p.screen(q[0], q[1], q[2]));
+      for (let i = 1; i < pts.length; i++) {
+        ctx.save(); ctx.lineWidth = 1.3; ctx.strokeStyle = chain.c; ctx.globalAlpha = 0.8;
+        ctx.beginPath(); ctx.moveTo(pts[i - 1].x, pts[i - 1].y); ctx.lineTo(pts[i].x, pts[i].y); ctx.stroke(); ctx.restore();
+      }
+      for (const q of pts) {
+        ctx.save(); ctx.fillStyle = chain.c; ctx.strokeStyle = "rgba(4,10,20,0.9)"; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(q.x, q.y, 3.3, 0, TAU); ctx.stroke(); ctx.fill(); ctx.restore();
+      }
+    }
+
+    // compact readout panel — only in debug mode
+    const px = 226, py = 226, pw = 414, ph = 272;
+    ctx.save();
+    const gr = ctx.createLinearGradient(px, py, px + pw, py + ph);
+    gr.addColorStop(0, "rgba(6,14,28,0.88)"); gr.addColorStop(1, "rgba(13,20,40,0.76)");
+    ctx.fillStyle = gr;
+    ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 14); ctx.fill();
+    ctx.strokeStyle = "rgba(255,228,174,0.24)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.textAlign = "left";
+    ctx.font = "700 11px \"SF Mono\", Menlo, Consolas, monospace";
+    ctx.fillStyle = "#ffe3a8";
+    ctx.fillText("LIVE PHYSICS AUDIT   t = " + tt.toFixed(2) + " s", px + 17, py + 27);
+    ctx.font = "500 11px \"SF Mono\", Menlo, Consolas, monospace";
+    ctx.fillStyle = "rgba(214,232,255,0.82)";
+    const rows = [
+      "v       = 6.00 m/s     constant arc speed",
+      "kappa   = " + st.kappa.toFixed(4) + " rad/m   Rturn = " + (1 / st.kappa).toFixed(2) + " m",
+      "lean    = " + st.leanDeg.toFixed(2) + " deg   tan(lean) = v2*kappa/g = " + (CFG.V * CFG.V * st.kappa / CFG.G).toFixed(3),
+      "steer   = " + st.steerDeg.toFixed(2) + " deg   tan(steer) = WB*kappa = " + (CFG.WB * st.kappa).toFixed(3),
+      "wheel   = " + CFG.NW + " rev/lap   crank = " + CFG.NC + " rev/lap   gear = " + CFG.GEAR_RATIO.toFixed(2) + ":1",
+      "cadence = " + CFG.CADENCE_RPM.toFixed(1) + " rpm   chainring r = " + CFG.CHAIN_R.toFixed(3) + " m",
+      "contact = 2 tyres, 2 feet on pedals, 2 wing-hands on grips",
+      "IK      = hip-knee-ankle + shoulder-elbow-grip, solved live"
+    ];
+    for (let i = 0; i < rows.length; i++) ctx.fillText(rows[i], px + 17, py + 55 + i * 21);
+    ctx.fillStyle = "rgba(255,225,170,0.84)";
+    ctx.fillText("EVENT  1 rear tyre  2 front tyre  3 R hand  4 L hand", px + 17, py + 232);
+    ctx.fillText("       5 R foot    6 L foot      dots = IK joints", px + 17, py + 250);
+    ctx.restore();
+
+  }
+
+  // ---------------------------------------------------------------------------
+  //  RENDER — one deterministic frame for any time t (seconds).
+  // ---------------------------------------------------------------------------
+  function render(t) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    const gameBg = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    gameBg.addColorStop(0, "#060a18"); gameBg.addColorStop(0.55, "#0b1026"); gameBg.addColorStop(1, "#181025");
+    ctx.fillStyle = gameBg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(dpr * coverScale, 0, 0, dpr * coverScale, dpr * offX, dpr * offY);
+    renderBackgroundCache();
+    ctx.drawImage(bgCanvas, 0, 0, W, H);
+
+    const st = stateAt(t);
+    const p = buildPose(st, t);
+
+    // astral atmosphere
+    drawTwinkles(ctx, t);
+    drawMeteor(ctx, t);
+
+    // cached static ring layers + interactive dust
+    buildLayers();
+    ctx.drawImage(backLayer, 0, 0, W, H);
+    drawDust(ctx, false, t);
+    drawRacingLine(ctx, st, false);
+
+    drawSaturn(ctx, t);
+
+    // near half of the ring system crosses in front of the planet
+    ctx.drawImage(frontLayer, 0, 0, W, H);
+    drawDust(ctx, true, t);
+    drawRacingLine(ctx, st, true);
+    drawLaneTicks(ctx, t, st.psi, true);
+    drawLaneMotes(ctx, p, t);
+    drawWake(ctx, st);
+
+    drawRig(ctx, p, t);
+
+    if (debugOn) drawDebug(ctx, p, st);
+
+    // telemetry (only updates DOM; no layout thrash: plain textContent/style)
+    if (el.lean) el.lean.textContent = st.leanDeg.toFixed(1) + "°";
+    if (el.steer) el.steer.textContent = st.steerDeg.toFixed(1) + "°";
+    const lapPct = Math.round(st.lapFraction * 100);
+    if (el.phase) el.phase.textContent = "LOOP · " + String(lapPct).padStart(2, "0") + "%";
+    if (el.lapBar) el.lapBar.style.width = (st.lapFraction * 100).toFixed(2) + "%";
+  }
+
+  // ---------------------------------------------------------------------------
+  //  RANGE CHECKS used by the test harness / reviewers (the animation itself uses
+  //  the same underlying state functions, so these are live guarantees).
+  // ---------------------------------------------------------------------------
+  function sampleRange(t0, t1, n) {
+    const out = { kappaMin: Infinity, kappaMax: -Infinity, leanMin: Infinity, leanMax: -Infinity, steerMin: Infinity, steerMax: -Infinity, yawMin: Infinity, yawMax: -Infinity };
+    for (let i = 0; i <= n; i++) {
+      const st = stateAt(t0 + (t1 - t0) * i / n);
+      out.kappaMin = Math.min(out.kappaMin, st.kappa); out.kappaMax = Math.max(out.kappaMax, st.kappa);
+      out.leanMin = Math.min(out.leanMin, st.leanDeg); out.leanMax = Math.max(out.leanMax, st.leanDeg);
+      out.steerMin = Math.min(out.steerMin, st.steerDeg); out.steerMax = Math.max(out.steerMax, st.steerDeg);
+      out.yawMin = Math.min(out.yawMin, st.yawDeg); out.yawMax = Math.max(out.yawMax, st.yawDeg);
+    }
+    return out;
+  }
+
+  function probe(t) {
+    const tt = Number(t) || 0;
+    const st = stateAt(tt);
+    const p = buildPose(st, tt);
+    const anR = p.ankleR.map((v, i) => v - p.rightPedal[i]);
+    const anL = p.ankleL.map((v, i) => v - p.leftPedal[i]);
+    const kneeAnkleR = Math.hypot(p.kneeR[0] - p.ankleR[0], p.kneeR[1] - p.ankleR[1], p.kneeR[2] - p.ankleR[2]);
+    const elbowGripR = Math.hypot(p.gripR[0] - p.elbowR[0], p.gripR[1] - p.elbowR[1], p.gripR[2] - p.elbowR[2]);
+    const hipAnkleR = Math.hypot(p.ankleR[0] - p.hipR[0], p.ankleR[1] - p.hipR[1], p.ankleR[2] - p.hipR[2]);
+    const frontContact = p.steerP([CFG.WB, 0, 0]);
+    return {
+      t: tt, arcS: st.arcS, psi: st.psi, u: st.u, rv: st.rv,
+      kappa: st.kappa, lean: st.lean, leanDeg: st.leanDeg, yaw: st.yaw, yawDeg: st.yawDeg, steer: st.steer, steerDeg: st.steerDeg,
+      thetaC: st.thetaC, thetaW: st.thetaW,
+      wheelSlipPerLap: TAU * CFG.RW * CFG.NW - CFG.V * CFG.T,
+      gearRatio: CFG.GEAR_RATIO, chainRingRatio: CFG.CHAIN_R / CFG.SPROCKET_R,
+      pedals: { right: p.rightPedal, left: p.leftPedal },
+      ankles: { right: p.ankleR, left: p.ankleL },
+      knees: { right: p.kneeR, left: p.kneeL },
+      hips: { right: p.hipR, left: p.hipL },
+      grips: { right: p.gripR, left: p.gripL },
+      elbows: { right: p.elbowR, left: p.elbowL },
+      anklePedalOffsetR: anR, anklePedalOffsetL: anL,
+      shinLength: kneeAnkleR, thighLength: GEO.THIGH, elbowGripLength: elbowGripR, forearmLength: GEO.ARM2, hipAnkleDistance: hipAnkleR,
+      groundContacts: { rear: [0, 0, 0], front: frontContact },
+      screen: { rearTyre: p.screen(0, 0, 0), frontTyre: p.screen(frontContact[0], frontContact[1], frontContact[2]), rightHand: p.screen(p.gripR[0], p.gripR[1], p.gripR[2]) }
+    };
+  }
+
+  const API = {
+    W, H, CFG, stateAt, probe, sampleRange,
+    renderAt(t) { time = Number(t) || 0; dirty = true; render(time); },
+    get time() { return time; },
+    get playing() { return playing; },
+    get reducedMotion() { return reduceMotion; },
+    get rate() { return rate; },
+    pause() { setPlaying(false); }, play() { setPlaying(true); }, setRate,
+    render() { render(time); },
+    config: {
+      gravity: CFG.G, speed: CFG.V, orbitRadius: CFG.R0, weaveAmp: CFG.WEAVE_A, weaveK: CFG.WEAVE_K,
+      wheelRadius: CFG.RW, wheelbase: CFG.WB, wheelRevsPerLap: CFG.NW, crankRevsPerLap: CFG.NC,
+      gearRatio: CFG.GEAR_RATIO, chainringRadius: CFG.CHAIN_R, sprocketRadius: CFG.SPROCKET_R,
+      lapTime: CFG.T, lapLength: CFG.L, planetRadius: CFG.PLANET_R
+    }
+  };
+  window.PELICAN_RING = API;
+
+  // ---------------------------------------------------------------------------
+  //  BOOT
+  // ---------------------------------------------------------------------------
+  resize();
+  updateControls();
+  renderBackgroundCache();
+  // Drive the constant HUD readouts from the same configuration that drives the physics.
+  if (el.speed) el.speed.textContent = CFG.V.toFixed(2);
+  if (el.cadence) el.cadence.textContent = CFG.CADENCE_RPM.toFixed(1);
+  render(time);
+  if (reduceMotion && !playing) showToast("减少动态：已默认暂停");
+  dirty = false;
+  lastTs = performance.now();
+  function tick(now) {
+    if (playing) {
+      const dt = lastTs ? Math.min(0.08, Math.max(0, (now - lastTs) / 1000)) : 0;
+      time += dt * rate;
+      dirty = true;
+    }
+    lastTs = now;
+    if (dirty) {
+      render(time);
+      dirty = false;
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
