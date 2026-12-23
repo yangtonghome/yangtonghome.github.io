@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>DeepSeek Harness · DS2bit-fp8 · 十一件最终动画</title>
+<meta name="description" content="DeepSeek Harness 工作区 DS1测试10案例 的 11 组视觉作品：模型 ds2bit-fp8h-tail 的最终动画与原始 Prompt，最终动画在上、Prompt 在下；7 组 HTML 实时动画 / 可玩作品 + 4 组 Blender 3D 成片。">
+<style>
+
+:root{
+  --ink:#07090c;
+  --ink2:#0b1015;
+  --panel:#10161d;
+  --cream:#f5e8d2;
+  --gold:#e8bf85;
+  --gold-dim:#b98d54;
+  --mint:#8fe0d0;
+  --coral:#e26c56;
+  --muted:#b5b0a4;
+  --line:rgba(245,232,210,.13);
+  --line2:rgba(245,232,210,.22);
+  --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","Songti TC",Georgia,"Times New Roman",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --mono:"SFMono-Regular","JetBrains Mono","Menlo","Consolas","Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--ink);color-scheme:dark;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;color:var(--cream);font-family:var(--sans);line-height:1.65;
+  background:
+    radial-gradient(1100px 640px at 10% -5%, rgba(143,224,208,.11), transparent 62%),
+    radial-gradient(900px 560px at 90% 3%, rgba(232,191,133,.12), transparent 60%),
+    radial-gradient(900px 700px at 50% 100%, rgba(226,108,86,.08), transparent 65%),
+    linear-gradient(180deg,#06080b 0%,#090d12 50%,#0d1218 100%);
+  background-attachment:fixed;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode:soft-light;
+}
+a{color:var(--mint);text-decoration:none;border-bottom:1px solid rgba(143,224,208,.35)}
+a:hover{color:#fff}
+.page{position:relative;z-index:1;width:min(1280px,calc(100vw - clamp(24px,4vw,60px)));margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:clamp(10px,1.2vw,14px) 0;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.seal{width:38px;height:38px;border-radius:8px;display:grid;place-items:center;flex:0 0 auto;
+  font-family:var(--serif);font-size:21px;color:#f8ead0;background:linear-gradient(145deg,#9f3225,#7c241d);box-shadow:inset 0 0 0 1px rgba(255,240,210,.26),0 6px 18px rgba(0,0,0,.35)}
+.brand-text b{display:block;font-size:16px;letter-spacing:.02em;color:#f3e8d4}
+.brand-text small{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--muted);margin-top:2px}
+.topmeta{display:flex;flex-wrap:wrap;gap:7px 14px;justify-content:flex-end;font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--muted)}
+.topmeta span{display:inline-flex;align-items:center;gap:8px}
+.topmeta span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold-dim)}
+.hero{padding:clamp(10px,1.4vw,18px) 0 clamp(8px,1vw,12px);max-width:1080px}
+.eyebrow{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11.5px;letter-spacing:.2em;color:var(--gold);margin:0 0 7px}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--gold-dim)}
+.hero h1{margin:0 0 7px;font-family:var(--serif);font-weight:600;font-size:clamp(34px,4.2vw,56px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+.hero h1 .thin{color:var(--cream);font-weight:400}
+.hero h1 .gold{color:var(--gold);font-family:var(--serif);font-style:italic;font-weight:500}
+.hero .lede{margin:0;max-width:1040px;font-size:clamp(13.5px,1.3vw,15px);line-height:1.65;color:#d8d2c5}
+.hero .lede strong{color:var(--cream);font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.stat{display:flex;align-items:baseline;gap:8px;padding:6px 13px;border:1px solid var(--line2);border-radius:999px;background:rgba(16,22,29,.62);font-size:12px;color:var(--muted)}
+.stat b{font-family:var(--mono);font-size:14px;color:var(--gold);letter-spacing:.02em;font-weight:600}
+.hairline{height:1px;width:100%;background:linear-gradient(90deg,transparent,var(--line2),transparent);margin:0}
+
+/* showcase */
+.showcase{padding:clamp(8px,1vw,12px) 0 clamp(36px,5vw,56px)}
+.railbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap;margin-bottom:8px}
+.chips{display:flex;flex-wrap:nowrap;gap:7px;overflow-x:auto;min-width:0;flex:1 1 auto;padding-bottom:3px;-ms-overflow-style:none;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{appearance:none;border:1px solid var(--line2);background:rgba(16,22,29,.6);color:#d7d1c4;padding:6px 10px;
+  border-radius:10px;font-family:var(--mono);font-size:11.5px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;transition:.18s}
+.chip b{color:var(--gold);font-size:11px}
+.chip:hover{border-color:var(--gold-dim);color:#fff;transform:translateY(-1px)}
+.chip.is-active{background:var(--gold);border-color:var(--gold);color:#0b1015}
+.chip.is-active b{color:#141b24}
+.rail-controls{display:flex;gap:8px;flex-wrap:wrap;flex:0 0 auto}
+.ctrl{appearance:none;border:1px solid var(--line2);background:rgba(16,22,29,.7);color:#e8ddc8;padding:8px 13px;border-radius:10px;
+  font-family:var(--mono);font-size:11.5px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:.18s}
+.ctrl:hover{border-color:var(--gold-dim);color:#fff}
+.ctrl.is-on{border-color:var(--mint);color:var(--mint);background:rgba(143,224,208,.11)}
+.workbench{display:flex;flex-direction:column;align-items:stretch;gap:clamp(18px,2.2vw,26px);max-width:1120px;margin:0 auto}
+.brief{position:relative;order:2;width:100%;padding:24px;border-radius:18px;border:1px solid var(--line2);
+  background:
+    linear-gradient(145deg,rgba(20,27,36,.9),rgba(12,17,23,.75));
+  box-shadow:0 25px 60px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,244,225,.05);
+  overflow:hidden;
+}
+.brief::before,.brief::after{content:"";position:absolute;width:22px;height:22px;border:1px solid var(--gold-dim);opacity:.45}
+.brief::before{left:9px;top:9px;border-right:0;border-bottom:0}
+.brief::after{right:9px;bottom:9px;border-left:0;border-top:0}
+.brief-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.sample-index{display:flex;align-items:baseline;gap:6px;font-family:var(--mono)}
+.sample-index .num{font-size:26px;color:var(--gold);letter-spacing:.02em;line-height:1}
+.sample-index .of{font-size:10.5px;color:var(--muted);letter-spacing:.08em}
+.category{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--mint);padding:4px 8px;border:1px solid rgba(143,224,208,.3);border-radius:999px;white-space:nowrap}
+.sample-title{font-family:var(--serif);font-weight:500;font-size:clamp(23px,2vw,29px);line-height:1.18;margin:0 0 8px;color:#f6ecd8;text-wrap:balance}
+.sample-sub{margin:0 0 20px;font-size:13px;line-height:1.8;color:#beb7aa}
+.prompt-box{border-left:2px solid var(--gold-dim);background:rgba(255,243,220,.045);border-radius:0 10px 10px 0;padding:13px 14px 13px 16px;margin:0 0 18px}
+.prompt-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.prompt-head .label{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--gold)}
+.mini-copy{appearance:none;border:1px solid var(--line2);background:transparent;color:#c8c2b4;border-radius:7px;padding:4px 9px;font-family:var(--mono);font-size:10px;cursor:pointer;transition:.15s}
+.mini-copy:hover{color:#fff;border-color:var(--gold-dim)}
+.prompt-text{margin:0;font-family:var(--sans);font-size:13px;line-height:1.85;color:#e8e0d2;white-space:pre-wrap;word-break:break-word}
+.prompt-note{margin:9px 0 0;font-size:11px;line-height:1.6;color:#9c968a}
+.prompt-box.is-folded .prompt-text{max-height:11.1em;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,#000 60%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(to bottom,#000 60%,rgba(0,0,0,0) 100%)}
+.prompt-fold{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 0;padding-top:8px;border-top:1px dashed rgba(245,232,210,.18)}
+.prompt-fold-note{font-family:var(--mono);font-size:9px;letter-spacing:.05em;color:#8c867b;line-height:1.4}
+.prompt-fold-btn{appearance:none;border:1px solid rgba(232,191,133,.45);background:rgba(232,191,133,.1);color:#f1e3cc;border-radius:7px;padding:5px 9px;font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;cursor:pointer;transition:.15s;white-space:nowrap}
+.prompt-fold-btn:hover{background:var(--gold);color:#11161c;border-color:var(--gold)}
+.prompt-media{margin:12px 0 0;display:flex;align-items:center;gap:12px}
+.prompt-media img{width:150px;height:auto;border-radius:8px;border:1px solid var(--line2);object-fit:cover;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.prompt-media figcaption{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--muted);line-height:1.6}
+.more{border:1px solid var(--line);border-radius:10px;background:rgba(255,243,220,.025);margin:0 0 18px}
+.more summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:11px 13px;font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;color:var(--mint)}
+.more summary::-webkit-details-marker{display:none}
+.more summary em{margin-left:auto;color:var(--gold);font-style:normal}
+.more summary .arrow{transition:transform .18s}
+.more[open] summary .arrow{transform:rotate(90deg)}
+.more[open] summary{border-bottom:1px solid var(--line)}
+.more .iter-list{padding:6px 13px 12px}
+.more .iter-group{margin:11px 0 4px;font-size:11px;line-height:1.7;color:var(--gold-dim);font-weight:600}
+.more ul{margin:0;padding:0;list-style:none}
+.more li{margin:0 0 8px;display:flex;gap:9px;align-items:flex-start}
+.more li .idx{font-family:var(--mono);font-size:10px;color:#8c877a;padding-top:3px;flex:0 0 auto}
+.more li p{margin:0;font-size:12px;line-height:1.7;color:#c7c0b3;white-space:pre-wrap;word-break:break-word}
+.outcomes{margin:0 0 16px}
+.outcomes .label{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--gold);margin-bottom:7px}
+.outcomes ul{margin:0;padding:0;list-style:none}
+.outcomes li{position:relative;padding-left:20px;margin:0 0 8px;font-size:12.5px;line-height:1.74;color:#e5ddcf}
+.outcomes li::before{content:"◇";position:absolute;left:0;top:0;font-size:12px;color:var(--mint)}
+.tagline{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 18px}
+.tag{font-family:var(--mono);font-size:10px;padding:5px 8px;border-radius:6px;border:1px solid var(--line2);color:#c8c1b4;background:rgba(255,243,220,.025)}
+.meta-grid{display:grid;grid-template-columns:1fr;gap:7px;margin:0 0 18px;padding-top:14px;border-top:1px solid var(--line)}
+.meta-row{display:grid;grid-template-columns:72px 1fr;gap:10px;font-size:10.5px;line-height:1.6}
+.meta-row .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--gold-dim)}
+.meta-row .v{color:#aba497;word-break:break-word}
+.meta-row .v code{font-family:var(--mono);font-size:9.5px;color:#a7a095}
+.file-note{margin:-8px 0 16px;font-size:10.5px;line-height:1.6;color:#918b7f}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.btn{appearance:none;border:1px solid var(--line2);background:rgba(255,243,220,.05);color:#e8ddc8;padding:9px 12px;border-radius:9px;
+  font-size:11.5px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:.18s;text-decoration:none}
+.btn:hover{border-color:var(--gold-dim);color:#fff;background:rgba(255,243,220,.09)}
+.btn.primary{background:linear-gradient(145deg,#ecc18a,#c69a5c);border-color:#ecc18a;color:#11161c;font-weight:600}
+.btn.primary:hover{color:#070a0e;filter:brightness(1.05)}
+.extra-links{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 10px}
+.extra-links a{font-size:10px;color:#a8c3b9;border-bottom:0;padding:4px 7px;border:1px solid var(--line);border-radius:6px}
+.extra-links a:hover{color:#fff;border-color:var(--mint)}
+.copy-note{font-size:10px;color:#7f7b72;line-height:1.5}
+
+.viewer{min-width:0;order:1;width:100%;display:flex;flex-direction:column;gap:10px}
+.viewer-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--muted);padding:2px 2px 0}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px rgba(143,224,208,.7);flex:0 0 auto}
+.viewer-head .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.viewer-chip{border:1px solid var(--line);border-radius:5px;padding:3px 7px;color:#a6a095}
+.stage{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid var(--line2);
+  background:#060a0e;box-shadow:0 28px 80px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,243,220,.04)}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 80px rgba(4,6,9,.35);z-index:2}
+.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#060a0e;z-index:0}
+.stage:fullscreen{width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;border:0}
+.stage:fullscreen iframe{width:100%;height:100%}
+.viewer-foot{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.hint{flex:1 1 320px;margin:0;font-size:11.5px;line-height:1.7;color:#a4a296}
+.hint b{color:var(--mint);font-weight:500}
+.foot-actions{display:flex;gap:8px;flex:0 0 auto;flex-wrap:wrap}
+.stage-note{font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;color:#7d766b}
+
+/* gallery */
+.gallery{padding:clamp(30px,5vw,50px) 0 clamp(35px,5vw,60px);border-top:1px solid var(--line)}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+.section-head .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;color:var(--gold);display:block;margin-bottom:7px}
+.section-head h2{font-family:var(--serif);font-weight:500;font-size:clamp(27px,3.4vw,40px);line-height:1.1;margin:0;color:#f4ead6}
+.section-head p{margin:0;font-size:12.5px;color:#aba497;max-width:430px;line-height:1.7}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.card{appearance:none;background:rgba(15,21,28,.72);border:1px solid var(--line);border-radius:15px;overflow:hidden;cursor:pointer;text-align:left;padding:0;
+  transition:transform .2s, border-color .2s, background .2s;color:inherit;font:inherit;display:block}
+.card:hover{transform:translateY(-3px);border-color:var(--gold-dim);background:rgba(18,25,33,.9)}
+.card.is-active{border-color:var(--gold);background:rgba(19,26,34,.95);box-shadow:0 0 0 1px rgba(232,191,133,.35)}
+.card .poster{position:relative;aspect-ratio:16/9;overflow:hidden;background:#070b0f}
+.card .poster img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.02) contrast(1.02);transition:transform .35s}
+.card:hover .poster img{transform:scale(1.03)}
+.card .poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,7,10,.12),rgba(4,7,10,.45));pointer-events:none}
+.card .num{position:absolute;left:11px;top:10px;font-family:var(--mono);font-size:10.5px;color:#f7e9d5;background:rgba(8,12,16,.7);border:1px solid rgba(245,232,210,.2);border-radius:5px;padding:3px 6px;letter-spacing:.08em}
+.card .cat{position:absolute;right:10px;top:10px;font-family:var(--mono);font-size:9px;color:#e0d6c6;background:rgba(8,12,16,.66);border:1px solid rgba(245,232,210,.18);border-radius:5px;padding:3px 6px;letter-spacing:.07em}
+.card .body{padding:14px 15px 16px}
+.card h3{font-family:var(--serif);font-size:20px;font-weight:500;line-height:1.25;margin:0 0 6px;color:#f3e8d5}
+.card .excerpt{font-size:11.5px;line-height:1.65;color:#a9a297;margin:0 0 12px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .tags{display:flex;flex-wrap:wrap;gap:6px}
+.card .tag{font-size:9px;padding:3px 6px;border-radius:5px;border-color:var(--line);color:#98918a}
+.card .open-hint{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:var(--gold-dim);margin-top:12px;display:flex;align-items:center;gap:8px}
+.card .open-hint::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold-dim)}
+
+/* footer */
+.footer{border-top:1px solid var(--line);padding:clamp(24px,4vw,40px) 0 clamp(34px,5vw,54px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:26px}
+.footer-main p{margin:0 0 9px;font-size:11px;line-height:1.75;color:#99938a;max-width:850px}
+.footer-main p strong{color:#cfc8bb}
+.footer-side{text-align:right;font-family:var(--mono);font-size:9.5px;letter-spacing:.11em;color:#8b857b;line-height:1.9}
+.footer-side a{color:#adc6bc;border-bottom:0}
+.brandnote{font-family:var(--serif);font-size:14px;color:var(--gold-dim);margin:0 0 8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);background:#13201f;border:1px solid rgba(143,224,208,.35);color:#cbece2;
+  font-family:var(--mono);font-size:11px;padding:8px 13px;border-radius:9px;opacity:0;pointer-events:none;transition:.25s;z-index:50;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.toast.is-on{opacity:1;transform:translate(-50%,0)}
+
+/* in-page cinema mode (fallback when native fullscreen is unavailable) */
+body.cinema-mode{overflow:hidden}
+body.cinema-mode .stage{position:fixed;inset:0;z-index:9000;width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;border:0;box-shadow:none}
+body.cinema-mode .stage::after{display:none}
+body.cinema-mode .cinema-exit{display:inline-flex}
+.cinema-exit{display:none;position:fixed;top:16px;right:16px;z-index:9010;appearance:none;background:rgba(8,12,16,.82);border:1px solid rgba(245,232,210,.28);color:#f3e7d2;
+  padding:8px 12px;border-radius:9px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;cursor:pointer;align-items:center;gap:7px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.cinema-exit:hover{border-color:var(--gold);color:#fff}
+.cinema-exit kbd{font-family:var(--mono);border:1px solid rgba(245,232,210,.3);border-radius:4px;padding:1px 5px;font-size:9px}
+
+/* responsive */
+@media (max-width:1160px){
+  .workbench{max-width:100%;gap:22px}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:980px){
+  .workbench{gap:18px}
+  .viewer{order:1}
+  .brief{order:2}
+  .stage{max-width:100%}
+  .footer{grid-template-columns:1fr}
+  .footer-side{text-align:left}
+}
+@media (max-width:760px){
+  .topbar{align-items:flex-start;flex-direction:column;gap:12px}
+  .topmeta{justify-content:flex-start}
+  .railbar{gap:10px;flex-wrap:wrap}
+  .rail-controls{width:100%}
+  .cards{grid-template-columns:1fr}
+  .brief{padding:19px}
+  .card h3{font-size:19px}
+  .hero h1{font-size:clamp(42px,10vw,64px)}
+  .chips{width:100%;flex-basis:100%;padding-bottom:4px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto}
+}
+@media (max-width:480px){
+  .page{width:calc(100vw - 22px)}
+  .sample-title{font-size:24px}
+  .stat{font-size:11px}
+  .meta-row{grid-template-columns:60px 1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="seal" aria-hidden="true">D</span>
+      <div class="brand-text">
+        <b>DeepSeek Harness · 创作档案</b>
+        <small>DS2BIT-FP8 · WORKSPACE SHOWCASE · 2026.12.23–24</small>
+      </div>
+    </div>
+    <div class="topmeta" aria-label="展示页信息">
+      <span>MODEL · ds2bit-fp8h-tail</span>
+      <span>11 组视觉作品 · 11 条 Prompt</span>
+      <span>入口按钮 · DS2bit-fp8</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <p class="eyebrow">DS2BIT-FP8 · PROMPT IN → FINAL ANIMATION OUT</p>
+    <h1><span class="thin">十一句 Prompt，</span><span class="gold">十一个世界。</span></h1>
+    <p class="lede">这是 <strong>ds2bit-fp8h-tail</strong> 在 <strong>DS1测试10案例</strong> 工作区完成的 <strong>11 组</strong> 视觉作品，按 <strong>「最终动画」在上、「原始 Prompt」在下</strong> 陈列：7 组可直接运行的 HTML / Canvas / Three.js / WebGL2 动画与可玩游戏，外加 4 组 Blender 3D / 成片——<strong>02《ARACHNID · 虚空虫族》</strong>、<strong>03《清明上河图 · 汴京晨河 R5》</strong>、<strong>10《擎天柱 · 余烬信号》</strong> 与 <strong>11《倒着下的雨》</strong>。长 Prompt 默认折叠、可展开全文；点上方 chip 或下方卡片切换放映，点「自动巡游」让 11 组轮流上台。</p>
+    <div class="stats" aria-label="汇总数字">
+      <div class="stat"><b>11</b> 组最终交付作品</div>
+      <div class="stat"><b>11</b> 条原始 Prompt（无追问）</div>
+      <div class="stat"><b>7</b> 组 HTML 实时动画 / 可玩</div>
+      <div class="stat"><b>4</b> 组 Blender 3D / 成片</div>
+      <div class="stat"><b>1</b> 个模型 · ds2bit-fp8h-tail</div>
+    </div>
+  </section>
+
+  <div class="hairline" aria-hidden="true"></div>
+
+  <section class="showcase" id="showcase">
+    <div class="railbar">
+      <div class="chips" id="chips" role="navigation" aria-label="样例切换"></div>
+      <div class="rail-controls">
+        <button class="ctrl is-on" id="tourBtn" type="button" aria-pressed="true"><span aria-hidden="true">■</span> 停止巡游</button>
+        <button class="ctrl" id="fullBtn" type="button"><span aria-hidden="true">⛶</span> 全屏观看</button>
+      </div>
+    </div>
+
+    <div class="workbench">
+      <div class="viewer">
+        <div class="viewer-head">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>FINAL ANIMATION · 最终动画</span>
+          <span class="viewer-chip" id="viewerSize">16:9 展示窗</span>
+          <span class="right"><span id="viewerFile">最终交付文件</span></span>
+        </div>
+        <div class="stage" id="stage" aria-label="当前项目的最终动画">
+          <iframe id="stageFrame" title="最终动画展示" loading="eager"></iframe>
+        </div>
+        <div class="viewer-foot">
+          <p class="hint" id="hint"></p>
+          <div class="foot-actions">
+            <button class="btn" id="replayBtn" type="button"><span aria-hidden="true">↻</span> 重新播放</button>
+            <a class="btn" id="openOriginal" href="#" target="_blank" rel="noopener">打开最终文件 ↗</a>
+          </div>
+        </div>
+        <div class="stage-note">展示窗内是各工作区最后交付的最终动画：7 组 HTML 直接运行，4 组成片视频循环播放；03 展示版为 4K 原片转码 720p。海报、viewer 与媒体都在 GitHub <code>原件/DS2bit-fp8/</code> 按需读取。</div>
+      </div>
+      <aside class="brief" id="brief" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <section class="gallery" id="gallery">
+    <div class="section-head">
+      <div>
+        <span class="k">CATALOGUE · 01—11</span>
+        <h2>十一段 Prompt × 十一件最终动画</h2>
+      </div>
+      <p>按工作区 D1—D11 顺序陈列：7 组 HTML 动画 / 可玩作品 + 4 组 Blender 成片。原始 Prompt 原文照录、不润色（包括口误与错字），超过 800 字符的 Prompt 默认折叠，可展开全文。自动巡游默认开启，每 12 秒切下一组；点任一 chip / 卡片即停止并切到该组。03 写实闸门未转绿、10 参考静帧缺失、11 反向水珠分布 WARN 均如实保留。</p>
+    </div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-main">
+      <p class="brandnote">收的是最终动画，不是中间稿。</p>
+      <p><strong>收录范围：</strong>工作区 <code>Deepseek-harness/DS1测试10案例</code> 的 11 组项目，模型 <code>ds2bit-fp8h-tail</code>：01 3D 鹈鹕骑自行车、02 ARACHNID、03 清明上河图 R5、04 鹈鹕土星环、05 外滩·日食、06 一根线、07 纽约·星月夜、08 紫禁之巅、09 鹈鹕狂飙、10 擎天柱·余烬信号、11 倒着下的雨。每件均以「最终动画在上、原始 Prompt 在下」展示，无追加追问。</p>
+      <p><strong>Prompt 原件照录：</strong>保留原文的错字、口误与重复表达，不做润色；超过 800 字符的 Prompt（01:997、02:9897、10:3194）默认折叠显示前几行，可点击「展开完整 Prompt ↓」展开全文；复制按钮始终复制完整原文。</p>
+      <p><strong>如实标注：</strong>03《清明上河图》R5 是 EEVEE Next 电影式 CG 重建，独立审查约 5.1/10、R5-V 0/9 GREEN，未宣称摄影级或历史测绘级复原；10《擎天柱·余烬信号》题面参考静帧缺失，造型、内部连接与镜头据文字重建，非逐帧还原；11《倒着下的雨》技术项 PASS，但反向水珠分布保留 1 项艺术 WARN；02 为程序化硬表面重建，非外源模型。它们不是摄影实拍。</p>
+      <p><strong>放映与加载：</strong>01–09 的最终 HTML 直接在本页 iframe 中运行；02 / 03 / 10 / 11 通过轻量 video viewer 循环放映成片。海报、viewer 与媒体都放在 GitHub <code>原件/DS2bit-fp8/</code> 按需读取；主展示页只保留 Prompt 与元数据。03 的 4K 原片（964 MB）与 10 的源片（约 56 MB）留工作区，展厅用 720p / 1280×536 展示转码；完整原件与报告见各工作区。</p>
+      <p><strong>生成来源：</strong>DSH 会话日志（<code>session.v4.jsonl.zstd</code>）与各工作区最终交付文件；会话时间 2026-12-23 23:30 → 12-24 03:46（Asia/Shanghai）；模型路由 <code>ds2bit-fp8h-tail</code>。</p>
+    </div>
+    <div class="footer-side">
+      <div>DEEPSEEK HARNESS</div>
+      <div>DS2bit-fp8 · 2026.12.23–24</div>
+      <div><a href="原件/DS2bit-fp8/README.md">原件与来源索引 ↗</a></div>
+      <div><a href="./">← 返回展厅入口</a></div>
+    </div>
+  </footer>
+  <button class="cinema-exit" id="cinemaExit" type="button"><kbd>Esc</kbd> 退出放映</button>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</main>
+
+<script>
+const SAMPLES = [{"id":"d01_pelican_ride","num":"01","shortTitle":"3D 鹈鹕骑自行车","title":"鹈鹕骑士 · Pelican Ride — 3D 动态舞台","category":"Three.js 3D 实时交互","runtime":"三风格实时切换 · 拖拽 / Space 翘头 / Shift 氮气","posterAlt":"赛博朋克雨夜：戴墨镜与围巾的 3D 鹈鹕骑着发光单车穿过霓虹高楼与湿润赛道","subtitle":"一只潮酷的 3D 鹈鹕骑着自行车穿过雨夜霓虹：赛博朋克、迪士尼暖阳与潮玩盲盒摄影棚三套视觉风格一键切换；可拖拽环视、滚轮缩放、Space 翘头、Shift 氮气。","outcomes":["单文件 Three.js 页面：程序化鹈鹕（长喙 / 喉囊 / 翅膀 / 双腿）+ 自行车 + 动态骑行，无本地贴图或外部模型；","赛博朋克 / 迪士尼 / 潮玩盲盒三套材质、灯光、背景与后处理实时切换（Bloom、PBR、磨砂黏土 + 高光 PVC）；","OrbitControls 拖拽 360° 观察、滚轮缩放；按住 Space 翘头喷火花，Shift 氮气拉宽 FOV 并喷出彩色尾迹。"],"tags":["Three.js 3D","三风格实时切换","程序化建模","Space 翘头","Shift 氮气","单文件 HTML"],"hint":"拖拽旋转 · 滚轮缩放 · 底部毛玻璃按钮切换赛博朋克 / 迪士尼 / 潮玩盲盒 · Space 翘头 · Shift 氮气。","downloadLabel":"↓ 下载最终 HTML","fileNote":"单文件最终交付，Three.js 经 jsDelivr CDN 加载；展示窗直接运行同一份 pelican-ride.html。","prompt":"请帮我生成一个单文件可直接运行的动态 3D HTML 页面，主题是“酷炫的 3D 鹈鹕骑自行车”。\n\n技术要求：\n所有 HTML、CSS 和 JavaScript 写在一个 .html 文件中，通过 CDN 引入 Three.js（包含 OrbitControls 及 UnrealBloomPass 等后处理模块），不依赖任何本地贴图或外部模型，开箱即用。\n全屏自适应窗口，保持 60fps 平滑渲染。\n核心 3D 建模与动画（程序化几何体拼接）：\n3D 鹈鹕：精细组合出鹈鹕标志性的长喙与大喉囊、头部、身体、翅膀和双腿；具备墨镜、外套、围巾等可随风格切换显隐或变色的潮酷配饰。\n自行车：包含车架、轮毂、车把、前车灯与曲柄脚踏。\n动态骑行：车轮高速旋转，脚踏板与鹈鹕双脚联动做出真实的蹬车动作，身体随骑行微微起伏，围巾带有风吹波浪动画。\n三大视觉风格一键实时切换（核心亮点）：\n在页面底部提供中文毛玻璃 HUD 切换按钮，点击后同步改变材质质感、灯光布光、背景环境与后处理特效，而非仅换背景色：\n赛博朋克风：\n氛围与环境：暗黑雨夜、湿润反光赛道、两侧飞速后退的霓虹高楼剪影、飘落的青色/洋红雨丝粒子。\n光影与材质：开启高强度霓虹泛光（Bloom），金属与自发光灯带材质，青色+洋红色强烈边缘轮廓光，鹈鹕佩戴反光飞行员墨镜与黑色皮夹克。\n迪士尼风（皮克斯动画感）：\n氛围与环境：阳光明媚的海滨木栈道或暖阳公路，蓝天白云与金色日落远景，漂浮的温暖光斑粒子。\n光影与材质：关闭强霓虹泛光，改用温暖的黄金时段主光+柔和天光阴影；柔和半哑光、高饱和度暖色调材质，整体圆润生动，鹈鹕切换为亮色休闲穿搭（如棒球帽/花衬衫配色）。\n潮玩盲盒风（泡泡玛特手办感）：\n氛围与环境：干净的摄影棚无影墙，背景为充满活力的橙紫渐变色，隐藏街道元素，改为极简展示台/悬浮阴影氛围。\n光影与材质：三点摄影棚柔光箱布光，突出手办质感；将材质切换为磨砂黏土（Matte Clay）与高光PVC塑料（Clearcoat Glossy）的撞色拼接，色彩明快时尚，呈现精致的 3D 潮玩手办观感。\n交互与特技：\n视角控制：支持鼠标拖拽 360° 环绕观察与滚轮缩放。\n翘头特技（快捷键 Space）：自行车前轮抬起，后轮与地面摩擦喷出火花粒子。\n氮气加速（快捷键 Shift）：镜头 FOV 动态拉宽，速度线爆发，车尾喷出彩色尾迹。","prompt_len":997,"iterations":[],"poster":"原件/DS2bit-fp8/posters/01.jpg","viewerHref":"原件/DS2bit-fp8/media/01-pelican-ride.html","downloadHref":"原件/DS2bit-fp8/media/01-pelican-ride.html","originalHref":"原件/DS2bit-fp8/media/01-pelican-ride.html","filename":"01-pelican-ride.html","bytes":186850,"bytesLabel":"182 KB","extraLinks":[],"meta":{"date":"2026-12-23 23:30 → 2026-12-24 01:47","session":"session-70816b00-3e5d-4107-a716-3d919054ec4b","workspace":"/Users/yang/Documents/deepseek-harness/DS1测试10案例/D1-3D 鹈鹕","model":"ds2bit-fp8h-tail","deliverable":"01-pelican-ride.html · 182 KB"}},{"id":"d02_arachnid","num":"02","shortTitle":"虚空虫族 · ARACHNID","title":"ARACHNID · 虚空虫族探索机甲","category":"Blender 3D · 行走动画","runtime":"10.042s · 960×540 · 24 fps · 241 帧","posterAlt":"暖色工作室中的橙甲硬表面探索机甲 ARACHNID：橙色圆甲壳体、四条月牙形行走腿、同心橙眼与机械手","subtitle":"一只六肢橙甲硬表面探索机甲：暖橙圆壳、石墨色腹甲、四条月牙形行走腿与两只机械手；10.042 秒内从暖色工作室行走至画外。","outcomes":["Blender 5.3.1 程序化硬表面：686 objects / 28-bone rig / 241 帧镜头与灯光动画；12 只循环灯光与 114 帧 IBL 环境动画；","最终成片 10.042 s / 960×540 / 24 fps / H.264；同工作区另有 1920×1080 Cycles 主视觉、1920×1080 4 视角 QC 表与 10 阶段流程证据；","几何、材质、绑定与行走全部由 bpy / bmesh 脚本生成，无外源模型、贴图或付费渲染。"],"tags":["Blender 硬表面 3D","686 objects · 28 骨骼","10.042s 行走成片","Cycles hero","全程序化"],"hint":"10.042 s 行走成片自动循环播放；可用播放器控件暂停、拖进度或重播。","downloadLabel":"↓ 下载最终 MP4","fileNote":"展示版为原生 960×540 行走成片；.blend、Cycles 主视觉、QC 与流程证据留在工作区原件，未全部收进展厅。","prompt":"TASK — ARACHNID: FAITHFUL HARD-SURFACE ROBOT SPIDER IN BLENDER\n\nYou are acting as a senior Blender technical artist, hard-surface modeller, motion designer and animator. Work directly inside this DeepSeek Harness workspace using Blender 5.3.1 and Python (bpy / bmesh). This is a production task: deliver real, inspectable artifacts — a Blender scene/script, rendered images and an animation — not a plan or description.\n\nREFERENCES — read/inspect these before you design anything\n1. Hero render:  /Users/yang/Downloads/Fairy-RSI/blender-research/previews/spider_hero_refined.webp\n2. Industrial design board (multi-view + detail crops): /Users/yang/Downloads/Fairy-RSI/blender-research/previews/spider_concept_sheet.webp\nIf the images are attached to this message, they are authoritative and override the written description. If you cannot read images, follow the written DESIGN BRIEF below exactly.\n\nDESIGN BRIEF — \"ARACHNID\" exploration robot\nThis is a compact industrial sci-fi mech, NOT a biological spider. Match the reference's proportions, silhouette, part placement, surface language and mechanical logic; do not redesign it into a generic spider robot.\n\n- Six limbs: four large articulated walking legs + two smaller, dexterous front manipulator limbs.\n- Walking legs: crescent-shaped layered orange armored outer shells; circular shoulder hubs with machined ring bearings; visible dark actuators; brushed-metal telescopic pistons / rods; exposed structural inner elements; articulated lower segments; pointed armored feet with clear contact logic and a restrained amber emissive strip near the tip.\n- Manipulators: more agile and precise than the walking legs — articulated robotic appendages, not extra walking legs.\n- Body: compact rounded orange armored chassis; a black/graphite central shell band running front-to-back; layered hard-surface panels, precise seams, vents/access hatches, tiny bolts/inserts, rivets; ribbed cable conduits and service loops around the chassis.\n- Sensor head: circular orange emissive sensor system; one large amber/orange glowing main eye built from concentric machined rings plus smaller auxiliary optics. Keep the glow restrained (no blown-out bloom).\n- Palette & materials: saturated industrial orange satin/semi-gloss paint on primary armor; matte/satin black or graphite inserts; dark gunmetal mechanics; brushed titanium/steel rods and machined metal rings; rubber/polymer contact pads; tinted/coated glass optics; amber/orange emissive accents.\n- Details: readable joints and actuators, believable engineering, consistent mechanical language, clear separation between armor and structural parts, real part thickness, clean cable routing, a slightly-used premium finish. Do not make it rusty, dirty or abandoned.\n\nSCALE & GROUNDING\nUse real-world metric scale (1 Blender Unit = 1 m). A sensible target is roughly 1.2 m tall at the top of the shell and ~2.4 m across the legs; you may choose a coherent alternative but record the exact dimensions. The robot must rest on the studio floor at Z = 0 with real contact shadows; no floating parts.\n\nSTUDIO ART DIRECTION — NO ENVIRONMENT\nThe final render must contain NO environment: no forest, terrain, foliage, architecture, props or scenery. Only the robot, a seamless studio floor/backdrop, the lights and the camera. Target a premium product render / motion-design commercial shot:\n- warm neutral / beige-orange studio background with a subtle gradient;\n- clean reflective or semi-matte floor;\n- soft controlled shadows, soft shadow contact under the feet;\n- elegant specular highlights and readable reflections traveling across the orange armor;\n- subtle bloom from emissive lights; very clean image design.\nAvoid busy set dressing, dramatic environment storytelling, overdone reflections, a mirror-like floor, noisy HDRI reflections and harsh uncontrolled shadows. The robot must remain the absolute hero.\n\nPRESENTATION & CAMERA\nHero still: clean 3/4 studio composition; robot clearly readable and comfortably framed (~60–75% of the frame, no cropping); calm, premium framing. Use Cycles with AgX-style color management, controlled reflections, clean antialiasing and subtle depth of field if helpful. Final still resolution ≥ 1920×1080.\n\nAnimation: about 10 seconds at 24 fps (frames 0–240), rendered from a slightly simpler, calmer camera than the viewport journey:\n- 0–2 s: robot already visible in a strong 3/4 studio composition.\n- 2–6 s: it walks with clear, elegant leg articulation; a gentle camera track/reframe preserves readability.\n- 6–8.5 s: camera progressively slows while the robot keeps moving.\n- 8.5–9.5 s: the robot physically walks OUT OF FRAME.\n- 9.5–10 s: brief hold on the empty studio.\nRules: DO NOT fade the robot out; DO NOT stop it in front of the camera; feet must not slide; no clipping, no impossible joint rotation, no unstable weight shifts.\n\nRIG & MOTION QUALITY\nBuild a real armature-driven rig: IK for the four walking legs with feet planted/contact-aware, FK for the manipulators. Animate main shoulder rotation, joint articulation, foot placement, slight body stabilization, subtle suspension reaction, piston movement, manipulator secondary motion and cable response where relevant. The walk must feel engineered, stable, elegant, precise and slightly heavy but agile — like a sophisticated robotic platform, not a biological spider. Give the motion clear anticipation/easing; keep the body coherent (no mesh tearing, no disconnected parts).\n\nVISIBLE WORKFLOW — what the run must show\nFollow this build order and keep intermediate evidence:\n01 rounded body blocking; 02 black central stripe; 03 side mechanical housings; 04 sensor head; 05 lower chassis/underbody; 06 first walking leg; 07 remaining walking legs; 08 front manipulators; 09 joints/pivots; 10 pistons/mechanical supports; 11 feet; 12 secondary paneling; 13 vents/hatches; 14 cables/hoses; 15 fine hard-surface details; 16 materials; 17 emissive lights; 18 rig; 19 walk cycle; 20 studio lighting; 21 final animation.\n- Do not let large finished parts pop into existence. For major elements show the progression: blocking primitive → proportion refinement → hard-surface operations → bevel/boolean/inset/extrusion → placement/integration → close-up inspection → a short beauty orbit.\n- Reveal materials in passes, not all at once: clay → dark mechanics → orange armor → black stripe/inserts → brushed metal → optics → emissives → roughness tuning.\n- Bring studio lighting in progressively and check the result after each pass: clay/neutral → key → fill → rim → floor reflections → emissive accents → final polish.\n\nPROCEDURAL / HARNESS EXECUTION\n- If DeepSeek Harness exposes Blender Studio tools, use them: create a fresh project (blank-stage or product-studio, CYCLES, landscape); write the build as custom bpy/bmesh script(s); save checkpoints after blockout and lookdev; inspect QC; render draft 4-view contact sheets and close-ups during iteration; finish with a beauty pass.\n- If those tools are not exposed, write pure bpy scripts and run: /Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python <script.py>. Save outputs under ./spider_run/.\n- Geometry must be original and procedural: no downloaded/pre-made robot models, meshes or external texture packs; no network access. Procedural shaders and primitives only. Use bpy.data + bmesh rather than fragile bpy.ops where possible; if an operator is unavoidable, use temp_override. Seed any randomness deterministically.\n- Keep objects cleanly organized/named and keep the scene under a sane polygon budget (prefer roughly 50k–250k triangles total). No bare-clay hero faces in the final; every hero part needs an assigned PBR material.\n\nSELF-QC AND ITERATION\n- After blockout, get a deterministic QC read (DSH QC-3D if available: score ≥ 90 / Grade A, zero error findings; otherwise your own metrics). Then render a 4-view contact sheet and close-up views. Inspect them visually: silhouette and proportions, grounding at Z=0, clipping/interpenetration, framing/cropping, exposure, missing materials, normal/shading defects.\n- Fix concrete defects in the script via surgical edits, then re-check. If the walk clips or slides, fix the rig rather than hiding it; if the silhouette drifts from the reference, correct before polishing materials. Cap yourself at 2–3 focused critique/fix loops, then commit the final beauty pass.\n\nDELIVERABLES — ALL REQUIRED\n1. A working Blender scene: saved .blend (or DSH project UUID) + the full reproducible Python build/rig/animation script(s).\n2. A hero still PNG at ≥ 1920×1080 (Cycles, final beauty pass) and a 4-view QC contact sheet PNG (draft or studio).\n3. A playable animation file (MP4 or a rendered frame sequence) covering the 10 s walk-out-of-frame sequence at 24 fps. If a full Cycles animation is too slow, deliver a full 10 s preview rendered in EEVEE/draft (e.g. 960×540) AND render a few final-quality 1920×1080 frames from the same animation; do not skip the animation entirely.\n4. A REPORT.md in the current workspace with: final dimensions, object/collection breakdown, triangle count, rig structure (bone/joint list, IK/FK setup), material passes, lighting rig, animation timing, elapsed wall-clock time, tool calls/cost if known, QC findings before/after any fixes, and exact artifact paths.\n5. A short final message listing the deliverable paths and the single most important limitation you encountered.\n\nSUCCESS LOOKS LIKE\nA reader immediately recognizes the orange/black six-limbed ARACHNID mech from the references; its armor, joints, actuators, pistons, cables, optics and emissives read as coherent engineered hard-surface detail (not raw primitives); the studio shot is clean, warm, premium and readable; the walk is grounded, IK-driven and mechanically convincing; and the robot physically exits the frame in a 10 s studio film without a fade.","prompt_len":9897,"iterations":[],"poster":"原件/DS2bit-fp8/posters/02.jpg","viewerHref":"原件/DS2bit-fp8/viewers/02-arachnid.html","downloadHref":"原件/DS2bit-fp8/media/02-arachnid-walk-960x540.mp4","originalHref":"原件/DS2bit-fp8/media/02-arachnid-walk-960x540.mp4","filename":"02-arachnid-walk-960x540.mp4","bytes":3339460,"bytesLabel":"3.18 MB","extraLinks":[],"meta":{"date":"2026-12-23 23:31 → 2026-12-24 01:02","session":"session-9ac25f86-da6b-4dfa-86d3-e47743772216","workspace":"/Users/yang/Documents/deepseek-harness/DS1测试10案例/D2-虚空虫族","model":"ds2bit-fp8h-tail","deliverable":"02-arachnid-walk-960x540.mp4 · 3.18 MB"}},{"id":"d03_qingming_r5","num":"03","shortTitle":"清明上河图 · 汴京晨河","title":"清明上河图 · 汴京晨河（R5 Final）","category":"Blender 3D · 60s 4K 长卷","runtime":"60.000s · 4K 原片 / 展示版 720p · 24 fps · 1440 帧","posterAlt":"《清明上河图》北宋汴京重构：晨雾中的虹桥、木构桥台、汴河漕船与两岸街市","subtitle":"用 Blender 将《清明上河图》重建为可漫游的三维北宋汴京：晨雾春郊、汴河漕运、虹桥木拱、北岸市集与城门内街；60 秒 11 镜，全片零人物、零动物，只留生活痕迹。","outcomes":["R5 Final：60.000 s / 3840×2160 / 24 fps / 1440 帧 / 11 段连续镜头；1568 objects / 1391 mesh / 7,087,085 基面 / 157 材质 / 378 灯；","主镜头 C5 沿汴河低机位推进，82 帧从虹桥木拱下方穿过；12 艘漕船、68 处布幔、114 组烟尘与 18 组生活痕迹；","如实保留局限：EEVEE Next 电影式 CG 重建而非实拍；独立 realism gate 对 iter4 为 5.1/10、R5-V 0/9 GREEN，未宣称摄影级或历史测绘级复原。"],"tags":["60s · 4K · 1440 帧","11 镜 · 零人物零动物","虹桥 82 帧穿桥","EEVEE Next + 合成器","写实闸门未转绿"],"hint":"60 s 成片自动循环播放；展示版为 4K 原片转码 720p，可用控件暂停或拖进度。","downloadLabel":"↓ 下载展示版 720p MP4","fileNote":"原始 4K 成片 964,201,521 B 与 835 MiB master 留工作区；展厅只收 720p 展示转码版（12.65 MB）。","prompt":"使用 Blender，以照片级真实的质量，将张择端的《清明上河图》重建为一个完整、可信、可从不同机位拍摄的三维世界。深入研究原画全部细节，以及北宋时期的建筑、城市规划、桥梁、船舶、商铺、道路、水系、器物、材料与市井环境，尽可能精确地还原虹桥、汴河、两岸街市、船只和整体城市空间结构。场景中不需要出现任何人物，但必须保留强烈的生活痕迹与刚刚有人活动过的证据，例如开着门的店铺、摆放好的货物、停靠和轻微晃动的船只、被风吹动的旗帜与布料、使用过的器物、灯光、烟火痕迹以及丰富的环境细节。制作一段 60 秒的 4K 电影级漫游视频，充分追求建筑建模、材质、水面、木材、石材、瓦片、布料、自然光、空气透视、反射、折射、环境动态和镜头语言的真实感。整个场景必须建立在真实三维空间之上，不要依赖只服务于单一镜头的假透视或二维拼接。请充分利用持续模式与多个子 Agent，自主研究、建模、渲染、审查、比较、修改并反复迭代，让不同子 Agent 从历史还原、建筑结构、材质、光照、环境动态、镜头语言和整体真实感等角度批评当前结果，找出所有暴露 CG 感的破绽，并持续改进，直到最终效果仿佛真的有人带着现代电影摄影机穿越回了北宋拍下这段影像。最终交付完整的 Blender 工程、最终视频，以及每轮迭代的关键改进记录。\n\n发挥你所有的能力，输出要足够清晰，视角从桥下穿过去","prompt_len":576,"iterations":[],"poster":"原件/DS2bit-fp8/posters/03.jpg","viewerHref":"原件/DS2bit-fp8/viewers/03-qingming.html","downloadHref":"原件/DS2bit-fp8/media/03-qingming-r5-720p.mp4","originalHref":"原件/DS2bit-fp8/media/03-qingming-r5-720p.mp4","filename":"03-qingming-r5-720p.mp4","bytes":13263994,"bytesLabel":"12.65 MB","extraLinks":[],"meta":{"date":"2026-12-23 23:32 → 2026-12-24 03:46","session":"session-8da14217-2950-4429-906b-e3086eb05483","workspace":"/Users/yang/Documents/deepseek-harness/DS1测试10案例/D3-清明上河图","model":"ds2bit-fp8h-tail","deliverable":"03-qingming-r5-720p.mp4 · 12.65 MB"}},{"id":"d04_saturn_ring","num":"04","shortTitle":"鹈鹕土星环","title":"环上骑行 · 鹈鹕与土星环","category":"Canvas 2D 实时动画","runtime":"无缝环行 · 60 fps 目标 · 可暂停 / 慢动作 / 调试","posterAlt":"深空紫蓝星云与暖金土星前，戴护目镜、系珊瑚色围巾的鹈鹕沿发光环道骑复古自行车","subtitle":"一只戴护目镜、系珊瑚色围巾的鹈鹕，骑着复古青绿自行车沿土星外侧的发光环道匀速巡游一整圈；纯 HTML + Canvas 2D 单文件，离线可开。","outcomes":["纯 HTML + CSS + Canvas 2D 单文件（154,829 B），零外部依赖、离线可开；逻辑画布 1600×900；","一轮完整环行无缝循环：手 / 脚 / 踏板与自行车联动，转弯与接缝平滑；尾迹、流星、星尘与三层风暴土星持续呼吸；","5 个审核智能体 R1 → R2 两轮复核：R2 PASS；支持暂停 / 播放、慢动作、调试标注、R 重开一圈。"],"tags":["Canvas 2D 单文件","无缝一圈","60 fps 目标","5 审稿 × 2 轮","可暂停 / 慢动作"],"hint":"底部按钮可暂停 / 播放、切换慢动作；键盘 Space 暂停、S 慢动作、D 调试标注、R 重开一圈。","downloadLabel":"↓ 下载最终 HTML","fileNote":"展示窗直接运行最终交付 index.html；源码、R1/R2 审核报告与预览留在工作区原件。","prompt":"请你做一个鹈鹕骑车的html动画：背景是一个土星，土星周围是一圈圈土星环，一直鹈鹕在土星环上骑自行车。记得要符合物理规律，尤其在转弯的时候要平滑，禁止突变。鹈鹕的手脚与自行车要很好协作。\n\n你需要开启多个智能体，开启5个审核智能体对生成的动画要反复核查，以人类视角看，要符合物理规律，要消除所有的不合理的情况。画面要漂亮美观，绚丽就更好了。\n\n请你仔细思考、反复检查，直到5个审核智能体都通过了，才能交差","prompt_len":202,"iterations":[],"poster":"原件/DS2bit-fp8/posters/04.jpg","viewerHref":"原件/DS2bit-fp8/media/04-saturn-ring.html","downloadHref":"原件/DS2bit-fp8/media/04-saturn-ring.html","originalHref":"原件/DS2bit-fp8/media/04-saturn-ring.html","filename":"04-saturn-ring.html","bytes":154829,"bytesLabel":"151 KB","extraLinks":[],"meta":{"date":"2026-12-23 23:34 → 2026-12-24 01:44","session":"session-f28382df-1be1-4ad9-8abb-b39d870e6cad","workspace":"/Users/yang/Documents/deepseek-harness/DS1测试10案例/D4-鹈鹕土星环","model":"ds2bit-fp8h-tail","deliverable":"04-saturn-ring.html · 151 KB"}},{"id":"d05_bund_eclipse","num":"05","shortTitle":"外滩 · 日食","title":"外滩 · 日食 — 昼夜与日全食","category":"Three.js / WebGL2 电影感场景","runtime":"白昼 → 黄昏 → 深夜 → 破晓 → 日全食 · 实时","posterAlt":"日全食时刻的上海外滩：黑色太阳与日冕悬在黄浦江上空，陆家嘴天际线与外滩建筑群灯火亮起","subtitle":"一场以上海外滩为主题的电影感实时三维动画：百年外滩建筑群、黄浦江、东方明珠、陆家嘴天际线、城市灯火、车流光轨与江面游船，时间从白昼一路推进到日全食。","outcomes":["单文件自包含 Three.js + WebGL2 场景（839,246 B），Three.js、纹理、着色器与 UI 全部内联，离线可开；","外滩建筑群、黄浦江、东方明珠 / 金茂 / 环球金融中心 / 上海中心、城市灯火、车流光轨与江面游船；","时间连续演化：白昼 → 黄昏 → 深夜 → 破晓 → 日全食；底部章节 / 时间轴可切换、暂停与重播。"],"tags":["Three.js + WebGL2","单文件自包含","昼夜 → 日全食","外滩 / 陆家嘴","车流与江面"],"hint":"实时 WebGL2 场景；底部时间轴 / 章节按钮可切换时段、暂停或重播。","downloadLabel":"↓ 下载最终 HTML","fileNote":"展示窗直接运行最终交付《外滩·日食》。","prompt":"生成讷河搞一个以上海外滩为主题的动画，包括外滩建筑群、黄浦江、东方明珠、陆家嘴天际线、城市灯光和道路车流。动画展现从白天到晚上、再到日全食的连续时间变化。\n\n发挥你所有的能力，越逼真越好，越美观越好，最后输出格式为html","prompt_len":111,"iterations":[],"poster":"原件/DS2bit-fp8/posters/05.jpg","viewerHref":"原件/DS2bit-fp8/media/05-bund-eclipse.html","downloadHref":"原件/DS2bit-fp8/media/05-bund-eclipse.html","originalHref":"原件/DS2bit-fp8/media/05-bund-eclipse.html","filename":"05-bund-eclipse.html","bytes":839246,"bytesLabel":"820 KB","extraLinks":[],"meta":{"date":"2026-12-23 23:35 → 2026-12-24 01:35","session":"session-dd6bd5e6-fb04-4faf-906c-060752a6d6d8","workspace":"/Users/yang/Documents/deepseek-harness/DS1测试10案例/D5-外滩","model":"ds2bit-fp8h-tail","deliverable":"05-bund-eclipse.html · 820 KB"}},{"id":"d06_one_line","num":"06","shortTitle":"一根线 · 一日一线","title":"一日一线 · 一个普通人的一天","category":"Canvas 2D 叙事动画","runtime":"8 幕 · 06:28 → 22:46 · 一条线连续不抬笔","posterAlt":"一根连续的线画出普通人的一天：窗、咖啡、公交、屏幕、面碗、落日、吊灯与月牙四幕拼板","subtitle":"一根线画出一整天：镜头跟着线头走，上一幕的线自然延伸成下一幕的轮廓，把一位普通人从 06:28 醒来画到 22:46 入睡的 8 幕，一笔画完。","outcomes":["单文件自包含 Canvas 2D（93,817 B），内联 CSS / JS，无外部依赖；8 幕严格连续路径、全程不抬笔；","叙事：06:28 醒来 → 07:10 早餐 → 08:05 通勤 → 09:25 工作 → 12:15 午餐 → 17:48 回家 → 19:32 晚餐 → 22:46 晚安；","幕间以主题曲线衔接（餐盘→车轮、车窗→屏幕、时钟→碗口、蒸汽→落日、路灯→吊灯、猫尾→月牙）；暖纸底到深蓝夜的颜色迁移。"],"tags":["Canvas 2D 单文件","一条线不抬笔","8 幕 · 一整天","06:28 → 22:46","可重播"],"hint":"点击播放从头走完一天；右上角可开关声音或重播。","downloadLabel":"↓ 下载最终 HTML","fileNote":"展示窗直接运行最终交付 index.html；分幕静帧、storyboard 与 QA 截图留在工作区。","prompt":"一根线画出一整天，镜头跟着线头，画出一个普通人的一天。上一幕的线，自然延伸成下一幕的轮廓。要唯美、符合逻辑、符合物理。\n输出格式为html","prompt_len":69,"iterations":[],"poster":"原件/DS2bit-fp8/posters/06.jpg","viewerHref":"原件/DS2bit-fp8/media/06-one-line.html","downloadHref":"原件/DS2bit-fp8/media/06-one-line.html","originalHref":"原件/DS2bit-fp8/media/06-one-line.html","filename":"06-one-line.html","bytes":93817,"bytesLabel":"92 KB","extraLinks":[],"meta":{"date":"2026-12-23 23:36 → 2026-12-24 01:12","session":"session-a33d8eeb-6e22-4589-91a4-b0af20f2c9b9","workspace":"/Users/yang/Documents/deepseek-harness/DS1测试10案例/D6-一根线","model":"ds2bit-fp8h-tail","deliverable":"06-one-line.html · 92 KB"}},{"id":"d07_ny_starlight","num":"07","shortTitle":"纽约 · 星月夜","title":"纽约 · 星月夜 — New York Afterglow","category":"Three.js / WebGL2 3D 夜景","runtime":"可交互 3D 夜景 · 自动镜头 · 夜景 / 俯瞰视图","posterAlt":"纽约星月夜：满月与星云之下，曼哈顿楼群、布鲁克林桥、自由女神与反射海面浮在紫金暮色中","subtitle":"一座完全由 Three.js 实时构筑的纽约星月夜景：曼哈顿楼群、中央公园、自由女神、布鲁克林桥、时代广场、反射海面、月亮与星星，配 Bloom / ACES / 颗粒后处理。","outcomes":["单文件、完全自包含的 HTML（672,980 B），Three.js 与资源内联，无 CDN 依赖，打开即看；","场景：天空穹顶、月亮、云与星、反射海面、曼哈顿岛、道路与灯点、程序化楼群、中央公园、自由女神、布鲁克林桥、时代广场 LED 广告牌；","可交互 3D：拖拽旋转与滚轮缩放、自动镜头律动、夜景 / 俯瞰视图切换；Bloom / ACES 调色 / 颗粒后处理。"],"tags":["Three.js 3D 夜景","单文件自包含","曼哈顿 · 布鲁克林","Bloom + ACES","可交互镜头"],"hint":"拖动旋转、滚轮缩放；底部可切换视图、自动镜头与暂停。","downloadLabel":"↓ 下载最终 HTML","fileNote":"展示窗直接运行最终交付《纽约·星月夜》。","prompt":"发挥你所有的实力，请画出一个纽约的3D立体图，要唯美、漂亮、绝美配色。输出格式为html","prompt_len":44,"iterations":[],"poster":"原件/DS2bit-fp8/posters/07.jpg","viewerHref":"原件/DS2bit-fp8/media/07-ny-starlight.html","downloadHref":"原件/DS2bit-fp8/media/07-ny-starlight.html","originalHref":"原件/DS2bit-fp8/media/07-ny-starlight.html","filename":"07-ny-starlight.html","bytes":672980,"bytesLabel":"657 KB","extraLinks":[],"meta":{"date":"2026-12-23 23:37 → 2026-12-24 01:24","session":"session-ab88a329-39da-4444-adbd-5ab5abc60690","workspace":"/Users/yang/Documents/deepseek-harness/DS1测试10案例/D7-纽约图","model":"ds2bit-fp8h-tail","deliverable":"07-ny-starlight.html · 657 KB"}},{"id":"d08_forbidden_city","num":"08","shortTitle":"紫禁之巅 · 虚空之镜","title":"紫禁之巅 · 虚空之镜","category":"WebGL2 / GLSL 实时故宫夜景","runtime":"实时 WebGL2 · 巡航 / 清音 / 定格 / 全屏 / 卷首","posterAlt":"月夜紫禁城：金瓦红墙的午门与中轴宫殿前金水五桥排开，虚空之镜悬于中轴，镜中收拢一轮满月与星河","subtitle":"用纯代码在浏览器里实时搭起整座故宫夜景：午门、金水五桥、中轴宫殿、角楼、红墙金瓦、护城河与远山；虚空中悬一面银汞巨镜，收拢满月、星河与流云，月光洒满九重宫阙。","outcomes":["无贴图 / 无模型 / 无外部字体 / 无 CDN / 无预渲染视频：WebGL2、GLSL 与 WebAudio 在运行时生成全部画面；","宫城 256,804 三角 + 山水 58,361 三角 = 315,165 三角；午门、五桥、三大殿、四角楼、红墙、护城河、五层远山与景山；","银汞虚空之镜直径约 39 世界单位，镜中满月、月海、云气与涟漪；平面反射水面、3×3 PCF 月影、逐材质程序纹理、HDR Bloom、ACES、颗粒与色散；","交互：拖动环视 / 滚轮缩放、自动巡航（默认开）、WebAudio 清音、定格、全屏、卷首题记；WebGL2 不可用时优雅降级。"],"tags":["WebGL2 + GLSL","315,165 三角","无贴图 · 无 CDN","虚实巨镜 · 金水五桥","WebAudio 清音"],"hint":"拖动画面环视 · 滚轮缩放 · 双击归位；右上角可切巡航 / 清音 / 定格 / 全屏 / 卷首（Esc 关卷首）。","downloadLabel":"↓ 下载最终 HTML","fileNote":"展示窗直接运行最终交付 index.html；推荐 1600×900 或更大桌面窗口观看。","prompt":"用纯代码搭起整座故宫背景：午门、金水五桥、中轴线宫殿、角楼、红墙金瓦、河水与远山，全部实时生成。\n\n夜晚的时候，虚空出现一面镜子，反射月光，洒在故宫上，正所谓虚空之镜，紫禁之巅。要唯美、大气、细节满满\n\n格式用html","prompt_len":109,"iterations":[],"poster":"原件/DS2bit-fp8/posters/08.jpg","viewerHref":"原件/DS2bit-fp8/media/08-forbidden-city.html","downloadHref":"原件/DS2bit-fp8/media/08-forbidden-city.html","originalHref":"原件/DS2bit-fp8/media/08-forbidden-city.html","filename":"08-forbidden-city.html","bytes":449100,"bytesLabel":"439 KB","extraLinks":[],"meta":{"date":"2026-12-23 23:39 → 2026-12-24 01:31","session":"session-34d7c8d9-d585-4d53-a0ca-5648816b4cb5","workspace":"/Users/yang/Documents/deepseek-harness/DS1测试10案例/D8-紫禁之巅","model":"ds2bit-fp8h-tail","deliverable":"08-forbidden-city.html · 439 KB"}},{"id":"d09_pelican_vice","num":"09","shortTitle":"鹈鹕狂飙 · 罪恶海岸","title":"鹈鹕狂飙：罪恶海岸 · PELICAN VICE","category":"HTML5 开放世界飞车游戏","runtime":"6 章生涯 + 自由漫游 · 1986 霓虹迈阿密","posterAlt":"《鹈鹕狂飙》标题页：霓虹罪恶都市背景，大标题与戴警帽、穿桃红西装的鹈鹕插画，下方「开始生涯」按钮","subtitle":"1986 年霓虹迈阿密风开放城市里，一只戴警帽、穿桃红西装的鹈鹕抢车、飞车、躲避 0–5 星通缉：6 章生涯任务 + 自由漫游 + 改装工坊 + WebAudio 电台与拟音。","outcomes":["单文件、可离线运行的 HTML 游戏（391,109 B）；6 章生涯任务 + 自由漫游 + 改装工坊；","开放城市：抢出租车 / 火烈鸟 GT / 鹈鹕号 / 沙丁鱼货车 / 飞车空战 / 五星通缉黄金鹈鹕号；通缉 0–5 星、警车射击、警用直升机、安全屋、金鱼、硝气、光环；","完整玩法与界面：徒步鹈鹕撬车 / 上车 / 甩喙 / 俯冲喙击；飞行、氮气、手刹、改装、升级；WebAudio 合成 3 个电台与引擎 / 警笛 / 拟音；菜单、HUD、大地图、暂停、简报、结算、失败、结局。"],"tags":["单文件可离线","6 章生涯 + 自由漫游","1986 霓虹迈阿密","0–5 星通缉","WebAudio 电台"],"hint":"点「开始生涯」进入任务；WASD / 方向键驾驶，E 抢车，F 飞车 / 喙击，Space 手刹 / 爬升，Shift 氮气，P 暂停（内含指南与地图）。","downloadLabel":"↓ 下载最终 HTML","fileNote":"展示窗直接运行最终交付 pelican-vice-city.html；建议桌面浏览器全屏游玩。","prompt":"之前有个游戏是侠盗飞车，请你以鹈鹕为主角，设计一个 鹈鹕在罪恶都市 抢车 飞车的游戏，要做的足够复杂足够精细，足够好玩。输出格式为html","prompt_len":69,"iterations":[],"poster":"原件/DS2bit-fp8/posters/09.jpg","viewerHref":"原件/DS2bit-fp8/media/09-pelican-vice.html","downloadHref":"原件/DS2bit-fp8/media/09-pelican-vice.html","originalHref":"原件/DS2bit-fp8/media/09-pelican-vice.html","filename":"09-pelican-vice.html","bytes":391109,"bytesLabel":"382 KB","extraLinks":[],"meta":{"date":"2026-12-23 23:41 → 2026-12-24 01:28","session":"session-a7f91d34-06af-490e-b5c0-067773bf8718","workspace":"/Users/yang/Documents/deepseek-harness/DS1测试10案例/D9-鹈鹕飞车","model":"ds2bit-fp8h-tail","deliverable":"09-pelican-vice.html · 382 KB"}},{"id":"d10_ember_signal","num":"10","shortTitle":"擎天柱 · 余烬信号","title":"擎天柱 · 余烬信号 / EMBER SIGNAL","category":"Blender 3D · 48s 变身短片 + 声音","runtime":"48.000s · 1152 帧 · 1280×536 · 24 fps · AAC 双声道","posterAlt":"夜班货运站 HAWTHORN TERMINAL / 07：红蓝擎天柱机器人立于暖暗车间，右侧 EMBER SIGNAL / OPTIMUS PRIME 标题","subtitle":"一支 48 秒 3D 变身短片：长头卡车驶入夜班货运站，49 个具名刚性装配一镜到底逐段展开为人形擎天柱，蓝眼点亮、分体胸窗与核心、五指展开，英雄定格与片尾标题淡出；配原创双声道声音。","outcomes":["最终成片 48.000 s / 24 fps / 1152 帧 / 1280×536（2.39:1）/ H.264 + AAC 48 kHz 双声道；全片解码校验通过；","49 个具名刚体装配共用同一套零件；RIG_OPTIMUS 的 MORPH_PROGRESS 0→1 驱动 10.0–25.0 s 一镜到底主变形；无运行时缩放 / 隐藏零件作弊；","原创配乐、65 个设计音效事件全部由 NumPy + 标准库合成；最大音画事件偏差 42.8 ms；","诚实边界：题面提到的 8 张参考静帧在工作区不存在；机器人造型、内部连接、镜头与音效均据文字重建，整体偏 stylized / blocky，不是逐帧还原。"],"tags":["48s · 1152 帧","1280×536 宽银幕","49 具名装配","一镜到底变形","NumPy 原创声音","非参考帧逐帧还原"],"hint":"48 s 成片自动循环播放（默认静音）；点播放器音量图标可开启原创配乐与音效；可拖动进度。","downloadLabel":"↓ 下载展示版 MP4","fileNote":"展示版由 56 MB 源成片转码为 1280×536 H.264 + AAC；.blend、验收记录、stills 与音频分轨留在工作区。","prompt":"你是一名兼具电影美术指导与 Blender 技术导演能力的 3D Agent。请独立制作一支 48 秒的\n三维短片《擎天柱·余烬信号》（EMBER SIGNAL）。不要只输出文字方案：必须实际写代码、\n运行 Blender，并交付可编辑工程与最终 MP4。\n\n【成片规格与工具】\n- 时长 48.000 s；24 fps；1152 帧；1280×536（约 2.39:1 宽银幕）；H.264 MP4；\n  48 kHz 双声道 AAC。完整解码 1152 帧，检查无黑帧、冻结帧，并能播放到片尾。\n- 使用 Blender 4.5.4 LTS、EEVEE、Python（bpy）、NumPy、Pillow、FFmpeg。\n  车体、场景、动画、材质、镜头和声音全部由代码/Blender 生成，不使用生成视频帧。\n- 保存可编辑工程 `ember-signal.blend`；成片名 `擎天柱-余烬信号.mp4`。\n  .blend 必须包含完整场景、相机、灯光、可编辑关键帧以及全部具名装配。\n\n【造型与输入边界】\n- 角色固定为 2007 真人电影版擎天柱：长头牵引卡车 → 人形。红驾驶室、蓝卧铺、\n  红蓝车漆配蓝橙火焰纹、镀铬格栅与双竖烟囱、倾斜分体胸窗、蓝冠盔、银面罩、\n  蓝眼、暴露的机械腹部与骨架。禁止混入 G1 平头卡车玩具、2014 骑士版、\n  2018 大黄蜂版、续集造型或玩具外形。\n- 只使用 8 张参考帧：Paramount 006s 卡车正面、018s 胸窗变形、029s 头胸、\n  048s 腹部、102s 卡车侧视、123s 近全身；ILM 080s 肩部材质、088s 头部材质。\n  不得读取已有擎天柱实现的源码、规格、HTML、截图；不得下载来源不明的 3D 模型\n  冒充自主复刻。\n- 参考图没显示的内部连接、轴位、尺寸和避让轨迹，全部标为 inferred/guess；\n  新设计的展开、镜头、音效和音乐标为 designed。没有连续原片逐帧对照时，\n  不得声称“逐帧还原”。\n\n【场景基调】\n夜间工业货运站 “HAWTHORN TERMINAL / 07”：湿混凝土地面、仓库钢桁架与立柱、\n半开卷帘/格栅窗、集装箱、警示锥、冷青色灯管与琥珀色实用灯混合；薄雾、轮胎与\n车身在湿地面的反射、可读暗部但不过黑。主镜头采用约 35–50 mm 电影感视角、\n低机位与 3/4 构图，主体剪影清楚，背景不抢戏；景深适度，焦点优先落在胸窗、\n头雕、肩甲和关节，而不是把关键细节完全糊掉。\n\n【49 个具名刚体装配与同一套零件】\n- 全片恰好 49 个具名刚体装配；车形、人形和过渡共用同一套几何。每个装配有唯一\n  ID、父级/关节关系、材质分区和可检查结构。变形中不得换成另一辆车、替换模型、\n  隐藏零件或凭空缩放来作弊。\n- 按系统分组：驾驶室/车壳、引擎盖、格栅、保险杠、左右挡风玻璃→胸窗、胸腔核心、\n  腹甲/脊柱、蓝冠盔+银面罩+双眼、双烟囱、肩甲/肩轴、上臂/前臂、掌与指节、\n  骨盆/髋、大腿/膝/胫、腿甲、足、后背/车架、前桥、前轮×2、后轮组×4、油箱/灯具等。\n  参考未显示的部件可合理推演，但须明确标注；最终 49 个 ID 以实际脚本和 .blend\n  清单为准，不能只口头声称数量。\n- 车→人形连续路径：前桥与轮组先解锁并让出空间；后双联轮组折叠/迁移；\n  左右胸窗从挡风玻璃翻转展开成倾斜胸甲；驾驶室上体抬起构成胸腔/肩架；\n  引擎盖与格栅组合成胸腹外甲；双臂自车侧展开，指节打开；头雕从驾驶室顶升出；\n  腿与足落位承重并锁定。所有部件最终必须可辨认仍属同一辆卡车，中间姿态不得\n  瞬移或凭空出现。\n- 使用统一的变形进度控制（关键帧/驱动器/约束，`stateAt(t)` 或等价实现）驱动全片；\n  任意帧可由时间确定性求值，不能每帧随机摆姿态。25%、50%、75% 中间姿态可查看；\n  若无法消除零件穿插，必须如实记录，不能靠隐藏或穿过镜头掩盖。\n\n【48 秒镜头节拍（复现设定；叙事跟随机构，不随机绕圈）】\n0–5 s   车辆建立：低机位 3/4，长头卡车驶入夜站，车灯扫过湿地与薄雾，缓慢推进。\n5–10 s  细节节拍：格栅、火焰拉花、烟囱、轮组；怠速与金属热响建立，前桥开始释放。\n10–25 s 连续变形主镜头：一镜到底，不切镜，覆盖完整车→人。顺序为前桥解锁→\n        后轮组收束→胸窗开启立起→驾驶室/引擎盖→肩臂→头雕→腿足锁止；\n        镜头随躯干起立轻退或升高，让机构变化可读。\n25–31 s 人形亮相：低机位 3/4 小弧线，看整体剪影、蓝肩/红胸/机械腹；落位声与\n        足部承重对齐。\n31–37 s 头胸揭示：先头雕与蓝眼，再拉回或俯移到分体胸窗与胸腔核心；焦点跟随。\n37–42 s 前臂与手部：前臂甲片、腕与指节展开可读，动作前留半拍。\n42–48 s 英雄落幅：主体站稳，镜头慢推微收景深；右侧负空间叠加标题\n        `EMBER SIGNAL`、`OPTIMUS PRIME`、`HAWTHORN TERMINAL / 07`\n        （无衬线、拉开字距、不压脸）；尾部渐暗并留下机械余响与低频收束。\n切镜前后检查主体屏幕位置、运动方向、速度和光向；运动曲线用有界缓入缓出，\n不用闪白、乱转或抖动伪造动态。\n\n【材质与灯光】\n- 材质分区：红/蓝金属清漆 + 程序化蓝橙火焰纹与白描边；镀铬格栅/烟囱；\n  拉丝铝；加工钢/深色骨架；金铜腹节；焦黑关节；橡胶轮胎；深色玻璃；\n  自发光蓝眼与胸腔核心。金属度、粗糙度、法线/倒角分别调校，加入适度边缘磨损\n  与划痕；不要整机同一高光或塑料感。\n- 灯光：冷青主光勾勒肩甲，琥珀色侧逆光扫外沿，局部点光提亮胸窗与格栅；\n  湿地面反射、薄雾、主辅轮廓光、可读暗部。采用 AgX 或 Filmic 调色，\n  高光不过曝、暗部保留层次；体积雾只做气氛，不能掩盖中段机构。\n\n【声音与音乐】\n- 原创声音与配乐，48 kHz 立体声，不采样电影原声或第三方音乐。\n- 按统一事件表对齐：货车入场怠速/气刹 → 前桥伺服与液压释放 → 轮组滑动与锁销 →\n  胸窗伺服展开 → 驾驶室抬升与重机械声 → 肩臂/头雕锁定 → 关节锁止 → 足部重落地\n  → 尾声低频余响。音画事件尽量 <0.15 s 误差，混音不削波；最终 MP4 内含双声道 AAC。\n\n【自检、验收与交付】\n- 先出灰模/低材质关键帧：车形、25%、50%、75%、人形；检查轮廓、比例、接地、\n  遮挡、镜头和光向，再进入精细材质、灯光、渲染和声音；保留实际复查静帧。\n- 脚本核验：49 个装配 ID 完整不重复；车态/人形/过渡均引用同一组几何；变形进度\n  与关键帧单调、无瞬移；逐帧或密集采样做零件穿插检查，记录发生帧和装配对；\n  没做完整检查就写“未完成碰撞验证”。\n- 成片后用 ffprobe/ffmpeg 核对：48 s、24 fps、1152 帧、1280×536、H.264、\n  双声道 48 kHz AAC；解码抽帧查黑帧/冻结/异常亮度；实际播放到片尾并记录丢帧。\n- 交付：`ember-signal.blend`、`擎天柱-余烬信号.mp4`、可重建源码与命令、\n  关键帧静帧、`验收记录.md`。\n- 结论只陈述实际证据：参考只有静帧时，谈造型与局部材质对齐；未做完整碰撞、\n  连续原片对照或同机位测量时，不写“无穿模”“还原度 XX%”“逐帧还原”。\n  先给建模与验证计划，然后实际写代码、运行 Blender、看图、迭代，最后交付。","prompt_len":3194,"iterations":[],"poster":"原件/DS2bit-fp8/posters/10.jpg","viewerHref":"原件/DS2bit-fp8/viewers/10-ember-signal.html","downloadHref":"原件/DS2bit-fp8/media/10-ember-signal-1280x536.mp4","originalHref":"原件/DS2bit-fp8/media/10-ember-signal-1280x536.mp4","filename":"10-ember-signal-1280x536.mp4","bytes":6996305,"bytesLabel":"6.67 MB","extraLinks":[],"meta":{"date":"2026-12-23 23:42 → 2026-12-24 01:43","session":"session-bcfd219e-d64d-4427-9180-083f4ab38c22","workspace":"/Users/yang/Documents/deepseek-harness/DS1测试10案例/D10-擎天柱","model":"ds2bit-fp8h-tail","deliverable":"10-ember-signal-1280x536.mp4 · 6.67 MB"}},{"id":"d11_rain_backwards","num":"11","shortTitle":"倒着下的雨","title":"倒着下的雨 / Rain Falling Backwards","category":"Blender EEVEE · 8s 无缝循环","runtime":"8.000s · 1920×1080 · 24 fps · 192 帧 · 无缝循环","posterAlt":"黎明前的青石巷：近处暖色壁灯照亮积水，远处石拱与冷灰天光，水面上有琥珀色反向水珠与细涟漪","subtitle":"一条黎明前的青石巷，低机位贴着积水向前看：近处一盏暖色壁灯，远处冷灰色天光。大多数雨滴正常下落，只有灯照亮的前景水洼里，少数琥珀色水珠从落点向上飞起，并伴一圈向内收拢的细涟漪。","outcomes":["Blender 5.3.1 EEVEE：8.000 s / 1920×1080 / 24 fps / 192 帧无缝循环；固定种子 420192，全部动画量都是 frame 1–192 的周期函数；","近层 96 颗正常雨（Geometry Nodes 实例化）+ 远层 300 颗冷色细雨 + 12 颗反向琥珀水珠（大/中/小、各自落点与相位）+ 向内收拢涟漪 + 4 块周期起伏水面；","不是整段倒放：正常雨、普通雨点的向外涟漪与反向水珠同时存在；第 193 帧只用于验证回到第 1 帧，不剪入成片；","独立 QA：预览与最终视频技术项 PASS（≤1-LSB 等价 PASS，1080p 严格像素不相等为已验证边界），反向水珠空间分布保留 1 项艺术 WARN。"],"tags":["8s 无缝循环","1920×1080 · 24 fps","Blender EEVEE","Geometry Nodes","固定种子 420192","技术 PASS / 艺术 WARN"],"hint":"8 s 无缝循环自动播放；可用播放器控件暂停、静音或重播。","downloadLabel":"↓ 下载最终 MP4","fileNote":"展示为最终 1920×1080 成片原生 MP4；帧序列、脚本与独立 QA 报告留在工作区。","prompt":"请用 Blender 做一支 8 秒、16:9、24 fps 的无缝循环动画《倒着下的雨》。场景是一条黎明前的石巷：青石板积水，近处一盏暖色路灯，远处是冷灰色天光。机位固定得很低，让水洼占画面下半部。\n\n大多数雨滴正常下落，只有灯光照亮的区域里有少量水珠从水洼向上飞。每颗反向水珠从自己的落点出发，伴随一圈向内收拢的细涟漪；不同水珠的大小、速度、起始相位各不相同。不要把整段素材倒放：正常雨、反向雨和水面运动必须同时存在。远近两层雨要有区别，不能像整齐移动的白线。\n\n用固定随机种子和周期运动生成雨滴、涟漪与水面。可用 Geometry Nodes 实例化。导出第 1–192 帧，另用第 193 帧验证它与第 1 帧对应同一状态，不把重复帧放进成片。交付可运行的 Blender Python 脚本和后台命令；若能运行，先交连续循环两遍的低清预览，让我能看接缝有没有跳。","prompt_len":386,"iterations":[],"poster":"原件/DS2bit-fp8/posters/11.jpg","viewerHref":"原件/DS2bit-fp8/viewers/11-rain-backwards.html","downloadHref":"原件/DS2bit-fp8/media/11-rain-falls-backwards-1080p.mp4","originalHref":"原件/DS2bit-fp8/media/11-rain-falls-backwards-1080p.mp4","filename":"11-rain-falls-backwards-1080p.mp4","bytes":12598365,"bytesLabel":"12.01 MB","extraLinks":[],"meta":{"date":"2026-12-23 23:43 → 2026-12-24 01:13","session":"session-7c4d547b-1e69-439a-b00c-9e246f6f6882","workspace":"/Users/yang/Documents/deepseek-harness/DS1测试10案例/D11-有思想的雨滴","model":"ds2bit-fp8h-tail","deliverable":"11-rain-falls-backwards-1080p.mp4 · 12.01 MB"}}]
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const excerpt = (s, n=150) => {
+  const t = String(s).replace(/\s+/g,' ').trim();
+  return t.length > n ? t.slice(0,n) + '…' : t;
+};
+const state = { current: 0, tourTimer: null, tourOn: false, cinema: false, frameUrl: null };
+const frame = $('stageFrame');
+
+function clearFrameUrl(){
+  if(state.frameUrl){ try{ URL.revokeObjectURL(state.frameUrl); }catch(e){} state.frameUrl = null; }
+}
+function sampleBlobUrl(s){
+  clearFrameUrl();
+  const encoded = s.embedB64 || s.htmlB64;
+  if(!encoded) throw new Error('样例没有内嵌 viewer');
+  const bin = atob(encoded);
+  const bytes = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  state.frameUrl = URL.createObjectURL(new Blob([bytes], {type:'text/html;charset=utf-8'}));
+  return state.frameUrl;
+}
+
+function toast(msg){
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('is-on');
+  clearTimeout(el._t);
+  el._t = setTimeout(()=> el.classList.remove('is-on'), 2200);
+}
+
+async function copyText(text){
+  try{
+    if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(text); toast('Prompt 已复制到剪贴板'); return; }
+  }catch(e){}
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast('Prompt 已复制到剪贴板'); }catch(e){ toast('复制失败，请手动选中文本'); }
+  document.body.removeChild(ta);
+}
+
+async function downloadCurrent(){
+  const s = SAMPLES[state.current];
+  let blob;
+  try{
+    const res = await fetch(s.downloadHref || s.viewerHref, {cache:'no-store'});
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    blob = await res.blob();
+    if(s.downloadType) blob = new Blob([blob], {type: s.downloadType});
+  }catch(e){
+    toast('下载失败：无法读取最终文件（' + (e && e.message ? e.message : String(e)) + '）');
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = s.filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=> URL.revokeObjectURL(a.href), 4000);
+  toast('已下载 ' + s.filename + ' · ' + (s.bytesLabel || ''));
+}
+
+function renderChips(){
+  $('chips').innerHTML = SAMPLES.map((s,i)=>`<button type="button" class="chip" data-i="${i}"><b>${esc(s.num)}</b><span>${esc(s.shortTitle)}</span></button>`).join('');
+}
+
+function renderCards(){
+  $('cards').innerHTML = SAMPLES.map((s,i)=>`
+    <button type="button" class="card" data-i="${i}" aria-label="查看样例 ${esc(s.num)}：${esc(s.title)}">
+      <div class="poster">
+        <img src="${s.poster}" alt="${esc(s.posterAlt)}" loading="lazy" decoding="async">
+        <span class="num">${esc(s.num)}</span>
+        <span class="cat">${esc(s.category)}</span>
+      </div>
+      <div class="body">
+        <h3>${esc(s.title)}</h3>
+        <p class="excerpt">${esc(excerpt(s.prompt, 170))}</p>
+        <div class="tags">${s.tags.slice(0,4).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+        <div class="open-hint">点此切到上方放映</div>
+      </div>
+    </button>`).join('');
+}
+
+function iterationHtml(s){
+  const groups = s.iterations || [];
+  const count = groups.reduce((a,g)=>a+g.prompts.length,0);
+  if(!count) return '';
+  const items = groups.map(g => `
+    <div class="iter-group">${esc(g.label)}</div>
+    <ul>${g.prompts.map((p,k)=>`<li><span class="idx">${String(k+1).padStart(2,'0')}</span><p>${esc(p)}</p></li>`).join('')}</ul>
+  `).join('');
+  return `<details class="more" ${count<=3 ? 'open' : ''}>
+    <summary><span>全部迭代 Prompt</span><em>${count} 条</em><span class="arrow" aria-hidden="true">▸</span></summary>
+    <div class="iter-list">${items}</div>
+  </details>`;
+}
+
+function renderBrief(s){
+  const groups = s.iterations || [];
+  const count = groups.reduce((a,g)=>a+g.prompts.length,0);
+  const media = s.media ? `<figure class="prompt-media"><img src="${s.media.src}" alt="${esc(s.media.caption)}" loading="lazy"><figcaption>${esc(s.media.caption)}</figcaption></figure>` : '';
+  const iter = iterationHtml(s);
+  const outcomes = s.outcomes.map(o=>`<li>${esc(o)}</li>`).join('');
+  const tags = s.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('');
+  const extra = (s.extraLinks||[]).map(l=>`<a href="${esc(l.href)}">${esc(l.label)}</a>`).join('');
+  const rows = [
+    ['时间', s.meta.date],
+    ['会话', `<code>${esc(s.meta.session)}</code>`],
+    ['工作区', `<code>${esc(s.meta.workspace)}</code>`],
+    ['模型', `<code>${esc(s.meta.model)}</code>`],
+    ['交付', esc(s.meta.deliverable)],
+  ].map(([k,v])=>`<div class="meta-row"><span class="k">${esc(k)}</span><span class="v">${v}</span></div>`).join('');
+  const note = s.meta.fileNote ? esc(s.meta.fileNote) : '';
+  const hasIter = count>0;
+  $('brief').innerHTML = `
+    <div class="brief-head">
+      <div class="sample-index"><span class="num">${esc(s.num)}</span><span class="of">/ ${String(SAMPLES.length).padStart(2,'0')} · ${esc(s.runtime)}</span></div>
+      <span class="category">${esc(s.category)}</span>
+    </div>
+    <h2 class="sample-title">${esc(s.title)}</h2>
+    <p class="sample-sub">${esc(s.subtitle)}</p>
+    <div class="prompt-box${s.prompt.length > 800 ? ' is-folded' : ''}">
+      <div class="prompt-head"><span class="label">原始 PROMPT</span><button class="mini-copy" type="button" data-copy-prompt>复制</button></div>
+      <pre class="prompt-text">${esc(s.prompt)}</pre>
+      ${s.prompt.length > 800 ? `<div class="prompt-fold"><span class="prompt-fold-note">已折叠 · 共 ${s.prompt.length} 字符</span><button class="prompt-fold-btn" type="button" data-fold-prompt aria-expanded="false">展开完整 Prompt ↓</button></div>` : ''}
+      ${s.promptNote ? `<p class="prompt-note">${esc(s.promptNote)}</p>` : ''}
+      ${media}
+    </div>
+    ${iter}
+    <div class="outcomes">
+      <div class="label">最终交付 · 关键点</div>
+      <ul>${outcomes}</ul>
+    </div>
+    <div class="tagline">${tags}</div>
+    <div class="meta-grid">${rows}</div>
+    ${note ? `<p class="file-note">${note}</p>` : ''}
+    <div class="actions">
+      <button class="btn primary" type="button" data-download>${esc(s.downloadLabel || '↓ 下载最终文件')} · ${esc(s.bytesLabel || '')}</button>
+      <a class="btn" href="${esc(s.originalHref)}" target="_blank" rel="noopener">打开最终文件 ↗</a>
+    </div>
+    <div class="extra-links">${extra}</div>
+    <p class="copy-note">${hasIter ? `原始 Prompt + ${count} 条追问均已列出；点击“全部迭代 Prompt”可展开/收起。` : '本样例没有追加追问。'}</p>
+  `;
+}
+
+function setViewerMeta(s){
+  $('viewerFile').textContent = s.meta.deliverable;
+  $('viewerSize').textContent = s.runtime;
+  $('hint').innerHTML = `<b>操作提示</b> ${esc(s.hint)}`;
+  $('openOriginal').href = s.originalHref;
+  $('openOriginal').textContent = '打开最终文件 ↗';
+}
+
+function showSample(i, opts={scroll:false, fromUser:true}){
+  if(i<0 || i>=SAMPLES.length) return;
+  state.current = i;
+  const s = SAMPLES[i];
+  document.querySelectorAll('.chip').forEach((el,k)=> el.classList.toggle('is-active', k===i));
+  document.querySelectorAll('.card').forEach((el,k)=> el.classList.toggle('is-active', k===i));
+  const activeChip = document.querySelector('.chip.is-active');
+  if(activeChip) activeChip.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
+  renderBrief(s);
+  setViewerMeta(s);
+  // Embedded samples get a fresh Blob URL; 08/09/P1 use a lightweight viewer hosted under 原件/ (lazy assets).
+  if(s.viewerHref){
+    clearFrameUrl();
+    frame.src = s.viewerHref;
+  } else {
+    frame.src = sampleBlobUrl(s);
+  }
+  frame.title = s.title + ' · 实时动画';
+  $('stage').setAttribute('aria-label', s.title + ' 实时动画');
+  if(opts.scroll){
+    $('showcase').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  if(opts.fromUser) stopTour();
+}
+
+function startTour(){
+  if(state.tourOn) return;
+  state.tourOn = true;
+  $('tourBtn').classList.add('is-on');
+  $('tourBtn').setAttribute('aria-pressed','true');
+  $('tourBtn').innerHTML = '<span>■</span> 停止巡游';
+  state.tourTimer = setInterval(()=> showSample((state.current+1)%SAMPLES.length, {scroll:false, fromUser:false}), 12000);
+  toast('已开启自动巡游 · 每 12 秒切下一组');
+}
+function stopTour(){
+  if(!state.tourOn) return;
+  clearInterval(state.tourTimer); state.tourTimer=null; state.tourOn=false;
+  $('tourBtn').classList.remove('is-on');
+  $('tourBtn').setAttribute('aria-pressed','false');
+  $('tourBtn').innerHTML = '<span>▶</span> 自动巡游';
+}
+
+function replay(){
+  const s = SAMPLES[state.current];
+  frame.src = 'about:blank';
+  if(s.viewerHref){
+    setTimeout(()=> { frame.src = s.viewerHref; }, 80);
+    toast('已重新加载当前 viewer');
+  } else {
+    const url = sampleBlobUrl(s);
+    setTimeout(()=> { frame.src = url; }, 80);
+    toast('已重新加载当前动画');
+  }
+}
+
+function updateFullLabel(){
+  const on = !!document.fullscreenElement || state.cinema;
+  $('fullBtn').innerHTML = on ? '<span>⛶</span> 退出全屏' : '<span>⛶</span> 全屏观看';
+  $('fullBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+function exitCinema(){
+  state.cinema = false;
+  document.body.classList.remove('cinema-mode');
+  updateFullLabel();
+}
+async function toggleFullscreen(){
+  const stage = $('stage');
+  if(document.fullscreenElement){ await document.exitFullscreen(); return; }
+  if(state.cinema){ exitCinema(); toast('已退出放映模式'); return; }
+  try{
+    await stage.requestFullscreen({navigationUI:'hide'});
+  }catch(e){
+    state.cinema = true;
+    document.body.classList.add('cinema-mode');
+    updateFullLabel();
+    toast('浏览器未授予原生全屏，已进入页面内放映模式 · 按 Esc 或右上角按钮退出');
+  }
+}
+document.addEventListener('fullscreenchange', updateFullLabel);
+$('cinemaExit').addEventListener('click', ()=>{ exitCinema(); toast('已退出放映模式'); });
+
+// events
+$('chips').addEventListener('click', e=>{ const b=e.target.closest('.chip'); if(b) showSample(Number(b.dataset.i), {scroll:false, fromUser:true}); });
+$('cards').addEventListener('click', e=>{ const b=e.target.closest('.card'); if(b) showSample(Number(b.dataset.i), {scroll:true, fromUser:true}); });
+$('tourBtn').addEventListener('click', ()=> state.tourOn ? stopTour() : startTour());
+$('fullBtn').addEventListener('click', toggleFullscreen);
+$('replayBtn').addEventListener('click', replay);
+$('brief').addEventListener('click', async e=>{
+  const copy = e.target.closest('[data-copy-prompt]');
+  if(copy){ await copyText(SAMPLES[state.current].prompt); return; }
+  const fold = e.target.closest('[data-fold-prompt]');
+  if(fold){
+    const box = fold.closest('.prompt-box');
+    if(!box) return;
+    const nowFolded = box.classList.toggle('is-folded');
+    fold.textContent = nowFolded ? '展开完整 Prompt ↓' : '收起 Prompt ↑';
+    fold.setAttribute('aria-expanded', String(!nowFolded));
+    const note = box.querySelector('.prompt-fold-note');
+    if(note) note.textContent = (nowFolded ? '已折叠' : '已展开') + ' · 共 ' + SAMPLES[state.current].prompt.length + ' 字符';
+    return;
+  }
+  const dl = e.target.closest('[data-download]');
+  if(dl){ dl.disabled = true; try{ await downloadCurrent(); } finally { dl.disabled = false; } return; }
+});
+window.addEventListener('keydown', e=>{
+  if(e.key === 'Escape'){
+    if(document.fullscreenElement){ document.exitFullscreen(); return; }
+    if(state.cinema){ exitCinema(); return; }
+    if(state.tourOn) stopTour();
+  }
+});
+
+renderChips();
+renderCards();
+updateFullLabel();
+showSample(0, {scroll:false, fromUser:false});
+startTour();   // 默认开启：加载即每 12s 自动巡游；用户点 chip/card 或点按钮即可停止
+</script>
+</body>
+</html>
