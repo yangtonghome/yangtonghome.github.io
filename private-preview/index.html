@@ -41,6 +41,15 @@ body::before{
 .brand-text b{display:block;font-size:15px;letter-spacing:.02em;color:#f3e8d4}
 .brand-text small{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--muted);margin-top:2px}
 .topmeta{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:#9f998c;text-align:right}
+.wing-entry{margin:0 0 22px}
+.wing-btn{display:inline-flex;align-items:center;gap:13px;padding:12px 18px;border-radius:12px;border:1px solid rgba(232,191,133,.6);background:linear-gradient(135deg,rgba(232,191,133,.20),rgba(255,243,220,.05));color:#f6ecd8;text-decoration:none;transition:.18s;box-shadow:0 12px 30px rgba(0,0,0,.22)}
+.wing-btn:hover{border-color:var(--gold);background:linear-gradient(135deg,rgba(232,191,133,.32),rgba(255,243,220,.09));color:#fff;transform:translateY(-1px)}
+.wing-btn .wing-arrow{font-family:var(--sans);font-size:12px;color:#e6dbc8;margin-left:4px}
+.wing-btn .wing-tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--mint)}
+.wing-btn strong{font-family:var(--mono);font-size:15px;letter-spacing:.04em;color:var(--gold)}
+.wing-caption{display:block;margin:7px 0 0;font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;color:#8d877b}
+@media (max-width:720px){.wing-btn{width:100%;justify-content:flex-start;gap:9px;padding:11px 13px}.wing-btn strong{font-size:13px}.wing-entry{margin-bottom:18px}}
+
 .topmeta span{display:inline-flex;align-items:center;gap:7px;margin-left:16px}
 .topmeta span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold-dim)}
 
@@ -186,12 +195,17 @@ body.is-viewing{overflow:hidden}
         <div class="decor-ring" aria-hidden="true"></div>
         <p class="eyebrow">VERIFIED ENTRY · EMAIL OTP OR PASSWORD</p>
         <h1>先验明身份，<br><em>再走进展厅。</em></h1>
-        <p class="lede">这里是一份只通过链接分享的 <strong>DeepSeek Harness 视觉创作预展</strong>：<strong>15 组视觉作品、31 条 Prompt 原文</strong>、审核与迭代记录。除 <strong>09《ARACHNID · 橙甲探索机甲》</strong>（Blender 硬表面 3D / 行走动画）外，新增 <strong>15《清明上河图 · 北宋汴京长卷》</strong>（Blender 60s 4K / 10镜 / 零人物·零动物；R4真实感闸门未通过，按实际标注），并新收 5 个 <strong>P1</strong> Blender 项目：<strong>擎天柱·余烬信号</strong>（48s 短片 + 声音）、<strong>雨夜自助洗衣店</strong>（10s 一镜到底）、<strong>纸上长出一座城</strong>（12s 折叠纸城）、<strong>倒着下的雨</strong>（8s 无缝循环）、<strong>影子知路</strong>（12s 274 薄片投影）。较长 Prompt 默认折叠、可展开全文；入口提供两种身份验证：<strong>邮箱一次性验证码</strong> 或 <strong>展厅密码</strong>；任一通过后展厅直接打开。</p>
+        <p class="lede">这里是一份只通过链接分享的 <strong>DeepSeek Harness 视觉创作预展</strong>：<strong>15 组视觉作品、31 条 Prompt 原文</strong>、审核与迭代记录。除 <strong>09《ARACHNID · 橙甲探索机甲》</strong>（Blender 硬表面 3D / 行走动画）外，新增 <strong>15《清明上河图 · 北宋汴京长卷》</strong>（Blender 60s 4K / 10镜 / 零人物·零动物；R4真实感闸门未通过，按实际标注），并新收 5 个 <strong>P1</strong> Blender 项目：<strong>擎天柱·余烬信号</strong>（48s 短片 + 声音）、<strong>雨夜自助洗衣店</strong>（10s 一镜到底）、<strong>纸上长出一座城</strong>（12s 折叠纸城）、<strong>倒着下的雨</strong>（8s 无缝循环）、<strong>影子知路</strong>（12s 274 薄片投影）。较长 Prompt 默认折叠、可展开全文；入口提供两种身份验证：<strong>邮箱一次性验证码</strong> 或 <strong>展厅密码</strong>；任一通过后展厅直接打开。另设 <strong>DS2bit-fp8</strong> 新展厅：收录模型 <strong>ds2bit-fp8h-tail</strong> 在 DS1测试10案例 工作区的 <strong>11 组最终动画</strong>，按「最终动画在上、原始 Prompt 在下」陈列，点下方 <strong>DS2bit-fp8</strong> 按钮直接进入。</p>
         <div class="chips" aria-label="展览概览">
           <span class="chip"><b>15</b> 组视觉作品</span>
           <span class="chip"><b>31</b> 条 Prompt 原文</span>
           <span class="chip"><b>7</b> 组 Blender 3D / 成片</span>
+          <span class="chip"><b>11</b> 组 DS2bit-fp8 新展厅</span>
           <span class="chip"><b>私有</b> 展厅存储</span>
+        </div>
+        <div class="wing-entry" aria-label="DS2bit-fp8 展厅入口">
+          <a class="wing-btn" href="DS2bit-fp8.html"><span class="wing-tag">NEW PAGE</span><strong>DS2bit-fp8</strong><span class="wing-arrow">进入展厅 →</span></a>
+          <span class="wing-caption">11 组最终动画 · 11 条原始 Prompt · 7 组 HTML + 4 组 Blender 成片</span>
         </div>
         <div class="intro-note">
           <span class="mark">HOW IT WORKS</span>
@@ -256,7 +270,7 @@ body.is-viewing{overflow:hidden}
 
     <footer class="foot">
       <p>本页不加入站点导航、不写入 sitemap，并标记 <code>noindex,nofollow</code>；只把链接发给受邀对象。展厅 HTML 保存在私有存储，验证通过后才由服务端签发短期读取地址；原件目录随展厅内链接工作。</p>
-      <div class="foot-side">PRIVATE PREVIEW · 2026.12.15—20<br>通过邮箱验证码或密码验证后按需查看</div>
+      <div class="foot-side">PRIVATE PREVIEW · 2026.12.15—24<br>主展厅需验证 · DS2bit-fp8 新展厅由按钮直接进入</div>
     </footer>
   </div>
 
