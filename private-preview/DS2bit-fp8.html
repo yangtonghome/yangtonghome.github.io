@@ -242,7 +242,7 @@ body.cinema-mode .cinema-exit{display:inline-flex}
   .card h3{font-size:19px}
   .hero h1{font-size:clamp(42px,10vw,64px)}
   .chips{width:100%;flex-basis:100%;padding-bottom:4px}
-  .chips::-webkit-scrollbar{display:none}
+  
   .chip{flex:0 0 auto}
 }
 @media (max-width:480px){
@@ -442,9 +442,7 @@ function renderCards(){
     </button>`).join('');
 }
 
-function iterationHtml(s){
-  const groups = s.iterations || [];
-  const count = groups.reduce((a,g)=>a+g.prompts.length,0);
+function iterationHtml(groups,count){
   if(!count) return '';
   const items = groups.map(g => `
     <div class="iter-group">${esc(g.label)}</div>
@@ -460,7 +458,7 @@ function renderBrief(s){
   const groups = s.iterations || [];
   const count = groups.reduce((a,g)=>a+g.prompts.length,0);
   const media = s.media ? `<figure class="prompt-media"><img src="${s.media.src}" alt="${esc(s.media.caption)}" loading="lazy"><figcaption>${esc(s.media.caption)}</figcaption></figure>` : '';
-  const iter = iterationHtml(s);
+  const iter = iterationHtml(groups,count);
   const outcomes = s.outcomes.map(o=>`<li>${esc(o)}</li>`).join('');
   const tags = s.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('');
   const extra = (s.extraLinks||[]).map(l=>`<a href="${esc(l.href)}">${esc(l.label)}</a>`).join('');
@@ -567,14 +565,9 @@ function stopTour(){
 function replay(){
   const s = SAMPLES[state.current];
   frame.src = 'about:blank';
-  if(s.viewerHref){
-    setTimeout(()=> { frame.src = s.viewerHref; }, 80);
-    toast('已重新加载当前 viewer');
-  } else {
-    const url = sampleBlobUrl(s);
-    setTimeout(()=> { frame.src = url; }, 80);
-    toast('已重新加载当前动画');
-  }
+  const url = s.viewerHref ? null : sampleBlobUrl(s);
+  setTimeout(()=> { frame.src = url === null ? s.viewerHref : url; }, 80);
+  toast(s.viewerHref ? '已重新加载当前 viewer' : '已重新加载当前动画');
 }
 
 function updateFullLabel(){
