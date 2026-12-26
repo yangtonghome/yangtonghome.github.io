@@ -41,7 +41,7 @@
 - iframe 实际加载线上 `media/d12-pelican-ride-3d.html`（131,771 B，HTTP 200）：`ready=true`、`loadError=false`；1600×900 展厅视口下 iframe 1118×628，紧凑 HUD 高 102 px，brand / telemetry / HUD 无重叠；无 console error / warning。iframe 内切换迪士尼、按住氮气：dataset=`disney`、按钮 live、状态「氮气 NITRO」、CSS 速度层 opacity 0.719；展开 Prompt 后 1,026 字符。
 - 自动巡游默认开启，12 s 后从 01 轮到 02；点击 chip 停止；02 Rally 仍 `promptFirst=true`、viewer 加载正常；切回 01 正常。全屏观看后 stage 1600×900，iframe 就绪且完整 UI 无重叠，Esc 正常退出。
 - 手机 390×844：无横向溢出；初始 01 Prompt 在上；iframe 366×205 就绪，紧凑 HUD 高 67 px，品牌 / 遥测隐藏、无重叠；无错误。
-- 12 个 D12 资产 URL 全部 HTTP 200（HTML、海报、接触表、QA、Blender 报告、姿态预览）；GitHub master 提交：`dc3cf3617a` HTML、`beb51459c0` 海报、`2067d9460c` docs、`28cba74a4e` README、`85db4012bd` 入口页、`9c6fa90d4b` 主页面。
+- 6 个 D12 资产 URL 全部 HTTP 200（HTML、海报、接触表、QA、Blender 报告、姿态预览）；GitHub master 提交：`dc3cf3617a` HTML、`beb51459c0` 海报、`2067d9460c` docs、`28cba74a4e` README、`85db4012bd` 入口页、`9c6fa90d4b` 主页面。
 
 ## 5. 如实边界
 
