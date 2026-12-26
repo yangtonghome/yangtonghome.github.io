@@ -34,7 +34,16 @@
 - 8/8 相位 BVH 穿插 **0/0**；最小净距 车架非链区 **10.14 mm**（k=0/4）、链区 **14.54 mm**（k=3）；脚↔链区侧向 37.5 mm、踏板平台↔链区 42.5 mm。
 - 交付：`blender-pose-preview.png`、`blender-pose-side.png`、`pelican_pose_ref.blend`、`pelican_pose_ref.py`、`pelican_pose_validation.json`、`blender-pose-report.md`（均在工作区 `design/`；主预览 / 报告 / 校验数据另收进 `docs/d12-*`）。
 
-## 4. 如实边界
+## 4. 展厅线上复核（2026-12-26 13:41–13:46 Asia/Shanghai）
+
+- 线上展厅：`https://yangtonghome.github.io/private-preview/DS2bit-fp8.html` HTTP 200 / 110,008 B，sha256 `f6ba2724a9f3…` 与本地一致；入口页 HTTP 200 / 38,852 B，sha256 `5bc663a5b805…` 与本地 `gate_new.html` 一致。
+- 12 cards / 12 chips，num 01–12；初始选中 01《鹈鹕骑士 · PELI RIDE》，Prompt 在上、效果在下，折叠 1,026 字符；`brief.bottom≈901.5 < viewer.top≈927.5`。
+- iframe 实际加载线上 `media/d12-pelican-ride-3d.html`（131,771 B，HTTP 200）：`ready=true`、`loadError=false`；1600×900 展厅视口下 iframe 1118×628，紧凑 HUD 高 102 px，brand / telemetry / HUD 无重叠；无 console error / warning。iframe 内切换迪士尼、按住氮气：dataset=`disney`、按钮 live、状态「氮气 NITRO」、CSS 速度层 opacity 0.719；展开 Prompt 后 1,026 字符。
+- 自动巡游默认开启，12 s 后从 01 轮到 02；点击 chip 停止；02 Rally 仍 `promptFirst=true`、viewer 加载正常；切回 01 正常。全屏观看后 stage 1600×900，iframe 就绪且完整 UI 无重叠，Esc 正常退出。
+- 手机 390×844：无横向溢出；初始 01 Prompt 在上；iframe 366×205 就绪，紧凑 HUD 高 67 px，品牌 / 遥测隐藏、无重叠；无错误。
+- 12 个 D12 资产 URL 全部 HTTP 200（HTML、海报、接触表、QA、Blender 报告、姿态预览）；GitHub master 提交：`dc3cf3617a` HTML、`beb51459c0` 海报、`2067d9460c` docs、`28cba74a4e` README、`85db4012bd` 入口页、`9c6fa90d4b` 主页面。
+
+## 5. 如实边界
 
 - Blender 是姿态、碰撞与 IK 参照，不是网页运行时的渲染器；网页为 Three.js 实时程序化实现。关键踩踏协议一致；踏板 / 曲柄横向位置由 Blender 的 ±0.205 / ±0.120 m 略加宽到网页的 ±0.23 / ±0.135 m 以扩大避让；脚长、身体轮廓、冠羽等为网页风格化简化。
 - 画面为风格化实时 3D，非摄影实拍；Three.js 经 CDN 加载，首次加载需联网；加载遮罩与 CDN 失败 / WebGL 初始化失败提示已实现。
