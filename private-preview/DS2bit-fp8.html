@@ -258,6 +258,12 @@ body.cinema-mode .cinema-exit{display:inline-flex}
   *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
 
+.rail-scroll{display:flex;align-items:center;gap:7px;overflow-x:auto;min-width:0;flex:1 1 auto;scrollbar-width:none}
+.rail-scroll::-webkit-scrollbar{display:none}
+.rail-scroll .stats{flex:0 0 auto;flex-wrap:nowrap;margin-top:0}
+.rail-scroll .stat{white-space:nowrap}
+.rail-scroll .chips{flex:0 0 auto;width:auto;overflow:visible;padding-bottom:0}
+@media(max-width:760px){.railbar{flex-wrap:nowrap}.rail-controls{width:auto;flex-wrap:nowrap}}
 </style>
 </head>
 <body>
@@ -281,20 +287,22 @@ body.cinema-mode .cinema-exit{display:inline-flex}
   <section class="hero">
     <h1><span class="thin">十二句 Prompt，</span><span class="gold">十二个世界。</span></h1>
     
-    <div class="stats" aria-label="汇总数字">
-      <div class="stat"><b>12</b> 组最终交付作品</div>
-      <div class="stat"><b>12</b> 条原始 Prompt（无追问）</div>
-      <div class="stat"><b>7</b> 组 HTML 实时动画 / 可玩</div>
-      <div class="stat"><b>5</b> 组 Blender 3D / 成片</div>
-      <div class="stat"><b>1</b> 个模型 · ds2bit-fp8h-tail</div>
-    </div>
   </section>
 
   <div class="hairline" aria-hidden="true"></div>
 
   <section class="showcase" id="showcase">
     <div class="railbar">
-      <div class="chips" id="chips" role="navigation" aria-label="样例切换"></div>
+      <div class="rail-scroll">
+        <div class="stats" aria-label="汇总数字">
+          <div class="stat"><b>12</b> 组最终交付作品</div>
+          <div class="stat"><b>12</b> 条原始 Prompt（无追问）</div>
+          <div class="stat"><b>7</b> 组 HTML 实时动画 / 可玩</div>
+          <div class="stat"><b>5</b> 组 Blender 3D / 成片</div>
+          <div class="stat"><b>1</b> 个模型 · ds2bit-fp8h-tail</div>
+        </div>
+        <div class="chips" id="chips" role="navigation" aria-label="样例切换"></div>
+      </div>
       <div class="rail-controls">
         <button class="ctrl is-on" id="tourBtn" type="button" aria-pressed="true"><span aria-hidden="true">■</span> 停止巡游</button>
         <button class="ctrl" id="fullBtn" type="button"><span aria-hidden="true">⛶</span> 全屏观看</button>
