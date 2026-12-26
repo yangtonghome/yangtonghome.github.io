@@ -37,10 +37,10 @@
 ## 4. 展厅线上复核（2026-12-26 13:41–13:46 Asia/Shanghai）
 
 - 线上展厅：`https://yangtonghome.github.io/private-preview/DS2bit-fp8.html` HTTP 200 / 110,008 B，sha256 `f6ba2724a9f3…` 与本地一致；入口页 HTTP 200 / 38,852 B，sha256 `5bc663a5b805…` 与本地 `gate_new.html` 一致。
-- 12 cards / 12 chips，num 01–12；初始选中 01《鹈鹕骑士 · PELI RIDE》，Prompt 在上、效果在下，折叠 1,026 字符；`brief.bottom≈901.5 < viewer.top≈927.5`。
+- 12 cards / 12 chips，num 01–12；初始选中 01《鹈鹕骑士 · PELI RIDE》，效果在上、Prompt 在下（`viewer.top < brief.top`），Prompt 折叠 1,026 字符。
 - iframe 实际加载线上 `media/d12-pelican-ride-3d.html`（131,771 B，HTTP 200）：`ready=true`、`loadError=false`；1600×900 展厅视口下 iframe 1118×628，紧凑 HUD 高 102 px，brand / telemetry / HUD 无重叠；无 console error / warning。iframe 内切换迪士尼、按住氮气：dataset=`disney`、按钮 live、状态「氮气 NITRO」、CSS 速度层 opacity 0.719；展开 Prompt 后 1,026 字符。
-- 自动巡游默认开启，12 s 后从 01 轮到 02；点击 chip 停止；02 Rally 仍 `promptFirst=true`、viewer 加载正常；切回 01 正常。全屏观看后 stage 1600×900，iframe 就绪且完整 UI 无重叠，Esc 正常退出。
-- 手机 390×844：无横向溢出；初始 01 Prompt 在上；iframe 366×205 就绪，紧凑 HUD 高 67 px，品牌 / 遥测隐藏、无重叠；无错误。
+- 自动巡游默认开启，12 s 后从 01 轮到 02；点击 chip 停止；02 Rally 的 Prompt 也在视频下方（`promptFirst=false`）、viewer 加载正常；切回 01 正常。全屏观看后 stage 1600×900，iframe 就绪且完整 UI 无重叠，Esc 正常退出。
+- 手机 390×844：无横向溢出；初始 01 为效果在上、Prompt 在下；iframe 366×205 就绪，紧凑 HUD 高 67 px，品牌 / 遥测隐藏、无重叠；无错误。
 - 6 个 D12 资产 URL 全部 HTTP 200（HTML、海报、接触表、QA、Blender 报告、姿态预览）；GitHub master 提交：`dc3cf3617a` HTML、`beb51459c0` 海报、`2067d9460c` docs、`28cba74a4e` README、`85db4012bd` 入口页、`9c6fa90d4b` 主页面。
 
 ## 5. 如实边界
